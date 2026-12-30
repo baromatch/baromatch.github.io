@@ -182,7 +182,7 @@ export const pagesDesArrondissements = ({ donnees, contenu, ville, debut = [], a
     // Le temps qui reste, sur le sous-bock appuyé à la pièce. j7 : pour /decompte.js, une scène de match ; il l’imprime aussitôt, et dit
     // « Commencé » pendant le match.
     const lignePremier = premier ? `<p class="prochain">${aUnePage(premier) ? `<a href="${cheminDuMatch(premier)}">${e(nomCourt(premier))}</a>` : `<strong>${e(nomCourt(premier))}</strong>`} <span>${e(capitale(quand(premier).replace(/<\/?time[^>]*>/g, '').replace(' · ', ', ')))}, ${e(premier.competition)}</span></p>` : '';
-    const aDire = !bars.length && premier ? auTelephone(premier, { textes, maintenant }) : '';
+    const aDire = !bars.length && premier ? auTelephone(premier, { textes, maintenant, surPlace: true }) : '';
     const pasEncore = bars.length ? '' : `${aDire && `${textes.ceSoir.scene.quelBar} `}${remplir(t.sansBar, v)}`;
     const enScene = scene({
       classe: `arrondissement${premier ? ' j7' : ''}`,

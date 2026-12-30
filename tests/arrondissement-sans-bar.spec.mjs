@@ -2,7 +2,7 @@
 // où chercher le bar, et que Baromatch s’en chargera. À la place où un bar aura son nom, le papier de « Ce soir », écrit une seule fois
 // (generateur/au-telephone.mjs). Ici, une vraie semaine :
 // - le papier est celui de « Ce soir » pour le match qu’elle ouvre, mot pour mot, sur les vingt pages ; un jour sans match, celui du prochain, son jour dit ;
-// - au coup d’envoi, la page restée ouverte change ses mots toute seule, et rien ne bouge autour ;
+// - au coup d’envoi, la page restée ouverte change ses mots toute seule (un match annoncé des jours avant garde son jour), et rien ne bouge autour ;
 // - au téléphone, le papier, les deux phrases et le bouton tiennent au premier écran, même avec deux noms très longs (la pièce de Paris et son
 //   sous-bock, qui se lisent au-dessus : tests/ville-en-carton.spec.mjs) ;
 // - sur une connexion lente, la police arrive tard : ils restent où ils sont (les autres pages : tests/police.spec.mjs).
@@ -74,20 +74,29 @@ test('le papier est celui de « Ce soir » pour le match qu’elle ouvre, mot po
 });
 
 for (const taille of [{ width: 390, height: 844 }, { width: 360, height: 640 }, { width: 1366, height: 768 }]) {
-  test(`${taille.width} × ${taille.height}, la page restée ouverte : au coup d’envoi, la phrase demande si le match passe, sans son heure, et rien ne bouge`, async ({ page: onglet }) => {
-    await servir(onglet, await construire(SOIR), SOIR);
-    await ouvrir(onglet, CINQUIEME, taille);
+  test(`${taille.width} × ${taille.height}, la page restée ouverte : au coup d’envoi, elle demande si le match passe, « ce soir » à la place de l’heure ; un match annoncé des jours avant garde son jour ; et rien ne bouge`, async ({ page: onglet }) => {
+    test.setTimeout(60_000);
+    const servies = new Map();
+    await servir(onglet, servies, SOIR);
     const papier = onglet.locator('.scene .papier');
     const dit = async () => lisse(await papier.innerText());
     const boites = () => onglet.evaluate(() => ['.papier', '.papier p', '.papier .paire', '.scene__verite', '.scene__phrase', '.scene__bouton'].map((q) => {
       const { left, top, width, height } = document.querySelector(`.scene ${q}`).getBoundingClientRect();
       return [q, ...[left, top, width, height].map((v) => Math.round(v * 10) / 10)].join(' ');
     }));
-    expect(await dit()).toBe('Appelle un bar, et demande : « Vous passez Fulham – Arsenal à 20:30, avec le son ? »');
-    const avant = await boites();
-    await onglet.clock.runFor(Date.parse(COUP_D_ENVOI) - Date.parse(SOIR) + 60_000);
-    await expect.poll(dit).toBe('Commencé. Demande à un bar : « Vous passez Fulham – Arsenal ce soir, avec le son ? »');
-    expect(await boites()).toEqual(avant);
+    for (const [ouverte, coup, avant, apres] of [
+      [SOIR, COUP_D_ENVOI, 'Fulham – Arsenal à 20:30', 'Fulham – Arsenal ce soir'],
+      [LENDEMAIN, '2027-01-03T16:15:00Z', 'Paris FC – Le Havre dimanche 3 à 17:15', 'Paris FC – Le Havre dimanche 3 à 17:15'],
+    ]) {
+      for (const [chemin, html] of await construire(ouverte)) servies.set(chemin, html);
+      await onglet.clock.setSystemTime(new Date(ouverte));
+      await ouvrir(onglet, CINQUIEME, taille);
+      expect(await dit()).toBe(`Appelle un bar, et demande : « Vous passez ${avant}, avec le son ? »`);
+      const places = await boites();
+      await onglet.clock.fastForward(Date.parse(coup) - Date.parse(ouverte) + 60_000);
+      await expect.poll(dit).toBe(`Commencé. Demande à un bar : « Vous passez ${apres}, avec le son ? »`);
+      expect(await boites(), apres).toEqual(places);
+    }
   });
 }
 

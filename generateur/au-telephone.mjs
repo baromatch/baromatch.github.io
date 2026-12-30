@@ -31,14 +31,17 @@ export const auCoupDEnvoi = (maintenant) => {
 const bienCoupe = (texte, m) => e(texte).replace(e(nomCourt(m)), (deux) => (deux.length < 22 ? `<span class="paire">${deux}</span>` : deux.split(' – ').map((nom) => nom.replaceAll(' ', '\u00a0')).join('\u00a0– '))).replace(' son\u00a0?', '\u00a0son\u00a0?');
 
 // moment : « ce soir » ou « aujourd’hui », pour un match du jour sans heure fixée.
-export const auTelephone = (m, { textes, maintenant, moment = textes.ceSoir.soir.moment }) => {
+// surPlace : sous la pièce de Paris, rien ne bouge, même au chargement. Un jour, ou une heure de l’après-midi, reste donc écrit au coup d’envoi
+// (« dimanche 3 à 17:15 » reste vrai) ; le passage suivant l’ôte.
+export const auTelephone = (m, { textes, maintenant, moment = textes.ceSoir.soir.moment, surPlace = false }) => {
   const { scene: s, soir } = textes.ceSoir;
   const { change } = auCoupDEnvoi(maintenant);
   const duJour = jourDeParis(m.debut) === jourDeParis(maintenant);
   const jour = duJour ? (m.heureConfirmee ? '' : moment) : jourEnLettres(m.debut).split(' ').slice(0, 2).join(' ');
   const avant = [jour.replaceAll(' ', '\u00a0'), m.heureConfirmee ? `à\u00a0${heureDeParis(m.debut)}` : ''].filter(Boolean).join(' ');
   // « à 21:00 », puis « ce soir », aussi long : la phrase ne se recoupe pas. L’après-midi, l’heure s’en va, sans rien à sa place.
-  const quand = duJour && heureDuJour(m.debut) >= 17 ? ` ${change(m, `${avant},`, `${soir.moment.replaceAll(' ', '\u00a0')},`)}` : change(m, ` ${avant},`, ',', { place: false });
+  const quand = duJour && heureDuJour(m.debut) >= 17 ? ` ${change(m, `${avant},`, `${soir.moment.replaceAll(' ', '\u00a0')},`)}`
+    : surPlace && !etatDuMatch(m, maintenant) ? ` ${e(avant)},` : change(m, ` ${avant},`, ',', { place: false });
   const phrase = (q) => remplir(s.demande, { match: nomCourt(m), quand: q });
   // Une longue phrase s’écrit plus petit : elle tient contre l’affiche, ou sous la pièce de Paris.
   const longueur = phrase(` ${avant}`).length;

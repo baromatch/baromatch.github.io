@@ -138,8 +138,8 @@ test.describe('les affiches', () => {
       expect(existsSync(path.join(sortie, p.chemin, 'partage.jpg'))).toBe(true);
       expect(controlerLaPage(p), p.chemin).toEqual([]);
     }
-    // Le bloc « Partager » n’a pas bougé : les pages qui l’avaient, et elles seules (l’affiche d’une page ne l’ajoute pas).
-    expect([...new Set(pages.filter((p) => p.contenu.includes('class="partage"')).map((p) => p.type))].sort()).toEqual(['bar', 'ce-soir', 'match', 'ville']);
+    // Le bloc « Partager » : les pages qui l’avaient, et l’affiche de la semaine depuis le 30 décembre 2026 (elle s’envoie d’un toucher).
+    expect([...new Set(pages.filter((p) => p.contenu.includes('class="partage"')).map((p) => p.type))].sort()).toEqual(['affiche', 'bar', 'ce-soir', 'match', 'ville']);
   });
 
   // Les autres pages montrent toutes la même image, img/og-image-2026-12-30.jpg, faite de generateur/images/affiches/accueil.html. (L’accueil

@@ -2,7 +2,7 @@
 (() => {
   document.addEventListener('touchstart', () => {}, { passive: true });
 
-  const imprimer = document.querySelector('[data-imprimer]');
+  const imprimer = document.querySelector('.geste[data-imprimer]');
   if (imprimer) {
     imprimer.addEventListener('click', () => {
       const { classList } = document.documentElement;

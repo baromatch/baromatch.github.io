@@ -4,10 +4,10 @@
 //   1. le texte, à copier : sur la table, sous la lampe, comme l’affiche de la semaine (affiche-table.css). Du texte seul : une fois collé, il est
 //      à lui, rien ne se charge depuis chez nous et rien ne bouge. Notre adresse y est en lettres, jamais en lien tout fait : Google tient pour
 //      artificiels les liens qu’on fait poser par les autres ;
-//   2. un lien vers la semaine : l’adresse nue, les mots autour sont les siens.
+//   2. un lien vers la semaine : l’adresse nue, les mots autour sont les siens. Un week-end sans assez de matchs connus n’a que lui.
 // Quels matchs : week-end.mjs ; les mots : contenu/week-end.json. Le seul script est celui de la page Presse (presse.js) : ses boutons
 // n’apparaissent que si le navigateur sait copier ; sans lui, un toucher prend le texte entier.
-import { CHEMIN_DE_L_AFFICHE, FEUILLE_DE_LA_TABLE, FEUILLE_DE_STYLE, MATCHS_POUR_L_INDEX, TEXTES_DES_AFFICHES } from './affiche.mjs';
+import { CHEMIN_DE_L_AFFICHE, FEUILLE_DE_LA_TABLE, FEUILLE_DE_STYLE, TEXTES_DES_AFFICHES } from './affiche.mjs';
 import { fil, page } from './gabarits.mjs';
 import { heureDeParis, jourEnLettres } from './heure.mjs';
 import { adresseDe, filDAriane, pageWeb } from './jsonld.mjs';
@@ -24,14 +24,13 @@ const remplir = (texte, valeurs) => texte.replace(/\{(\w+)\}/g, (_, cle) => vale
 // Le bouton qui copie l’élément de cet identifiant (presse.js), caché tant que le navigateur n’a pas dit qu’il sait copier.
 const copier = (id, mot, classe) => `<button type="button" class="${classe}" data-copie="${id}" hidden>${e(mot)}</button>`;
 
-const unChoix = (weekEnd) => weekEnd.total > weekEnd.matchs.length;
 // Le texte, ligne à ligne, dans un seul élément : ce qui se lit est ce qui se copie, gras compris (presse.js).
 export const texteACopier = (weekEnd, maintenant) => {
   const ligne = (m) => e(remplir(M.match, { heure: m.heureConfirmee ? heureDeParis(m.debut) : M.aConfirmer, match: `${m.domicile.court}${auBoutDeLaLigne(' – ')}${m.exterieur.court}`, competition: m.competition.replaceAll(' ', '\u00A0') }));
   return [
     `<b>${dUnBloc(e(M.titre))}</b>`,
     ...weekEnd.jours.map(({ matchs }) => [`<b>${e(capitale(jourEnLettres(matchs[0].debut)))}</b>`, ...matchs.map(ligne)].join('\n')),
-    dUnBloc(e(remplir(unChoix(weekEnd) ? M.choisi : M.prepare, { total: weekEnd.total, jour: jourEnLettres(maintenant).replace(/ (?=\S+$)/, '\u00A0') }))),
+    dUnBloc(e(remplir(M.choisi, { total: weekEnd.total, jour: jourEnLettres(maintenant).replace(/ (?=\S+$)/, '\u00A0') }))),
   ].join('\n\n');
 };
 
@@ -45,7 +44,7 @@ export const fabriquerLaPagePourTonSite = ({ donnees, contenu, cadre, avecPresse
 <header class="regarder-tete atelier__tete">
   <h1 class="regarder-titre">${dUnBloc(e(T.titre))}</h1>
   <p class="atelier__mot">${e(T.mot)}</p>
-  <div class="atelier__gestes">${weekEnd ? copier('a-copier', T.copierLeTexte, 'scene__bouton') : ''}${copier('adresse', T.copierLeLien, 'partage__bouton')}</div>
+  <div class="atelier__gestes">${weekEnd ? copier('a-copier', T.copierLeTexte, 'scene__bouton') : ''}${copier('adresse', T.copierLeLien, weekEnd ? 'partage__bouton' : 'scene__bouton')}</div>
 </header>
   <h2 id="titre-texte" class="visuellement-cache">${e(T.titreTexte)}</h2>
   <div class="affiche">
@@ -57,7 +56,7 @@ ${feuille({
     fil: fil(etapes),
     pages: [
       weekEnd && dUnBloc(chapitre({
-        id: 'titre-avant', titre: T.titreAvant, classe: 'chap--ouvre', intro: unChoix(weekEnd) ? remplir(T.choix, { montres: weekEnd.matchs.length, total: weekEnd.total }) : '',
+        id: 'titre-avant', titre: T.titreAvant, classe: 'chap--ouvre', intro: remplir(T.choix, { montres: weekEnd.matchs.length, total: weekEnd.total }),
         corps: `<ol class="regarder-etapes">\n${T.etapes.map((etape) => `<li><span>${e(etape)}</span></li>`).join('\n')}\n</ol>`,
       })),
       [chapitre({
@@ -71,8 +70,8 @@ ${feuille({
     ],
   })}`;
   const p = {
-    // Ni bar, ni offre : un outil fait des vrais matchs, dans l’index à la même règle que l’affiche de la semaine.
-    type: 'pour-ton-site', cle: 'pour-ton-site', date: null, chemin, indexable: (weekEnd?.matchs.length ?? 0) >= MATCHS_POUR_L_INDEX, titre: T.titrePage, description: T.description, barsNommes: [],
+    // Ni bar, ni offre : un outil fait des vrais matchs. Sans texte à donner, la page sort de l’index.
+    type: 'pour-ton-site', cle: 'pour-ton-site', date: null, chemin, indexable: Boolean(weekEnd), titre: T.titrePage, description: T.description, barsNommes: [],
     piece: 'affiche p-pour-ton-site', feuilles: [FEUILLE_DE_STYLE, FEUILLE_DE_LA_TABLE], scripts: [SCRIPT_DE_LA_COPIE],
     jsonld: [pageWeb({ chemin, titre: T.titrePage, description: T.description }), filDAriane(etapes)],
     corps,

@@ -112,5 +112,5 @@
   .affiche-page { outline: 1px solid; }
   .p-patron :is(.affiche-format__choix, .affiche--copie)::before { display: none; }
 }
-@media (scripting: none) { [data-imprimer], [data-copie] { display: none; } }
+@media (scripting: none) { [data-imprimer], button[data-copie] { display: none; } }
 @media print { body.p-affiche { background: #FFFFFF; } .p-affiche .affiche-zone { margin: 0; padding: 0; } }

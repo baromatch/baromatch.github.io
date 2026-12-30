@@ -308,8 +308,9 @@ const PAGES = [
   // requête de plus pour l’icône du site, que Chrome demande après « load » selon la machine.
   { nom: 'feuille du patron', chemin: '/matchs/affiche/pour-le-patron/', genere: true, budget: { requetes: 12, transfere: 150, js: 1, css: 115, images: 5 } },
   // 30 décembre 2026, « Pour ton site » prend sa ligne en naissant : les feuilles de la table, le petit script de la page Presse (presse.js),
-  // et du texte. Mesuré : 10 requêtes (11 avec l’icône du site), 148 Ko transférés, JS 3, CSS 114, images 4.
-  { nom: '« Pour ton site »', chemin: '/matchs/pour-ton-site/', genere: true, budget: { requetes: 11, transfere: 149, js: 3, css: 115, images: 5 } },
+  // et du texte. Mesuré : 10 requêtes (11 avec l’icône du site), 148 Ko transférés, JS 3, CSS 114, images 4. Une vraie semaine : sans assez de
+  // matchs connus, la page n’a pas de texte à donner.
+  { nom: '« Pour ton site », une vraie semaine', chemin: '/matchs/pour-ton-site/', reelle: true, genere: true, budget: { requetes: 11, transfere: 149, js: 3, css: 115, images: 5 } },
   // La vraie semaine (SEMAINE_REELLE) : la page la plus lourde de chaque sorte. 21 décembre 2026, mesuré (Ko transférés,
   // mesure d’audience arrêtée), avant → après la police rangée (R-6) et les insignes répétés dessinés une fois (R-1) :
   // la semaine 178,4 → 166,0, « Ce soir » 150,1 → 149,2, un match 150,7 → 149,7, la Ligue des champions 186,4 → 173,3,

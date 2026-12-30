@@ -36,7 +36,7 @@ test.describe('le match de l’affiche', () => {
   test('un match reporté n’est jamais sur l’affiche, ni compté dans son jour', () => {
     const matchs = SEMAINE().map((m) => (m.slug === 'fulham-arsenal' ? { ...m, statut: 'reporte' } : m));
     const c = coin(APRES_MIDI, { matchs });
-    expect([affiche(c), c.jours[0].combien]).toEqual(['Man United-Sunderland', 4]);
+    expect([affiche(c), c.jours[0].matchs.length]).toEqual(['Man United-Sunderland', 4]);
   });
 
   test('un vrai bar passe un match du jour : c’est lui, même s’il commence plus tard ; et entre deux, le premier', () => {
@@ -66,8 +66,12 @@ test.describe('les jours', () => {
 
   test('un jour qui commence avant 17 h est « aujourd’hui » ; à plus de six jours, le mois est dit', () => {
     expect(coin('2027-01-02 10:00').jours[0].nom).toBe('Today');
-    expect(coin('2027-01-02 17:00', { matchs: [match('2027-01-02 18:30', 'Bournemouth - Aston Villa'), match('2027-01-16 16:00', 'Arsenal - Chelsea')] }).jours.map((j) => j.nom)).toEqual(['Tonight', 'Sat 16 Jan']);
-    expect(coin('2027-01-02 17:00', { langue: 'fr', matchs: [match('2027-01-16 16:00', 'Arsenal - Chelsea')] }).jours.map((j) => j.nom)).toEqual(['Sam. 16 janvier']);
+    expect(coin('2027-01-02 17:00', { matchs: [match('2027-01-02 18:30', 'Bournemouth - Aston Villa'), match('2027-01-16 16:00', 'Arsenal - Chelsea')] }).jours.map((j) => j.nom)).toEqual(['Tonight', 'Sat 16']);
+    expect(coin('2027-01-02 17:00', { langue: 'fr', matchs: [match('2027-01-16 16:00', 'Arsenal - Chelsea')] }).jours.map((j) => j.nom)).toEqual(['Sam. 16']);
+    // Le mois, quand on en change : le grand titre ne dit que celui du premier jour.
+    const deFinJanvier = [match('2027-01-31 17:30', 'Man City - Arsenal'), match('2027-02-13 16:00', 'Arsenal - Chelsea')];
+    expect(coin('2027-01-29 10:00', { matchs: deFinJanvier }).jours.map((j) => j.nom)).toEqual(['Sun 31', 'Sat 13 Feb']);
+    expect(coin('2027-01-29 10:00', { langue: 'fr', matchs: deFinJanvier }).jours.map((j) => j.nom)).toEqual(['Dim. 31', 'Sam. 13 février']);
   });
 });
 
@@ -115,6 +119,11 @@ test.describe('ce que la page dit du match', () => {
     expect(coin(APRES_MIDI).autres).toEqual({ combien: '4 more matches tonight:', clubs: 'Liverpool, Man United, Chelsea…', id: 'day-30-december' });
     expect(coin(APRES_MIDI, { langue: 'fr' }).autres.combien).toBe('4 autres matchs ce soir :');
     expect(coin('2026-12-31 10:00').autres).toBeNull();
+    // Un autre jour, une date : « on Saturday », « le 16 janvier ».
+    const deuxLe16 = [match('2027-01-16 16:00', 'Arsenal - Chelsea'), match('2027-01-16 18:30', 'Aston Villa - Man United')];
+    const combien = (quand, langue) => coin(quand, { langue, matchs: deuxLe16 }).autres.combien;
+    expect([combien('2027-01-14 10:00', 'en'), combien('2027-01-14 10:00', 'fr'), combien('2027-01-08 10:00', 'en'), combien('2027-01-08 10:00', 'fr')])
+      .toEqual(['1 more match on Saturday:', '1 autre match samedi :', '1 more match on 16 January:', '1 autre match le 16 janvier :']);
     expect(coin('2027-01-02 10:00').autres.combien).toBe('2 more matches today:');
     expect(coin('2026-12-30 21:00', { matchs: SEMAINE() }).autres, 'un seul encore à venir ce soir').toEqual({ combien: '1 more match tonight:', clubs: 'Chelsea', id: 'day-30-december' });
   });
@@ -125,7 +134,7 @@ test.describe('ce que la page dit du match', () => {
     }
     const charge = [...SEMAINE(), match('2027-01-02 16:00', 'Brentford - Crystal Palace'), match('2027-01-02 16:00', 'Nottingham Forest - Fulham')];
     const [samedi] = coin(APRES_MIDI, { matchs: charge }).ecrans.filter((ecran) => ecran.match.slug.startsWith('arsenal-'));
-    expect(samedi.autres).toEqual({ combien: '4 more matches Saturday:', clubs: 'Liverpool, Man United…', id: 'day-2-january' });
+    expect(samedi.autres).toEqual({ combien: '4 more matches on Saturday:', clubs: 'Liverpool, Man United…', id: 'day-2-january' });
   });
 });
 

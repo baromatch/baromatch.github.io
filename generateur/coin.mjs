@@ -32,18 +32,19 @@ const barsDe = (matchs) => [...new Map(matchs.flatMap((m) => m.soirees).map((s) 
 // Le jour d’un match, dans une phrase : « ce soir », « samedi », « 16 janvier ».
 const leJour = (m, maintenant, langue, mots) => { const jour = jourEnClair(m, maintenant, { langue, mots }); return loin(m, maintenant) ? sansLaSemaine(jour) : jour; };
 
-// Un jour de la rangée : « Ce soir », « Sam. 2 », « Sat 2 » ; loin, avec son mois. id : là où ses matchs sont listés dans la page. sous : ses vrais
-// bars s’il en a, sinon ses matchs.
-const unJour = ({ jour, matchs }, { maintenant, langue, t }) => {
+// Un jour de la rangée : « Ce soir », « Sam. 2 », « Sat 2 » ; loin, avec son mois quand ce n’est plus celui du premier jour (le grand titre dit
+// celui-là). id : là où ses matchs sont listés dans la page. sous : ses vrais bars s’il en a, sinon ses matchs.
+const unJour = ({ jour, matchs }, { maintenant, langue, t, premierJour }) => {
   const [premier] = matchs;
   const enEntier = VOIX[langue].jour(premier.debut);
   const [semaine, numero, mois] = enEntier.split(' ');
   const dIci = joursEntre(maintenant, premier.debut);
   const marge = langue === 'en' ? `${semaine.slice(0, 3)} ${numero}` : `${capitale(semaine.slice(0, 3))}. ${numero}`;
+  const autreMois = dIci > SIX_JOURS && mois !== VOIX[langue].jour(premierJour).split(' ')[2];
   const bars = barsDe(matchs).length;
   return {
-    jour, matchs, combien: matchs.length, id: `${t.ancre}-${slug(sansLaSemaine(enEntier))}`,
-    nom: dIci === 0 ? capitale(matchs.every((m) => heureDuJour(m.debut) >= LE_SOIR) ? t.ceSoir : t.aujourdhui) : dIci > SIX_JOURS ? `${marge} ${langue === 'en' ? mois.slice(0, 3) : mois}` : marge,
+    jour, matchs, id: `${t.ancre}-${slug(sansLaSemaine(enEntier))}`,
+    nom: dIci === 0 ? capitale(matchs.every((m) => heureDuJour(m.debut) >= LE_SOIR) ? t.ceSoir : t.aujourdhui) : autreMois ? `${marge} ${langue === 'en' ? mois.slice(0, 3) : mois}` : marge,
     sous: bars ? remplir(bars > 1 ? t.bars : t.bar, { n: bars }) : remplir(matchs.length > 1 ? t.matchs : t.match, { n: matchs.length }),
   };
 };
@@ -67,7 +68,7 @@ const laPhrase = (m, { maintenant, langue, t }) => {
 export const leCoin = (matchs, { maintenant, langue = 'fr', suivis = [], auMoinsUnBar = false }) => {
   const t = TEXTES_DU_COIN[langue];
   const aVoir = matchs.filter((m) => !m.statut && m.debut > maintenant).toSorted((a, b) => a.debut - b.debut || a.slug.localeCompare(b.slug));
-  const jours = desJours(aVoir).slice(0, JOURS_AU_PLUS).map((jour) => unJour(jour, { maintenant, langue, t }));
+  const jours = desJours(aVoir).slice(0, JOURS_AU_PLUS).map((jour) => unJour(jour, { maintenant, langue, t, premierJour: aVoir[0].debut }));
   const rienDeBars = auMoinsUnBar ? t.sansBarCeMatch : t.sansBar;
   if (!jours.length) return { match: null, jours, titre: t.sansMatch, colonne: '', heure: t.aucunMatch, verite: `${rienDeBars}.`, plaque: t.plaque, bars: [], autres: null, phrase: null, ecrans: [] };
 
@@ -89,7 +90,7 @@ export const leCoin = (matchs, { maintenant, langue = 'fr', suivis = [], auMoins
 
     // Les autres matchs du même jour : combien, et les clubs qu’on y cherche.
     const lesAutres = parAttente(sonJour.matchs.filter((m) => m !== match));
-    const combien = remplir(lesAutres.length > 1 ? t.autres : t.unAutre, { n: lesAutres.length, jour: memeJour ? sonJour.nom.toLowerCase() : jour });
+    const combien = remplir(lesAutres.length > 1 ? t.autres : t.unAutre, { n: lesAutres.length, jour: memeJour ? sonJour.nom.toLowerCase() : remplir(loin(match, maintenant) ? t.uneDate : t.unJour, { jour }) });
     const lignes = CLUBS_NOMMES.map((combienDeClubs) => `${lesAutres.slice(0, combienDeClubs).map((m) => leSuivi(m).court).join(', ')}${lesAutres.length > combienDeClubs ? '…' : ''}`);
     const autres = lesAutres.length ? { combien, clubs: lignes.find((clubs) => `${combien} ${clubs}`.length <= UNE_LIGNE) ?? lignes.at(-1), id: sonJour.id } : null;
     return {

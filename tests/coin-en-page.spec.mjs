@@ -5,54 +5,10 @@
 // - chaque match de la liste a son écran, à son adresse : son heure, ses bars ou sa phrase, et son jour allumé ;
 // - la liste des horaires reste à sa page, qui mène à celle-ci ; les deux ne se répètent pas.
 import { test, expect } from '@playwright/test';
-import path from 'node:path';
-import { chargerLeContenu } from '../generateur/contenu.mjs';
 import { texteVisible } from '../generateur/controle.mjs';
 import { ressemblance, RESSEMBLANCE_MAX, suitesDeCinqMots } from '../generateur/jumelles.mjs';
-import { construireEnMemoire } from '../generateur/site.mjs';
-import { lireLaSource } from '../generateur/sources.mjs';
-import { racine } from './outils/environnement.mjs';
+import { EN, FR, LANGUES, LISTE_EN, LISTE_FR, page, paris, sansBar, siteAvec, siteDu, troisBars, unBar } from './outils/coin.mjs';
 
-const VRAIS_MATCHS = `scenario:${path.join(racine, 'tests', 'donnees', 'semaine-reelle.json')}`;
-const paris = (quand) => Date.parse(`${quand.replace(' ', 'T')}:00+01:00`);
-const APRES_MIDI = '2026-12-30 14:10';
-const FR = '/matchs/competition/premier-league/bars-a-paris/';
-const EN = '/en/premier-league/pubs-in-paris/';
-const LISTE_FR = '/matchs/competition/premier-league/';
-const LISTE_EN = '/en/premier-league/';
-const LANGUES = [['fr', FR, LISTE_FR], ['en', EN, LISTE_EN]];
-
-const metro = (station, lines, walkMinutes) => ({ station, lines, walkMinutes, attribution: '© les contributeurs d’OpenStreetMap' });
-const BARS = {
-  bastille: { name: 'Pub Exemple Bastille', address: '12 Rue Exemple, 75011 Paris', lat: 48.8542, lng: 2.3722, transit: metro('Bastille', ['1', '5', '8'], 4), features: { screens: 6, sound: true } },
-  chatelet: { name: 'Pub Exemple Châtelet', address: '3 Rue Exemple, 75001 Paris', lat: 48.8592, lng: 2.3462, transit: metro('Châtelet', ['1', '4', '7', '11', '14'], 3), features: { screens: 4, sound: true } },
-  nord: { name: 'Bar Exemple du Nord', address: '40 Rue Exemple, 75010 Paris', lat: 48.8799, lng: 2.3547, transit: metro('Gare du Nord', ['4', '5'], 5), features: { screens: 3, sound: true } },
-  lyon: { name: 'Bar Exemple de Lyon', address: '5 Rue Exemple, 69001 Lyon', lat: 45.767, lng: 4.834, transit: null, features: { screens: 2 } },
-};
-// soirees : [bar, club à domicile, club à l’extérieur]. Rien d’autre ne change : ni un mot, ni un réglage.
-const siteAvec = async (soirees = [], { quand = APRES_MIDI, change = () => {}, anciens } = {}) => {
-  const brut = structuredClone(await lireLaSource(VRAIS_MATCHS));
-  const cles = [...new Set(soirees.map(([bar]) => bar))];
-  brut.bars = cles.map((cle) => { const { transit, ...bar } = BARS[cle]; return { id: `x-${cle}`, isActive: true, ...bar }; });
-  brut.matchNights = soirees.map(([bar, domicile, exterieur], i) => {
-    const { id } = brut.matches.find((m) => m.league === 'Premier League' && m.homeTeam.includes(domicile) && m.awayTeam.includes(exterieur) && Date.parse(m.startAt) > paris(quand));
-    return { id: `n-${i}`, status: 'OPEN', bar: { id: `x-${bar}`, transit: BARS[bar].transit }, match: { id }, offer: null };
-  });
-  change(brut);
-  return construireEnMemoire({ brut, maintenant: paris(quand), racine, contenu: { ...chargerLeContenu(racine), publies: cles.map((cle) => `x-${cle}`) }, ...(anciens ? { anciens } : {}) });
-};
-const sites = new Map();
-const siteDu = (nom, ...reste) => { if (!sites.has(nom)) sites.set(nom, siteAvec(...reste)); return sites.get(nom); };
-const sansBar = () => siteDu('sans bar');
-const unBar = () => siteDu('un bar', [['bastille', 'Fulham', 'Arsenal']]);
-const troisBars = () => siteDu('trois bars', [['bastille', 'Fulham', 'Arsenal'], ['chatelet', 'Fulham', 'Arsenal'], ['nord', 'Fulham', 'Arsenal'], ['chatelet', 'Aston Villa', 'Liverpool']]);
-const page = (site, chemin) => {
-  const refusee = site.refusees.find((p) => p.chemin === chemin);
-  expect(refusee?.erreurs, chemin).toBeUndefined();
-  const trouvee = site.pages.find((p) => p.chemin === chemin);
-  expect(trouvee, chemin).toBeTruthy();
-  return trouvee;
-};
 // Un nom en couleur (<em>) se lit collé à ce qui le touche : « Fulham–Arsenal ».
 const lu = (html) => texteVisible((html.includes('<body') ? html : `<body>${html}`).replace(/<\/?em\b[^>]*>/g, '')).replace(/[\u00A0\u202F]/g, ' ').replace(/ (?=[,.])/g, '');
 const vues = (p) => [...p.contenu.matchAll(/<article class="coin__vue[^"]*" id="([^"]+)"[\s\S]*?<\/article>/g)].map(([html, id]) => ({ id, html }));

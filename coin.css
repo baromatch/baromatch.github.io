@@ -1,16 +1,17 @@
 /* « La Premier League dans un bar à Paris » (generateur/coin-en-page.mjs), après suivre.css et competition.css : le coin de la rue, une colonne
    d’affiches contre un mur, une plaque, un papier. Un écran par match, à son adresse : le premier, sauf si l’adresse en désigne un autre. */
-.coin__vue { scroll-margin-top: 300vh; }
 .coin__vue:not(:target, .coin__vue--dAbord) { display: none; }
 .scene--coin:has(.coin__vue:target) .coin__vue:not(:target) { display: none; }
+/* L’écran qui s’ouvre se lit depuis le haut de la page. Un vieux navigateur (sans :has) garde les deux, et descend jusqu’au sien. */
+.scene--coin:has(.coin__vue:target) .coin__vue:target { scroll-margin-top: 300vh; }
 .carton .scene--coin .scene__fixe { display: block; background: radial-gradient(90% 40% at 50% 60%, #14121A, var(--nuit)); }
 .coin__mots { position: relative; z-index: 2; }
 
-/* Les jours : là où leurs matchs sont, plus bas ; celui de l’écran est allumé. */
-.coin__jours { display: flex; gap: 6px; margin: 9px 0 0; padding: 0; list-style: none; }
-.coin__jours li { flex: 1 1 0; min-width: 0; max-width: 10rem; }
+/* Les jours : là où leurs matchs sont, plus bas ; celui de l’écran est allumé. Texte agrandi : une seconde rangée, jamais un mot coupé. */
+.coin__jours { display: flex; flex-wrap: wrap; gap: 6px; margin: 9px 0 0; padding: 0; list-style: none; }
+.coin__jours li { flex: 1 1 0; min-width: min-content; max-width: 10rem; }
 .coin__jours li:first-child { flex-grow: 1.2; }
-.coin__jours a { position: relative; display: block; padding: 4px 2px 5px; border-radius: 11px; background: rgba(255, 255, 255, 0.12); color: var(--blanc-nuit); font-size: 0.9375rem; font-weight: 750; line-height: 1.15; text-align: center; text-decoration: none; }
+.coin__jours a { position: relative; display: block; padding: 4px 2px 5px; border-radius: 11px; background: rgba(255, 255, 255, 0.12); color: var(--blanc-nuit); font-size: 0.9375rem; font-weight: 750; line-height: 1.15; text-align: center; text-decoration: none; white-space: nowrap; }
 .coin__jours a::after { content: ""; position: absolute; inset: -3px; }
 .coin__jours a:hover { background: rgba(255, 255, 255, 0.22); }
 .coin__jours a[aria-current] { background: #F7F7F9; color: var(--nuit); }

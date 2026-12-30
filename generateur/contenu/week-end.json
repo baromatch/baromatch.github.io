@@ -1,0 +1,4 @@
+{
+  "_lisezMoi": "« Les matchs du week-end », à coller sur le site d’un autre (week-end.mjs). suivis : les clubs dont on montre les matchs d’abord, du plus suivi en France au moins suivi ; les clés de clubs.json. Une affiche entre deux clubs de la liste passe devant.",
+  "suivis": ["psg", "om", "ol", "real-madrid", "barca", "arsenal", "liverpool", "man-city", "lens", "lille", "monaco", "bayern", "man-united", "chelsea", "juventus", "inter", "milan", "rennes", "nice", "strasbourg", "paris-fc", "atletico", "dortmund", "naples"]
+}

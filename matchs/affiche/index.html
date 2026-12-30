@@ -32,6 +32,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@baromatchapp">
 <meta name="twitter:image" content="https://baromatch.fr/matchs/affiche/partage.jpg?v=FHJ_RrOG3F">
+<script src="/partage.js" defer></script>
 <script src="/imprimer.js" defer></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://baromatch.fr/matchs/affiche/","url":"https://baromatch.fr/matchs/affiche/","name":"Affiche des matchs de foot de la semaine pour ton bar","description":"Les matchs des sept prochains jours, à l’heure de Paris : coche ceux que tu diffuses et imprime ton affiche en A4 ou en A3. Gratuit, sans compte.","inLanguage":"fr-FR","isPartOf":{"@id":"https://baromatch.fr/#site"},"publisher":{"@id":"https://baromatch.fr/#organisation"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://baromatch.fr/"},{"@type":"ListItem","position":2,"name":"La semaine","item":"https://baromatch.fr/matchs/"},{"@type":"ListItem","position":3,"name":"L’affiche de la semaine","item":"https://baromatch.fr/matchs/affiche/"}]}]}</script>
 </head>
@@ -66,6 +67,17 @@
     <label class="affiche-format__choix"><input type="radio" name="affiche-format" id="affiche-a3" value="a3"> A3, textes plus grands</label>
   </fieldset>
   </div>
+<div class="partage" role="group" aria-label="Partager la page" data-titre="Affiche des matchs de foot de la semaine pour ton bar" data-message="L’affiche des matchs de la semaine, prête à imprimer pour ton bar. Gratuite, sans compte." data-adresse="https://baromatch.fr/matchs/affiche/" data-copie="Lien copié." data-echec="Copie impossible : appuie longtemps sur le lien pour le copier.">
+  <span class="partage__place">
+    <button class="partage__bouton partage__natif" type="button" hidden>Partager</button>
+    <a class="partage__bouton partage__whatsapp" href="https://wa.me/?text=L%E2%80%99affiche%20des%20matchs%20de%20la%20semaine%2C%20pr%C3%AAte%20%C3%A0%20imprimer%20pour%20ton%20bar.%20Gratuite%2C%20sans%20compte.%20https%3A%2F%2Fbaromatch.fr%2Fmatchs%2Faffiche%2F" rel="noopener">Envoyer sur WhatsApp</a>
+  </span>
+  <span class="partage__place">
+    <button class="partage__bouton partage__copier" type="button" hidden>Copier le lien</button>
+    <a class="partage__lien" href="https://baromatch.fr/matchs/affiche/">baromatch.fr/matchs/affiche/</a>
+  </span>
+  <p class="partage__statut" role="status" aria-live="polite"></p>
+</div>
 </header>
   <h2 id="titre-feuille" class="visuellement-cache">Ton affiche</h2>
   <div class="affiche">
@@ -201,7 +213,7 @@
   <ol class="regarder-etapes">
     <li>Coche les matchs que tu diffuses. Si tu ne coches rien, tous les matchs s’impriment.</li>
     <li>Choisis A4 ou A3, ici puis dans la fenêtre d’impression.</li>
-    <li>Imprime : le bouton en haut de la page, ou le menu de ton navigateur (Ctrl + P, ou Cmd + P sur Mac). Sur téléphone : Partager, puis Imprimer.</li>
+    <li>Imprime : le bouton en haut de la page, ou le menu de ton navigateur (Ctrl + P, ou Cmd + P sur Mac). Sur téléphone : le menu Partager de ton navigateur, puis Imprimer.</li>
   </ol>
   <p class="regarder-note">Au-delà de 14 matchs, l’affiche peut passer sur deux pages.</p>
 </section>
@@ -212,6 +224,11 @@
   <p class="chap__intro">Pour diffuser un match dans ton bar, il te faut l’abonnement de la chaîne prévu pour les lieux ouverts au public. Baromatch ne montre aucun match.</p>
   <p class="regarder-suite"><a href="/pour-les-bars.html#proposer">Ton bar est à Paris ? Propose-le sur Baromatch</a></p>
   <p class="regarder-suite"><a href="/matchs/affiche/pour-le-patron/">Un patron veut en savoir plus ? La feuille à lui laisser</a></p>
+</section>
+<section class="chap regarder-section" aria-labelledby="titre-garder">
+  <h2 id="titre-garder">Garde cette adresse</h2>
+  <p class="chap__intro">L’adresse de cette page ne change pas : l’affiche s’y refait toute seule avec les matchs des sept jours suivants. Envoie-la à ton bar, ou mets-la en lien sur ton site.</p>
+  <p class="regarder-suite"><a href="/matchs/pour-ton-site/">Tu tiens un site ? Les matchs du week-end, à copier</a></p>
 </section>
 </div>
 </div>

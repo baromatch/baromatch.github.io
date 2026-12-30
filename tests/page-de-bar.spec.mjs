@@ -219,17 +219,22 @@ test('un bar parti : la même devanture, éteinte, l’enseigne nue ; rien de lu
   expect(controlerLaPage(p)).toEqual([]);
 });
 
-// Dans le navigateur : le premier écran d’un téléphone et d’un petit ordinateur montre le bouton entier, rien ne dépasse de
-// côté, à 320 px et texte à 200 % compris, et aucun mot d’un titre n’est coupé.
-test('le premier écran montre le bouton ; rien ne dépasse, même texte à 200 %', async ({ browser }) => {
+// Dans le navigateur : le premier écran d’un téléphone et d’un petit ordinateur montre le bouton entier, quel que soit le bar ; rien ne
+// dépasse de côté, à 320 px et texte à 200 % compris ; aucun mot d’un titre n’est coupé ; « La suite » se touche.
+test('le premier écran montre le bouton, même au pire des bars ; rien ne dépasse, même texte à 200 %', async ({ browser }) => {
   const dossier = mkdtempSync(path.join(tmpdir(), 'bar-'));
-  // Le Zinc, au pire : trois soirées, une station au long nom, cinq lignes, des supporters un soir sur trois.
-  const brut = avecDesSoirees(3);
+  // Le pire : un nom sur deux lignes, la station au nom le plus long, douze minutes, et chaque soir les supporters d’un autre club.
+  const brut = avecDesSoirees(4);
+  brut.bars.find((b) => b.id === 'b-zinc').name = 'La Brasserie du Stade et des Supporters Réunis';
   for (const [i, n] of brut.matchNights.filter((x) => x.bar.id === 'b-zinc').entries()) {
-    n.bar = { ...n.bar, transit: { ...METRO, station: 'Montparnasse - Bienvenüe', lines: ['4', '6', '12', '13', '7bis'], walkMinutes: 12 } };
-    n.supportersCorner = i === 1 ? 'AWAY' : null;
+    n.bar = { ...n.bar, transit: { ...METRO, station: 'La Motte Picquet - Grenelle', lines: ['6', '8', '10'], walkMinutes: 12 } };
+    n.supportersCorner = i % 2 ? 'AWAY' : 'HOME';
   }
-  brut.bars.find((b) => b.id === 'b-comptoir').name = 'La Brasserie du Stade et des Supporters Réunis';
+  // Un autre : cinq lignes de métro, les supporters d’un club un soir sur trois.
+  for (const n of brut.matchNights.filter((x) => x.bar.id === 'b-comptoir')) {
+    n.bar = { ...n.bar, transit: { ...METRO, station: 'Montparnasse - Bienvenüe', lines: ['4', '6', '12', '13', '7bis'], walkMinutes: 12 } };
+    n.supportersCorner = n.id === 'n-comptoir-havre' ? 'HOME' : null;
+  }
   const fichier = path.join(dossier, 'long.json');
   writeFileSync(fichier, JSON.stringify(brut));
   const site = path.join(dossier, 'site');
@@ -237,16 +242,18 @@ test('le premier écran montre le bouton ; rien ne dépasse, même texte à 200 
   const serveur = await demarrerServeur(await portLibre(), -1, { dossier: site });
   try {
     const onglet = await browser.newPage();
-    for (const chemin of [ZINC, '/bar/la-brasserie-du-stade-et-des-supporters-reunis-paris-10/', COIN]) {
-      for (const [width, height, texte] of [[390, 664, 100], [360, 640, 100], [430, 740, 100], [1366, 768, 100], [320, 640, 100], [320, 640, 200], [390, 844, 200]]) {
+    const PIRE = '/bar/la-brasserie-du-stade-et-des-supporters-reunis-paris-11/';
+    for (const [chemin, soirsDesAutres] of [[PIRE, 3], ['/bar/le-comptoir-du-canal-paris-10/', 1], [COIN, 0]]) {
+      for (const [width, height, texte] of [[390, 844, 100], [390, 664, 100], [375, 635, 100], [360, 640, 100], [360, 660, 100], [430, 740, 100], [1366, 768, 100], [320, 640, 100], [320, 640, 200], [390, 844, 200]]) {
         await onglet.setViewportSize({ width, height });
         await onglet.goto(`${serveur.adresse}${chemin}`);
         if (texte !== 100) await onglet.evaluate((t) => { document.documentElement.style.fontSize = `${t}%`; }, texte);
         await onglet.evaluate(() => document.fonts.ready);
         const cas = `${chemin} ${width}×${height} à ${texte} %`;
+        expect(await onglet.locator('.prog__qui').count(), cas).toBe(soirsDesAutres);
         const bouton = await onglet.locator('.scene__bouton').boundingBox();
-        // Sur 320 px, l’en-tête du site prend deux lignes : le pire des bars y finit juste dessous.
-        if (texte === 100 && !(width === 320 && chemin === ZINC)) expect(bouton.y + bouton.height, cas).toBeLessThanOrEqual(height);
+        // Sur 320 px, l’en-tête du site prend deux lignes : les deux bars les plus remplis y finissent juste dessous.
+        if (texte === 100 && !(width === 320 && soirsDesAutres)) expect(bouton.y + bouton.height, cas).toBeLessThanOrEqual(height);
         expect(await onglet.evaluate(() => document.documentElement.scrollWidth), cas).toBeLessThanOrEqual(width);
         // Un titre qui dépasse sa boîte, c’est un mot plus large qu’elle.
         expect(await onglet.evaluate(() => [...document.querySelectorAll('main h1, main h2, .bar__mots, .bar__mots > *, .prog, .prog li, .prog__match')].filter((h) => h.clientWidth && h.scrollWidth > h.clientWidth + 1).map((h) => h.textContent)), cas).toEqual([]);
@@ -254,6 +261,25 @@ test('le premier écran montre le bouton ; rien ne dépasse, même texte à 200 
         const [tete, nom] = await Promise.all([onglet.locator('.entete').boundingBox(), onglet.locator('.bar__nom').boundingBox()]);
         expect(nom.y, cas).toBeGreaterThanOrEqual(tete.y + tete.height - 1);
       }
+    }
+    // « La suite » : ce que le doigt atteint vraiment, point par point, à la verticale du mot. Au large, 44 px ; sur un écran court, où le
+    // papier touche presque le bouton, jamais moins de 32. Juste au-dessus, c’est toujours le dernier match ; juste dessous, le bouton.
+    for (const [height, auMoins] of [[844, 44], [664, 32]]) {
+      await onglet.setViewportSize({ width: 390, height });
+      await onglet.goto(`${serveur.adresse}${PIRE}`);
+      await onglet.evaluate(() => document.fonts.ready);
+      const touche = await onglet.evaluate(() => {
+        const [mot, bouton] = ['.prog__dit a', '.scene__bouton'].map((q) => document.querySelector(q).getBoundingClientRect());
+        const x = mot.left + mot.width / 2;
+        const sous = (y) => document.elementFromPoint(x, y)?.closest('a')?.textContent.trim();
+        const points = Array.from({ length: 80 }, (_, i) => mot.top - 20 + i).filter((y) => sous(y) === 'La suite');
+        const [haut, bas] = [document.querySelector('.prog li:last-child').getBoundingClientRect().bottom - 4, bouton.top + 4];
+        return { haut: points.length, dessus: sous(haut), dessous: document.elementFromPoint(bouton.left + 40, bas)?.closest('a')?.className, large: Math.round(mot.width) };
+      });
+      expect(touche.haut, `La suite, à ${height} px`).toBeGreaterThanOrEqual(auMoins);
+      expect(touche.large, `La suite, à ${height} px`).toBeGreaterThanOrEqual(44);
+      expect(touche.dessus, `La suite, à ${height} px`).toBe('PSG – Barça');
+      expect(touche.dessous, `La suite, à ${height} px`).toBe('scene__bouton');
     }
     await onglet.close();
   } finally {

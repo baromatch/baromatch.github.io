@@ -55,6 +55,10 @@ const CREUX_MS = 45 * JOUR_MS;
 export const dansLIndex = ({ joues, dejaOuverte = false, dernierMatch, maintenant }) => joues.length >= MATCHS_POUR_L_INDEX
   || (dejaOuverte && (joues.length > 0 || dernierMatch + CREUX_MS > maintenant));
 // Les feuilles de style d’un club et d’une compétition, après carton.css : ce qu’ils ont en commun, puis ce que chacun a en propre.
+// suivre.css, la feuille commune : ce qu’un club, une compétition et l’agenda ont en commun (suivre.mjs, titre.mjs), après carton.css ; ce que
+// chacun a en propre est dans club.css, competition.css et agenda.css. Dit ici, pas dans la feuille : la page d’un club est près de sa limite de
+// poids (tests/bar-chez-ses-voisines.spec.mjs). Ses deux règles « .scene__fait:has(> .prochain__question) » tiennent « Un match de Ligue Conférence
+// ce soir ? Rien au programme. … » : jamais un mot seul sur la dernière ligne.
 const FEUILLES_D_UN_CLUB = [FEUILLE_COMMUNE, '/club.css'];
 // Sans aucun match à venir, une compétition montre celui qui se joue, ou son grand sous-bock (disque.mjs, cartonDeLaCompetition), avec les mots
 // d’un club : sa feuille vient avec. enMots : la page a son programme en mots.

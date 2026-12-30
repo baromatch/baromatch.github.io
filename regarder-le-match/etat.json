@@ -225,7 +225,7 @@
   "/ce-soir/": {
    "type": "ce-soir",
    "cle": "ce-soir",
-   "empreinte": "K4oykVuk3l8wOQ2N5qfgXA",
+   "empreinte": "eT1g2n2SyvnJg-s48KzU3g",
    "change": "2026-12-30",
    "indexable": true,
    "bars": []
@@ -248,7 +248,7 @@
   "/en/": {
    "type": "guide-en",
    "cle": "paris",
-   "empreinte": "i4kU1YpB5EJqvdaMLsp7Jg",
+   "empreinte": "KpSeU2HRTJy0gBNHxA8heA",
    "change": "2026-12-30",
    "indexable": false,
    "bars": []
@@ -319,8 +319,8 @@
    "type": "match-en",
    "cle": "aston-villa-liverpool-2026-12-30",
    "date": "2026-12-30T20:15:00.000Z",
-   "empreinte": "OAYL0P4WBBL08s4DflAYAw",
-   "change": "2026-12-28",
+   "empreinte": "VqU9wzj9ipFVg85zs_3ynw",
+   "change": "2026-12-30",
    "indexable": false,
    "bars": []
   },
@@ -661,8 +661,8 @@
    "type": "match-en",
    "cle": "ipswich-town-chelsea-2026-12-30",
    "date": "2026-12-30T20:15:00.000Z",
-   "empreinte": "6P-qqa81hnc4_lbz_sk5_g",
-   "change": "2026-12-28",
+   "empreinte": "4ZNC7qARKoHwBltSmBGAEQ",
+   "change": "2026-12-30",
    "indexable": false,
    "bars": []
   },
@@ -1056,7 +1056,15 @@
   "/en/premier-league/": {
    "type": "guide-en",
    "cle": "premier-league",
-   "empreinte": "a6MtETp3vfaoUEtu5j4jvQ",
+   "empreinte": "qSvCTcztPYS1y1Fg-6VTIA",
+   "change": "2026-12-30",
+   "indexable": true,
+   "bars": []
+  },
+  "/en/premier-league/pubs-in-paris/": {
+   "type": "coin",
+   "cle": "premier-league",
+   "empreinte": "gFPUqdYPTOYRcYo5XLIDyg",
    "change": "2026-12-30",
    "indexable": true,
    "bars": []
@@ -1064,7 +1072,7 @@
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "ep1tY0KW67SzRI6oYjLsqA",
+   "empreinte": "CPEk3P3uvDMyRwhgJVBHQA",
    "change": "2026-12-30",
    "indexable": true,
    "bars": []
@@ -1874,7 +1882,7 @@
    "type": "match",
    "cle": "aston-villa-liverpool-2026-12-30",
    "date": "2026-12-30T20:15:00.000Z",
-   "empreinte": "GMECATgKPuxPfygT2bPL_w",
+   "empreinte": "Z3keqiecQFRCE5lfRqxnOw",
    "change": "2026-12-30",
    "indexable": false,
    "bars": [],
@@ -1899,13 +1907,6 @@
      "slug": "liverpool-fc"
     }
    }
-  },
-  "/matchs/aston-villa-liverpool-2026-12-30/match.ics": {
-   "type": "evenement",
-   "cle": "aston-villa-liverpool-2026-12-30",
-   "empreinte": "LNM5ch1l1n3MS5Mha6J61Q",
-   "change": "2026-12-16",
-   "indexable": false
   },
   "/matchs/aston-villa-liverpool-2026-12-30/partage.jpg": {
    "type": "partage",
@@ -4079,7 +4080,7 @@
   "/matchs/club/aston-villa/": {
    "type": "club",
    "cle": "aston-villa",
-   "empreinte": "8AsgpSu1m1FZ9xOMFsLU0w",
+   "empreinte": "naCHMbWkClLupc3r_NbD3w",
    "change": "2026-12-30",
    "indexable": false,
    "bars": [],
@@ -4373,7 +4374,7 @@
   "/matchs/club/chelsea/": {
    "type": "club",
    "cle": "chelsea",
-   "empreinte": "9_boCFypRdggWOb4320cew",
+   "empreinte": "eQsGtZ_nDrOYZrTZ-xrEJA",
    "change": "2026-12-30",
    "indexable": false,
    "bars": [],
@@ -4723,7 +4724,7 @@
   "/matchs/club/ipswich-town/": {
    "type": "club",
    "cle": "ipswich-town",
-   "empreinte": "z6jSSB_prNmZjGCzXYQLBw",
+   "empreinte": "n2If5rBThym-z13sRfTakA",
    "change": "2026-12-30",
    "indexable": false,
    "bars": [],
@@ -4947,7 +4948,7 @@
   "/matchs/club/liverpool/": {
    "type": "club",
    "cle": "liverpool",
-   "empreinte": "pzEhTZ0JeuDnKXqBabrirg",
+   "empreinte": "f5o4W4fqq3-GktCqIAOi0Q",
    "change": "2026-12-30",
    "indexable": false,
    "bars": [],
@@ -5920,13 +5921,21 @@
   "/matchs/competition/premier-league/": {
    "type": "competition",
    "cle": "premier-league",
-   "empreinte": "0tSti2kpKjbP5OXRn6YPRA",
+   "empreinte": "WnoDu52AAMUGYH8XMKmweA",
    "change": "2026-12-30",
    "indexable": true,
    "bars": [],
    "memoire": {
     "dernierMatch": "2027-01-31T16:30:00.000Z"
    }
+  },
+  "/matchs/competition/premier-league/bars-a-paris/": {
+   "type": "coin",
+   "cle": "premier-league",
+   "empreinte": "R1hFJhxuLMYd4sONiIaOhQ",
+   "change": "2026-12-30",
+   "indexable": false,
+   "bars": []
   },
   "/matchs/competition/premier-league/partage.jpg": {
    "type": "partage",
@@ -7584,7 +7593,7 @@
    "type": "match",
    "cle": "genoa-monza-2027-01-05",
    "date": "2027-01-05T17:30:00.000Z",
-   "empreinte": "KSzGqD4uvy1jGH5SOvx8DQ",
+   "empreinte": "NVLL5TxRjHMOtA6Z4YBGLA",
    "change": "2026-12-30",
    "indexable": false,
    "bars": [],
@@ -8188,7 +8197,7 @@
    "type": "match",
    "cle": "ipswich-town-chelsea-2026-12-30",
    "date": "2026-12-30T20:15:00.000Z",
-   "empreinte": "tK-3atfjghc_-2UgjED1Cw",
+   "empreinte": "l0jbB2Oa0ZLRFpOKIm_G9w",
    "change": "2026-12-30",
    "indexable": false,
    "bars": [],
@@ -8213,13 +8222,6 @@
      "slug": "chelsea-fc"
     }
    }
-  },
-  "/matchs/ipswich-town-chelsea-2026-12-30/match.ics": {
-   "type": "evenement",
-   "cle": "ipswich-town-chelsea-2026-12-30",
-   "empreinte": "eDYaAwzSDRZnOjDIyLfESg",
-   "change": "2026-12-28",
-   "indexable": false
   },
   "/matchs/ipswich-town-chelsea-2026-12-30/partage.jpg": {
    "type": "partage",
@@ -10113,7 +10115,7 @@
    "type": "match",
    "cle": "milan-fiorentina-2027-01-05",
    "date": "2027-01-05T19:45:00.000Z",
-   "empreinte": "WrlyDaocubELnxgksV8mWA",
+   "empreinte": "-tdBMu6c7LdvN9i1SGa0DQ",
    "change": "2026-12-30",
    "indexable": false,
    "bars": [],
@@ -10150,6 +10152,50 @@
    "type": "partage",
    "cle": "milan-fiorentina-2027-01-05",
    "empreinte": "neh_8k3noHfHJ9e2pDUjwQ",
+   "change": "2026-12-30",
+   "indexable": false
+  },
+  "/matchs/milan-monza-2027-01-13/": {
+   "type": "match",
+   "cle": "milan-monza-2027-01-13",
+   "date": "2027-01-13T20:00:00.000Z",
+   "empreinte": "s0Vsxco66n71unV6F7GxsQ",
+   "change": "2026-12-30",
+   "indexable": false,
+   "bars": [],
+   "memoire": {
+    "slug": "milan-monza-2027-01-13",
+    "ids": [
+     "cmxyukgci0035128b6bi4csgn"
+    ],
+    "debut": "2027-01-13T20:00:00.000Z",
+    "heureConfirmee": true,
+    "competition": "Coupe d’Italie",
+    "domicile": {
+     "cle": "milan",
+     "court": "Milan",
+     "nom": "AC Milan",
+     "slug": "ac-milan"
+    },
+    "exterieur": {
+     "cle": "monza",
+     "court": "Monza",
+     "nom": "AC Monza",
+     "slug": "ac-monza"
+    }
+   }
+  },
+  "/matchs/milan-monza-2027-01-13/match.ics": {
+   "type": "evenement",
+   "cle": "milan-monza-2027-01-13",
+   "empreinte": "9jQMXAgJb-7WqtLkIfFRKA",
+   "change": "2026-12-30",
+   "indexable": false
+  },
+  "/matchs/milan-monza-2027-01-13/partage.jpg": {
+   "type": "partage",
+   "cle": "milan-monza-2027-01-13",
+   "empreinte": "ybRZ0ElgR4ptgrGNuw1qRA",
    "change": "2026-12-30",
    "indexable": false
   },
@@ -10239,7 +10285,7 @@
    "type": "match",
    "cle": "monza-frosinone-calcio-2027-01-09",
    "date": "2027-01-09T14:00:00.000Z",
-   "empreinte": "brf6k-t2KLJIySxjsqlu7g",
+   "empreinte": "IR6SOabEYLEHIpvw3W2x9Q",
    "change": "2026-12-30",
    "indexable": false,
    "bars": [],
@@ -12231,7 +12277,7 @@
    "type": "match",
    "cle": "rome-milan-2027-01-09",
    "date": "2027-01-09T17:00:00.000Z",
-   "empreinte": "IA1SwlOnfacYPGhfQjUeqA",
+   "empreinte": "9ynAqt1-SoA-C-3ARBWETw",
    "change": "2026-12-30",
    "indexable": false,
    "bars": [],
@@ -14095,7 +14141,7 @@
   "/regarder-le-match/paris/10e/": {
    "type": "arrondissement",
    "cle": "paris-10",
-   "empreinte": "zYyrV4Fv1DHeEi20o8Y-qQ",
+   "empreinte": "IOvHY_1Gvu6V0BNYr8JL9Q",
    "change": "2026-12-30",
    "indexable": false,
    "bars": []
@@ -14110,7 +14156,7 @@
   "/regarder-le-match/paris/11e/": {
    "type": "arrondissement",
    "cle": "paris-11",
-   "empreinte": "cLYdUChxlDNWlugyBB96eA",
+   "empreinte": "1IQIrXISsj_csO6sdeYxGg",
    "change": "2026-12-30",
    "indexable": false,
    "bars": []
@@ -14125,7 +14171,7 @@
   "/regarder-le-match/paris/12e/": {
    "type": "arrondissement",
    "cle": "paris-12",
-   "empreinte": "SNp3pCqU0DkehoifqRkcyA",
+   "empreinte": "CjtRYBnJfjJgkEr_oXdP_Q",
    "change": "2026-12-30",
    "indexable": false,
    "bars": []
@@ -14140,7 +14186,7 @@
   "/regarder-le-match/paris/13e/": {
    "type": "arrondissement",
    "cle": "paris-13",
-   "empreinte": "865ZxxP-UDvmNrtSfSD8kA",
+   "empreinte": "MQPVkTGUWU8-hDaQvVHM-w",
    "change": "2026-12-30",
    "indexable": false,
    "bars": []
@@ -14155,7 +14201,7 @@
   "/regarder-le-match/paris/14e/": {
    "type": "arrondissement",
    "cle": "paris-14",
-   "empreinte": "XIlGE7nOg7mLHp8F1NXaWA",
+   "empreinte": "6MYVTyJ2h7ErRbnSbYZzPw",
    "change": "2026-12-30",
    "indexable": false,
    "bars": []
@@ -14170,7 +14216,7 @@
   "/regarder-le-match/paris/15e/": {
    "type": "arrondissement",
    "cle": "paris-15",
-   "empreinte": "2dVK54vyinfeiCDxA3383Q",
+   "empreinte": "Z2CbDWqELCmPvd9vQsI8Qg",
    "change": "2026-12-30",
    "indexable": false,
    "bars": []
@@ -14185,7 +14231,7 @@
   "/regarder-le-match/paris/16e/": {
    "type": "arrondissement",
    "cle": "paris-16",
-   "empreinte": "jMWuXaFopKw1C7XL3iPY2g",
+   "empreinte": "2Q6-B24k6GWL4G0h7mwXZQ",
    "change": "2026-12-30",
    "indexable": false,
    "bars": []
@@ -14200,7 +14246,7 @@
   "/regarder-le-match/paris/17e/": {
    "type": "arrondissement",
    "cle": "paris-17",
-   "empreinte": "eO3MLIW-G9VNoQBwUDRiIg",
+   "empreinte": "Fl0lwAjBsGV3GLSZHxK79A",
    "change": "2026-12-30",
    "indexable": false,
    "bars": []
@@ -14215,7 +14261,7 @@
   "/regarder-le-match/paris/18e/": {
    "type": "arrondissement",
    "cle": "paris-18",
-   "empreinte": "cg4HVzdgwc8KwD7JG4BFoQ",
+   "empreinte": "NjB-74_GSb3fri1gO1gKKg",
    "change": "2026-12-30",
    "indexable": false,
    "bars": []
@@ -14230,7 +14276,7 @@
   "/regarder-le-match/paris/19e/": {
    "type": "arrondissement",
    "cle": "paris-19",
-   "empreinte": "AKY86s0iVbH72bplvjIhAQ",
+   "empreinte": "PlSTt39RAhvvDxfhhjdbyA",
    "change": "2026-12-30",
    "indexable": false,
    "bars": []
@@ -14245,7 +14291,7 @@
   "/regarder-le-match/paris/1er/": {
    "type": "arrondissement",
    "cle": "paris-1",
-   "empreinte": "ArqyU934KU0pocdUSMjbkg",
+   "empreinte": "mh3rGki19IhKBAm2_GxwnA",
    "change": "2026-12-30",
    "indexable": false,
    "bars": []
@@ -14260,7 +14306,7 @@
   "/regarder-le-match/paris/20e/": {
    "type": "arrondissement",
    "cle": "paris-20",
-   "empreinte": "3qwFEicYUlKmNf30kBDRZg",
+   "empreinte": "PAOax3I0PekLFTlin_1OVA",
    "change": "2026-12-30",
    "indexable": false,
    "bars": []
@@ -14275,7 +14321,7 @@
   "/regarder-le-match/paris/2e/": {
    "type": "arrondissement",
    "cle": "paris-2",
-   "empreinte": "qMOaTN29vvoI0IGifkAgfg",
+   "empreinte": "BvODdZXzTwroYcx4NHLQew",
    "change": "2026-12-30",
    "indexable": false,
    "bars": []
@@ -14290,7 +14336,7 @@
   "/regarder-le-match/paris/3e/": {
    "type": "arrondissement",
    "cle": "paris-3",
-   "empreinte": "OZplLLWkJJabywl_If3OaA",
+   "empreinte": "tln-tRzKH3gJ9N8CfKnJZQ",
    "change": "2026-12-30",
    "indexable": false,
    "bars": []
@@ -14305,7 +14351,7 @@
   "/regarder-le-match/paris/4e/": {
    "type": "arrondissement",
    "cle": "paris-4",
-   "empreinte": "Z6QOr9VGbn75bjDfXqXx4Q",
+   "empreinte": "QXqheZynIguxNXnf9obgIA",
    "change": "2026-12-30",
    "indexable": false,
    "bars": []
@@ -14320,7 +14366,7 @@
   "/regarder-le-match/paris/5e/": {
    "type": "arrondissement",
    "cle": "paris-5",
-   "empreinte": "1yu7NUHNjq7Q7rt4PraXKg",
+   "empreinte": "iDQnPZKzc5eAI8vUhRe1Qw",
    "change": "2026-12-30",
    "indexable": false,
    "bars": []
@@ -14335,7 +14381,7 @@
   "/regarder-le-match/paris/6e/": {
    "type": "arrondissement",
    "cle": "paris-6",
-   "empreinte": "WCb6KWpMu9b_lCCdFt7vVg",
+   "empreinte": "JVs0zi0lInLf8OG1VU6AFA",
    "change": "2026-12-30",
    "indexable": false,
    "bars": []
@@ -14350,7 +14396,7 @@
   "/regarder-le-match/paris/7e/": {
    "type": "arrondissement",
    "cle": "paris-7",
-   "empreinte": "FzX_toKH-c3kJLDQdXq47w",
+   "empreinte": "a7PAzcxDV-U9tqP_TUZi8Q",
    "change": "2026-12-30",
    "indexable": false,
    "bars": []
@@ -14365,7 +14411,7 @@
   "/regarder-le-match/paris/8e/": {
    "type": "arrondissement",
    "cle": "paris-8",
-   "empreinte": "yyEL7AFN768FciAJY6flXg",
+   "empreinte": "BknpVsW8XEvlbrsUYEfIpg",
    "change": "2026-12-30",
    "indexable": false,
    "bars": []
@@ -14380,7 +14426,7 @@
   "/regarder-le-match/paris/9e/": {
    "type": "arrondissement",
    "cle": "paris-9",
-   "empreinte": "qBd_Y2cyEwtO4bp1irNNJw",
+   "empreinte": "pmmtMmfEE6FxSt9V0rVvvQ",
    "change": "2026-12-30",
    "indexable": false,
    "bars": []
@@ -14410,28 +14456,6 @@
  },
  "adresses": {},
  "evenements": {
-  "cmwjbtsm20024i2y628kmgh4d@baromatch.fr": {
-   "ids": [
-    "cmwjbtsm20024i2y628kmgh4d"
-   ],
-   "slug": "aston-villa-liverpool-2026-12-30",
-   "debut": "2026-12-30T20:15:00.000Z",
-   "heureConfirmee": true,
-   "competition": "Premier League",
-   "domicile": {
-    "cle": "aston-villa",
-    "court": "Aston Villa",
-    "nom": "Aston Villa"
-   },
-   "exterieur": {
-    "cle": "liverpool",
-    "court": "Liverpool",
-    "nom": "Liverpool FC"
-   },
-   "empreinte": "HFZQLzB0NkSsKPjIM0OZUQ",
-   "sequence": 0,
-   "modifie": "2026-12-16T20:34:01Z"
-  },
   "cmwjbtsna0026i2y6sacxlu6e@baromatch.fr": {
    "ids": [
     "cmwjbtsna0026i2y6sacxlu6e"
@@ -14695,28 +14719,6 @@
    "empreinte": "uiu1DE6YvvqbymMOu_8HIg",
    "sequence": 1,
    "modifie": "2026-12-20T21:32:23Z"
-  },
-  "cmxeoy1sd005kqxcb3cvsmcq0@baromatch.fr": {
-   "ids": [
-    "cmxeoy1sd005kqxcb3cvsmcq0"
-   ],
-   "slug": "ipswich-town-chelsea-2026-12-30",
-   "debut": "2026-12-30T20:15:00.000Z",
-   "heureConfirmee": true,
-   "competition": "Premier League",
-   "domicile": {
-    "cle": "ipswich-town",
-    "court": "Ipswich",
-    "nom": "Ipswich Town FC"
-   },
-   "exterieur": {
-    "cle": "chelsea",
-    "court": "Chelsea",
-    "nom": "Chelsea FC"
-   },
-   "empreinte": "dYE6Sk_ZvQdUWxfVAx_8iA",
-   "sequence": 1,
-   "modifie": "2026-12-28T17:26:17Z"
   },
   "cmxeoy1se005mqxcbdv589lvv@baromatch.fr": {
    "ids": [
@@ -17732,6 +17734,28 @@
    "sequence": 0,
    "modifie": "2026-12-30T18:23:32Z"
   },
+  "cmxyukgci0035128b6bi4csgn@baromatch.fr": {
+   "ids": [
+    "cmxyukgci0035128b6bi4csgn"
+   ],
+   "slug": "milan-monza-2027-01-13",
+   "debut": "2027-01-13T20:00:00.000Z",
+   "heureConfirmee": true,
+   "competition": "Coupe d’Italie",
+   "domicile": {
+    "cle": "milan",
+    "court": "Milan",
+    "nom": "AC Milan"
+   },
+   "exterieur": {
+    "cle": "monza",
+    "court": "Monza",
+    "nom": "AC Monza"
+   },
+   "empreinte": "_MkAq5aTLiPgx_shbzpFmQ",
+   "sequence": 0,
+   "modifie": "2026-12-30T21:10:07Z"
+  },
   "cmxyukggq003x128bhbu3ep69@baromatch.fr": {
    "ids": [
     "cmxyukggq003x128bhbu3ep69"
@@ -18218,7 +18242,7 @@
   }
  },
  "accueil": {
-  "empreinte": "FRnuJEwtFlWGOO6IsRH7rQ",
+  "empreinte": "jBXDKQJSL79py9wnG9PNUQ",
   "change": "2026-12-30"
  }
 }

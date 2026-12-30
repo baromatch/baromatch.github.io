@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxyukgci0035128b6bi4csgn@baromatch.fr
+DTSTAMP:20261230T211007Z
+SEQUENCE:0
+DTSTART:20270113T200000Z
+DTEND:20270113T220000Z
+SUMMARY:Milan – Monza
+DESCRIPTION:Coupe d’Italie · AC Milan – AC Monza\nCoup d’envoi mercr
+ edi 13 janvier à 21:00\, heure de Paris.\nLa page du match : https://bar
+ omatch.fr/matchs/milan-monza-2027-01-13/
+URL:https://baromatch.fr/matchs/milan-monza-2027-01-13/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

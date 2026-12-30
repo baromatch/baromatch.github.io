@@ -84,7 +84,8 @@ test('une pièce n’est allumée que si un bar publié est dans l’arrondissem
 });
 
 test('la scène dit ce qui est vrai : aucun bar, ou combien ; et la même ligne que l’accueil à côté du bouton', () => {
-  const verite = (html) => sceneDe(html).match(/<p class="scene__verite">([^<]*)<\/p>/)?.[1] ?? null;
+  // Un arrondissement qui a des bars : combien, en haut du papier qui les nomme (tests/bar-chez-ses-voisines.spec.mjs).
+  const verite = (html) => sceneDe(html).match(/<p class="(?:scene__verite|chez__titre)">([^<]*)<\/p>/)?.[1] ?? null;
   expect(verite(pageDe('sansBar', PARIS))).toBe('Aucun bar de Paris n’est encore sur Baromatch.');
   expect(verite(pageDe('avecBars', PARIS))).toBe('2 bars de Paris sont sur Baromatch.');
   expect(verite(pageDe('avecBars', CHEMINS[10]))).toBe('1 bar du 11e est sur Baromatch.');
@@ -495,7 +496,7 @@ test.describe('le mouvement', () => {
     await onglet.clock.pauseAt(new Date(MAINTENANT_DU_SCENARIO));
     for (const [largeur, hauteur] of [[390, 844], [320, 640], [1366, 768]]) {
       await ouvrir(onglet, 'avecBars', CHEMINS[10], { largeur, hauteur, calme: false });
-      const lu = () => onglet.evaluate(() => [document.querySelector('.reste__mots').innerText, ...['.prochain', '.scene__phrase', '.scene__bouton', '.feuille'].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width)]; })]);
+      const lu = () => onglet.evaluate(() => [document.querySelector('.reste__mots').innerText, ...['.prochain', '.chez', '.scene__bouton', '.feuille'].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width)]; })]);
       await expect(onglet.locator('.tenue .reste')).toHaveClass(/compte--reste/);
       await expect(onglet.locator('.tenue .reste .visuellement-cache')).toHaveText(/^Coup d’envoi dans 1/);
       const avant = await lu();

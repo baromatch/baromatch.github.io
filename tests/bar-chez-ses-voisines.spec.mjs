@@ -1,8 +1,8 @@
-// Un bar sur les pages de son match, de sa ville et de son arrondissement : la même main que sa page (generateur/gabarits.mjs, leChemin,
-// leursSupporters). Où il est (la station qu’il a confirmée, ses lignes, la marche ; sinon son quartier et sa rue), et qui il reçoit,
+// Un bar sur les pages de son match, de sa ville, de son arrondissement et des clubs qu’il passe : la même main que sa page
+// (generateur/gabarits.mjs, leMetro, leursSupporters, chezEux). Où il est (la station qu’il a confirmée, ses lignes, la marche ; sinon son quartier et sa rue), et qui il reçoit,
 // seulement s’il l’a dit. La source du métro s’écrit une fois sur chaque page qui en montre. Le scénario inventé, le 23 octobre 2026.
 import { test, expect } from '@playwright/test';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -60,6 +60,63 @@ test('la page d’un match : deux bars au plus au premier écran, puis un lien v
   expect(lire(seul)).toContain('À Paris, l’appli Baromatch te trouve un bar qui passe ton match et t’y garde une place.');
 });
 
+const ONZIEME = '/regarder-le-match/paris/11e/';
+const DU_ONZIEME = [['b-v1', 'La Lucarne', '31 Rue de Montreuil, 75011 Paris'], ['b-v2', 'Le Vestiaire', '4 Rue de la Roquette, 75011 Paris']];
+test('la page d’un arrondissement : au premier écran, ses bars par leur nom et où ils sont, celui du prochain match d’abord ; deux au plus, puis un lien vers tous', async () => {
+  const scenes = await Promise.all([0, 1, 2].map(async (n) => sceneDe(pageDe(await construit(scenario({ enPlus: DU_ONZIEME.slice(0, n) }), avecEux), ONZIEME).contenu)));
+  const ZINC = 'Le Zinc des Amis Métro 1 5 8 Bastille, 4 min à pied';
+  const LUCARNE = 'La Lucarne Paris 11e, 31 Rue de Montreuil';
+  const SUITE = 'Me prévenir Bientôt, tu garderas ta place dans l’appli. On t’écrit quand elle ouvre. C’est gratuit.';
+  // Le prochain match qu’ils passent, son jour, puis ses bars à la place de la phrase et du compte seul.
+  expect(lire(scenes[0])).toContain(`1 bar du 11e est sur Baromatch. ${ZINC} ${SUITE}`);
+  expect(lire(scenes[0])).toMatch(/PSG – Barça Samedi 24 octobre, 21:00, [^.]+ 1 bar du 11e/);
+  expect(lire(scenes[1])).toContain(`2 bars du 11e sont sur Baromatch. ${ZINC} ${LUCARNE} ${SUITE}`);
+  expect(lire(scenes[2])).toContain(`3 bars du 11e sont sur Baromatch. ${ZINC} ${LUCARNE} Les 3 bars du 11e ${SUITE}`);
+  expect(scenes[2]).toContain('<a href="#titre-bars">');
+  for (const scene of scenes) {
+    expect(scene).toContain('<a href="/bar/le-zinc-des-amis-paris-11/">Le Zinc des Amis</a>');
+    expect(scene).not.toMatch(/class="scene__(phrase|verite)"/);
+    expect(scene.match(/<a class="scene__bouton"/g)).toHaveLength(1);
+  }
+});
+
+test('la page d’un arrondissement : un bar sans soirée cette semaine est nommé quand même ; sans bar, la phrase et la vérité', async () => {
+  const brut = scenario();
+  brut.matchNights = brut.matchNights.filter((n) => n.bar.id !== 'b-zinc');
+  const site = await construit(brut);
+  const scene = lire(sceneDe(pageDe(site, ONZIEME).contenu));
+  expect(scene).toContain('1 bar du 11e est sur Baromatch. Le Zinc des Amis Paris 11e, 12 Rue Oberkampf Me prévenir');
+  expect(scene).not.toMatch(/ – /);
+  const sans = pageDe(site, '/regarder-le-match/paris/12e/').contenu;
+  expect(lire(sceneDe(sans))).toContain('l’appli Baromatch te trouve un bar qui passe ton match et t’y garde une place. Aucun bar du 12e n’est encore sur Baromatch.');
+  expect(sans).not.toContain('chez.css');
+});
+
+test('la page d’un club : l’entrée d’un bar dit son métro et qui il reçoit, comme sur la page du match', async () => {
+  const carteDuZinc = async (options) => {
+    const { contenu: html } = pageDe(await construit(scenario(options)), '/matchs/club/psg/');
+    return [lire(html.match(/<li class="regarder-carte">\s*<h3 class="regarder-carte__nom"><a href="\/bar\/le-zinc[\s\S]*?\n<\/li>/)[0]), html];
+  };
+  const [dit, html] = await carteDuZinc({ coin: 'HOME' });
+  expect(dit).toMatch(/^Le Zinc des Amis Métro 1 5 8 Bastille, 4 min à pied Paris 11e · 12 Rue Oberkampf, 75011 Paris Avec les supporters du PSG Son prochain match du PSG : PSG – Barça ?, samedi 24 octobre /);
+  expect(lire(html).split(SOURCE).length - 1).toBe(1);
+  const [sans, page] = await carteDuZinc({ transit: null });
+  expect(sans).toMatch(/^Le Zinc des Amis Paris 11e · 12 Rue Oberkampf, 75011 Paris Son prochain match du PSG : /);
+  expect(page).not.toMatch(/metro\.css|Île-de-France Mobilités/);
+});
+
+test('le métro et le papier des bars ne pèsent que là où ils se montrent, et aucune page ne passe le budget de ses feuilles', async () => {
+  const site = await construit(scenario({ coin: 'HOME' }));
+  // En Ko, les seuils de budget-vitesse.spec.mjs, dont les bars n’ont pas de station ; un club : 1 Ko de plus, les couleurs des lignes.
+  const PAGES = [[MATCH, 111, true], [ONZIEME, 106, true], ['/regarder-le-match/paris/', 106, false], ['/matchs/club/psg/', 105, false], ['/bar/le-zinc-des-amis-paris-11/', 110, false]];
+  for (const [chemin, max, papier] of PAGES) {
+    const feuilles = [...pageDe(site, chemin).contenu.matchAll(/<link rel="stylesheet" href="\/([^"]+)"/g)].map(([, f]) => f);
+    expect(feuilles, chemin).toContain('metro.css');
+    expect(feuilles.includes('chez.css'), chemin).toBe(papier);
+    expect(feuilles.reduce((t, f) => t + statSync(path.join(racine, f)).size, 0) / 1024, chemin).toBeLessThanOrEqual(max);
+  }
+});
+
 test('« Ta soirée, heure par heure » : seulement tant qu’aucun bar n’annonce le match', async () => {
   const site = await construit(scenario());
   expect(pageDe(site, MATCH).contenu).not.toContain('id="titre-fil"');
@@ -92,27 +149,30 @@ test('sans station confirmée, sans supporters : rien n’en est dit, nulle part
 
 test.describe('au navigateur', () => {
   let dossier; let serveur;
-  // Le pire des cas : sur PSG – Barça, deux bars qui reçoivent des supporters, l’un à une station longue ; sur PSG – OL, quatre bars.
+  // Le pire des cas : sur PSG – Barça, deux bars qui reçoivent des supporters, l’un à une station longue ; sur PSG – OL, sept bars. Trois bars
+  // dans le 11e, deux dans le 10e, un dans le 5e.
   const LONGUE = { ...METRO, station: 'Barbès - Rochechouart', lines: ['2', '4'], walkMinutes: 12 };
+  const VOISINS = [['b-v3', 'Le Grand Comptoir des Tribunes', '4 Rue de la Roquette, 75011 Paris'], ['b-v4', 'La Tribune', '31 Rue de Montreuil, 75011 Paris'], ['b-v5', 'L’Avant-Centre', '9 Rue du Faubourg Saint-Denis, 75010 Paris']];
+  const avecTous = { ...avecEux, publies: [...avecEux.publies, ...VOISINS.map(([id]) => id)] };
   const lePire = () => {
-    const brut = scenario({ coin: 'HOME', enPlus: AUTRES });
+    const brut = scenario({ coin: 'HOME', enPlus: [...AUTRES, ...VOISINS] });
     const barca = brut.matchNights.find((n) => n.id === 'n-zinc-barca');
     brut.matchNights.push({ ...barca, id: 'n-pire', bar: { ...barca.bar, id: 'b-v1', name: AUTRES[0][1], address: AUTRES[0][2], transit: LONGUE }, offer: null, supportersCorner: 'AWAY' });
-    for (const n of brut.matchNights) if (n.bar.id === 'b-v1') n.bar.transit = LONGUE;
+    for (const n of brut.matchNights) if (['b-v1', 'b-v3', 'b-v5'].includes(n.bar.id)) n.bar.transit = LONGUE;
     return brut;
   };
   test.beforeAll(async () => {
     dossier = mkdtempSync(path.join(tmpdir(), 'voisines-'));
     const fichier = path.join(dossier, 'scenario.json');
     writeFileSync(fichier, JSON.stringify(lePire()));
-    await construireLeSiteDExemple(path.join(dossier, 'site'), { source: `scenario:${fichier}`, contenu: avecEux, rendu: null });
+    await construireLeSiteDExemple(path.join(dossier, 'site'), { source: `scenario:${fichier}`, contenu: avecTous, rendu: null });
     const port = await new Promise((oui) => { const s = createServer(); s.listen(0, '127.0.0.1', () => { const { port: p } = s.address(); s.close(() => oui(p)); }); });
     serveur = await demarrerServeur(port, -1, { dossier: path.join(dossier, 'site') });
   });
   test.afterAll(async () => { await serveur?.arreter?.(); rmSync(dossier, { recursive: true, force: true }); });
 
   test('le bouton entier dans l’écran, les barres du navigateur ouvertes ; rien ne dépasse, le texte à 200 % non plus', async ({ page }) => {
-    for (const chemin of [MATCH, '/matchs/psg-barca-2026-10-24/']) for (const [width, height, texte = 100] of [[390, 844], [390, 664], [360, 640], [430, 740], [1366, 768], [320, 640], [320, 640, 200], [390, 844, 200]]) {
+    for (const chemin of [MATCH, '/matchs/psg-barca-2026-10-24/', ONZIEME, '/regarder-le-match/paris/10e/', '/regarder-le-match/paris/5e/']) for (const [width, height, texte = 100] of [[390, 844], [390, 664], [360, 640], [430, 740], [1366, 768], [320, 640], [320, 640, 200], [390, 844, 200]]) {
       await page.setViewportSize({ width, height });
       await page.goto(`${serveur.adresse}${chemin}`);
       if (texte !== 100) await page.evaluate((t) => { document.documentElement.style.fontSize = `${t}%`; }, texte);

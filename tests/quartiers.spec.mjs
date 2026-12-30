@@ -148,7 +148,7 @@ test('avec un bar publié : sa carte, ses soirées de la semaine en tête, vers 
   expect(semaine).toContain('<a href="/matchs/">Tous les matchs de la semaine</a>');
   // La scène dit combien, sa pièce est allumée, et le temps qui reste est celui d’un match que ce bar annonce.
   const scene = onzieme.contenu.split('<section class="scene')[1].split('</section>')[0];
-  expect(scene).toContain('<p class="scene__verite">1 bar du 11e est sur Baromatch.</p>');
+  expect(scene).toContain('<p class="chez__titre">1 bar du 11e est sur Baromatch.</p>');
   expect(scene).toContain('<div class="tenue n11 tenue--allumee"');
   expect(scene).toContain('<a href="/matchs/psg-barca-2026-10-24/">PSG – Barça</a>');
   // Un arrondissement sans bar, quand un voisin en a : il le dit, les numéros montrent où sont les bars, une ligne mène au voisin.

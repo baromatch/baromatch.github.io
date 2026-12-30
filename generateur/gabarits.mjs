@@ -104,8 +104,9 @@ const avecLePartage = (page, { partage, titre, chemin, textesDuPartage }) => {
 export const FEUILLE_DE_LA_TETE = '/regarder-tete.css';
 // La pièce d’un arrondissement (ville-en-carton.mjs), quand la page d’un bar la montre.
 const FEUILLE_DE_LA_PIERRE = '/arrondissement.css';
-// Le métro d’un bar (leMetro, plus bas), sur les pages qui en montrent un.
+// Le métro d’un bar (leMetro, plus bas), sur les pages qui en montrent un ; le papier des bars au premier écran (chezEux), là où il y en a.
 const FEUILLE_DU_METRO = '/metro.css';
+const FEUILLE_DU_PAPIER = '/chez.css';
 // piece : le nom de la page mise en scène (« match », « club »… : <body class="carton p-match">) ; elle charge carton.css et
 // programme.css (les mêmes éléments, sur le papier) à la place de regarder.css : aucune règle n’est écrite deux fois. Son
 // contenu tient toute la largeur (la scène et la feuille portent leurs marges). Une page qui porte une affiche de match
@@ -125,7 +126,7 @@ export const page = ({ cadre, marque, avecPresse, titre, description, chemin, in
   const carton = piece ? `carton p-${piece}` : '';
   const scripts = [...(ceuxDeLaPage ?? []), ...(corps.includes(LIGNE_DU_DECOMPTE_ECRITE) ? [SCRIPT_DU_DECOMPTE] : [])];
   const affiches = / class="belle[" ]/.test(corps);
-  const feuilles = [...(carton ? FEUILLES_DU_CARTON : [FEUILLE_SANS_SCENE]), ...(affiches ? [FEUILLE_DES_ENCRES] : []), ...(/ class="regarder-quoi[" ]/.test(corps) ? [FEUILLE_DE_LA_TETE] : []), ...(/ class="(?:metros|au-metro)"/.test(corps) ? [FEUILLE_DU_METRO] : []), ...(piece === 'bar' && corps.includes('class="tenue ') ? [FEUILLE_DE_LA_PIERRE] : []), ...(propres ?? [])];
+  const feuilles = [...(carton ? FEUILLES_DU_CARTON : [FEUILLE_SANS_SCENE]), ...(affiches ? [FEUILLE_DES_ENCRES] : []), ...(/ class="regarder-quoi[" ]/.test(corps) ? [FEUILLE_DE_LA_TETE] : []), ...(/ class="(?:metros|au-metro)"/.test(corps) ? [FEUILLE_DU_METRO] : []), ...(corps.includes(' class="chez"') ? [FEUILLE_DU_PAPIER] : []), ...(piece === 'bar' && corps.includes('class="tenue ') ? [FEUILLE_DE_LA_PIERRE] : []), ...(propres ?? [])];
   const avecSonPartage = allegerLesTraces(avecLePartage(`${affiches ? `${plancheDesTrames(corps)}\n` : ''}${corps}`, { partage, titre, chemin, textesDuPartage }));
   const contenu = feuilles.includes('/affiche.css') ? avecSonPartage : partagerLesDessins(avecSonPartage);
   const action = pageDuGenerateurAvecLAction(chemin, marque);
@@ -301,6 +302,20 @@ const CLUBS = JSON.parse(readFileSync(new URL('./contenu/clubs.json', import.met
 export const leursSupporters = ({ cle, court, slug }, { bar: t }) => (/^nt-/.test(slug ?? '')
   ? t.coteSupporters.replace('{nom}', court)
   : t.avecSupporters.replace('{de}', CLUBS[cle]?.de ?? deDuNom(court)));
+
+// Les bars au premier écran, sur un papier, la même main sur la page d’un match et sur celle d’un arrondissement (chez.css) : leur nom, vers leur
+// page, où ils sont, qui ils reçoivent. Deux au plus ; au-delà, un lien vers tous (et les supporters restent plus bas, avec tous les bars : le
+// bouton doit tenir dans l’écran). titre : la ligne du haut ; tous : les mots du lien, {bars} pour leur nombre.
+const AU_PREMIER_ECRAN = 2;
+export const chezEux = (soirees, textes, { titre = textes.match.titreBars, tous = textes.bar.tous } = {}) => {
+  const suite = soirees.length > AU_PREMIER_ECRAN ? `\n<p class="chez__tous"><a href="#titre-bars">${e(tous.replace('{bars}', accorder(soirees.length, 'bar')))}</a></p>` : '';
+  return `<div class="chez">
+<p class="chez__titre">${e(titre)}</p>
+<ul>
+${soirees.slice(0, AU_PREMIER_ECRAN).map(({ bar, supporters }) => `<li class="chez__bar"><b class="chez__nom"><a href="${cheminDuBar(bar)}">${e(bar.nom)}</a></b>${leMetro(bar, textes) || `<span class="chez__rue">${e(`${bar.quartier}, ${bar.rue}`)}</span>`}${supporters && !suite ? `<span class="chez__qui">${e(leursSupporters(supporters, textes))}</span>` : ''}</li>`).join('\n')}
+</ul>${suite}
+</div>`;
+};
 
 // La carte d’un bar : son nom (vers sa page), son quartier et son adresse, ce qu’il dit de lui ; sur la page d’un
 // match, l’offre de la soirée ; sur « Ce soir », ses places : une phrase déjà écrite, l’heure où elle cesse d’être

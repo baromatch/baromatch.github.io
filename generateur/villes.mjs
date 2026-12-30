@@ -88,11 +88,12 @@ export const etatDeLAppli = ({ appli }) => {
 };
 // Les mots de la scène : ce qu’est Baromatch, ce qui est vrai aujourd’hui (aucun bar encore, ou combien), l’action de la page,
 // puis où en est l’appli. L’appli fermée, le seul bouton ambre mène à la liste d’attente de la page ; ouverte, les magasins.
-export const motsDeLaVille = ({ avant = '', phrase, verite = '', marque, textes, sansBar }) => `<div class="scene__mots page">
-${avant ? `${avant}\n` : ''}<p class="scene__phrase">${e(phrase)}</p>
+// lesBars : les bars par leur nom (chezEux, gabarits.mjs), à la place de la phrase ; etat : sous le bouton, ce qu’on dit alors de la place.
+export const motsDeLaVille = ({ avant = '', phrase, verite = '', lesBars = '', etat = '', marque, textes, sansBar }) => `<div class="scene__mots page">
+${avant ? `${avant}\n` : ''}${lesBars || `<p class="scene__phrase">${e(phrase)}</p>`}
 ${verite ? `<p class="scene__verite">${e(verite)}</p>\n` : ''}<div class="scene__geste">
 ${marque.appli?.ouverte ? appel(marque, textes, { note: false, sansBar }) : `<a class="scene__bouton" href="#attente">${e(textes.match.prevenir)}</a>`}
-<p class="scene__etat">${e(etatDeLAppli(marque))}</p>
+<p class="scene__etat">${etat || e(etatDeLAppli(marque))}</p>
 </div>
 </div>`;
 const lignesDuTitre = (titre) => { const [, haut, bas] = /^(Où regarder) (.+)$/.exec(titre) ?? [null, titre]; return [haut, bas].filter(Boolean); };

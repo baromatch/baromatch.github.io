@@ -9,7 +9,7 @@ import { ancreDuClub, CHEMIN_AGENDA, cheminDuFichierDuMatch, TEXTES as TEXTES_AG
 import { largeurDAffiche } from './ajuster.mjs';
 import { afficheDuMatch } from './deux-encres.mjs';
 import { DUREE_MATCH_MS } from './donnees.mjs';
-import { appelSurPlace, carteDuBar, commentCaMarche, leMetro, leursSupporters, REPERE_DE_L_ENVOI, REPERE_DU_PARTAGE, taPlace } from './gabarits.mjs';
+import { appelSurPlace, carteDuBar, chezEux, commentCaMarche, REPERE_DE_L_ENVOI, REPERE_DU_PARTAGE, taPlace } from './gabarits.mjs';
 import { heureDuJour } from './heure.mjs';
 import { clubDuDisque, dessinDe, insigne, TAILLES } from './insigne.mjs';
 import { cheminDuBar, debutDe } from './jsonld.mjs';
@@ -43,19 +43,6 @@ ${lesBars || `<p class="scene__phrase">${e(t.quoi)}</p>`}${verite ? `\n<p class=
 <a class="scene__bouton" href="${e(action)}">${e(action === '%attente%' ? t.prevenir : t.telecharger)}</a>${envoi ? `\n${REPERE_DE_L_ENVOI}` : ''}
 <p class="scene__etat">${(lesBars && action === '%attente%' && taPlace(textes, soirees.map((s) => s.bar))) || etatDeLAppli}</p>
 </div>`;
-
-// Les bars qui l’annoncent, sur un papier : leur nom, vers leur page, où ils sont, qui ils reçoivent. Deux au plus ; au-delà, un lien vers tous (et
-// les supporters restent plus bas, avec tous les bars : le bouton doit tenir dans l’écran).
-const AU_PREMIER_ECRAN = 2;
-const chezEux = (soirees, textes) => {
-  const suite = soirees.length > AU_PREMIER_ECRAN ? `\n<p class="chez__tous"><a href="#titre-bars">${e(textes.bar.tous.replace('{bars}', accorder(soirees.length, 'bar')))}</a></p>` : '';
-  return `<div class="chez">
-<p class="chez__titre">${e(textes.match.titreBars)}</p>
-<ul>
-${soirees.slice(0, AU_PREMIER_ECRAN).map(({ bar, supporters }) => `<li class="chez__bar"><b class="chez__nom"><a href="${cheminDuBar(bar)}">${e(bar.nom)}</a></b>${leMetro(bar, textes) || `<span class="chez__rue">${e(`${bar.quartier}, ${bar.rue}`)}</span>`}${supporters && !suite ? `<span class="chez__qui">${e(leursSupporters(supporters, textes))}</span>` : ''}</li>`).join('\n')}
-</ul>${suite}
-</div>`;
-};
 
 const sceneDeLAffiche = (match, contexte) => {
   const { etat, promesse, textes, soirees, voix } = contexte;

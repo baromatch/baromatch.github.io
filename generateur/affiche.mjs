@@ -24,7 +24,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { DOSSIER_GENERATEUR } from './contenu.mjs';
 import { DUREE_MATCH_MS, JOUR_MS } from './donnees.mjs';
-import { fil, page } from './gabarits.mjs';
+import { fil, page, REPERE_DU_PARTAGE } from './gabarits.mjs';
 import { paireDInsignes, TAILLES } from './insigne.mjs';
 import { feuille } from './scene.mjs';
 import { heureDeParis, heureDuJour, jourDeParis, jourEnLettres } from './heure.mjs';
@@ -34,6 +34,7 @@ import { afficheDeLaPage, datesEnLettres, LONGUEUR_DE_LA_VERSION } from './parta
 import { svgDuQr } from './qr.mjs';
 import { CHEMIN_DE_L_APERCU, CHEMIN_DE_LA_STORY, donneesDeLaStory, empreinteDeLaStory, HAUTEUR_DE_L_APERCU, LARGEUR_DE_L_APERCU } from './story.mjs';
 import { capitale, echapper as e } from './texte.mjs';
+import { CHEMIN_POUR_TON_SITE, TEXTES_DU_WEEK_END } from './week-end.mjs';
 
 export const CHEMIN_DE_L_AFFICHE = '/matchs/affiche/';
 export const cheminDeLAfficheDuBar = (bar) => `${cheminDuBar(bar)}affiche/`;
@@ -157,14 +158,14 @@ ${notes.map((note) => `  <p class="regarder-note">${e(note)}</p>`).join('\n')}
 </section>`;
 
 // Le haut de la table : le titre, une ligne, le seul bouton ambre (« Imprimer ») et le choix du papier. Rien de tout cela
-// ne s’imprime (affiche.css masque tout sauf la feuille).
-export const hautDeLaTable = ({ surtitre = '', titre, mot, imprimer = TEXTES_DES_AFFICHES.imprimer, papier = choixDuFormat() }) => `<header class="regarder-tete atelier__tete">
+// ne s’imprime (affiche.css masque tout sauf la feuille). partage : le repère du bloc « Partager », sur l’affiche de la semaine seulement.
+export const hautDeLaTable = ({ surtitre = '', titre, mot, imprimer = TEXTES_DES_AFFICHES.imprimer, papier = choixDuFormat(), partage = '' }) => `<header class="regarder-tete atelier__tete">
 ${surtitre ? `  <p class="regarder-surtitre">${e(surtitre)}</p>\n` : ''}  <h1 class="regarder-titre">${e(titre)}</h1>
   <p class="atelier__mot">${e(mot)}</p>
   <div class="atelier__gestes">
   <button type="button" class="scene__bouton" data-imprimer>${e(imprimer)}</button>
   ${papier}
-  </div>
+  </div>${partage}
 </header>`;
 
 // La page : la même pièce (« p-affiche »), les mêmes feuilles de style, le même script pour les trois. sorte : une classe de
@@ -224,9 +225,14 @@ export const fabriquerLAfficheOuverte = ({ donnees, contenu, cadre, avecPresse =
   <h2 id="titre-apres">${e(t.titreApres)}</h2>
   <p class="chap__intro">${e(t.droits)}</p>
   <p class="regarder-suite"><a href="/pour-les-bars.html#proposer">${e(t.proposer)}</a></p>${inscrits}
+</section>
+<section class="chap regarder-section" aria-labelledby="titre-garder">
+  <h2 id="titre-garder">${e(t.titreGarder)}</h2>
+  <p class="chap__intro">${e(t.garder)}</p>
+  <p class="regarder-suite"><a href="${CHEMIN_POUR_TON_SITE}">${e(TEXTES_DU_WEEK_END.page.lien)}</a></p>
 </section>`;
   const corps = `<section class="regarder-section affiche-zone" aria-labelledby="titre-feuille">
-${hautDeLaTable({ titre: t.titre, mot: t.mot })}
+${hautDeLaTable({ titre: t.titre, mot: t.mot, partage: `\n${REPERE_DU_PARTAGE}` })}
   <h2 id="titre-feuille" class="visuellement-cache">${e(t.titreFeuille)}</h2>
   <div class="affiche${matchs.length ? '' : ' affiche--vide'}">
   <div class="affiche-tete">
@@ -250,7 +256,7 @@ ${story ? `${sectionDeLaStory(story, { tuile: cadre.tuile, signature: images.sig
     ...avecLaFeuille({
       type: 'affiche', cle: 'affiche', date: null, chemin, indexable: matchs.length >= MATCHS_POUR_L_INDEX, titre: titrePage, description: desc, barsNommes: [],
       jsonld: [pageWeb({ chemin, titre: titrePage, description: desc }), filDAriane(etapes)],
-      corps, image,
+      corps, image, partage: { message: t.messageDuPartage },
     }, { cadre, marque: contenu.marque, avecPresse }),
     carte, ...(image ? { imageDePartage: image } : {}), ...(story ? { story } : {}),
   };

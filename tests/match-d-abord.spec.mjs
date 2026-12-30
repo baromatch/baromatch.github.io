@@ -55,7 +55,7 @@ const CAS = {
   matchNights: ['un', 'deux'].map((id) => ({ id: `c-nuit-${id}`, status: 'OPEN', bar: { id: `c-bar-${id}` }, match: { id: 'c-bars' }, offer: null })),
 };
 const ETATS = [
-  { nom: 'des bars l’annoncent', chemin: '/matchs/psg-om-2026-12-27/', quand: 'Coup d’envoi dimanche 27 décembre à 20:45', verite: '2 bars l’annoncent, à Paris.' },
+  { nom: 'des bars l’annoncent', chemin: '/matchs/psg-om-2026-12-27/', quand: 'Coup d’envoi dimanche 27 décembre à 20:45', phrase: null, verite: null, etat: 'Bientôt, tu garderas ta place dans l’appli. On t’écrit quand l’appli ouvre. C’est gratuit.', bars: ['Le Vestiaire', 'La Lucarne'] },
   { nom: 'deux noms sur deux lignes, l’après-midi', chemin: '/matchs/brighton-hove-albion-nottingham-forest-2026-12-26/', quand: 'Coup d’envoi samedi 26 décembre à 13:30' },
   { nom: 'deux noms très longs', chemin: '/matchs/borussia-monchengladbach-real-racing-club-de-santander-2026-12-30/', quand: 'Coup d’envoi mercredi 30 décembre à 20:00' },
   { nom: 'deux clubs en blanc', chemin: '/matchs/real-madrid-juventus-2027-01-02/', quand: 'Coup d’envoi samedi 2 janvier à 21:00' },
@@ -131,7 +131,8 @@ const lireLaScene = (onglet) => onglet.evaluate(() => {
     heure: [...scene.querySelectorAll('.heure g:last-child text')].map((t) => ({ texte: t.textContent, ...boite(t) })),
     sousBock: rond && { dit: [...rond.querySelectorAll('b, i')].map((x) => x.textContent).filter(Boolean).join(' '), ...boite(rond) },
     quand: scene.querySelector('.scene__quand').textContent.trim(),
-    phrase: scene.querySelector('.scene__phrase').textContent,
+    phrase: scene.querySelector('.scene__phrase')?.textContent ?? null,
+    bars: [...scene.querySelectorAll('.chez__nom')].map((b) => b.textContent),
     verite: scene.querySelector('.scene__verite')?.textContent.replace(/\u00A0/g, ' ') ?? null,
     etat: scene.querySelector('.scene__etat').textContent.trim(),
     mots: [...scene.querySelectorAll('.scene__mots > *')].map((el) => ({ classe: el.className, dessus: dessus(el), ...boite(el) })),
@@ -158,7 +159,9 @@ const couvre = (rond, mot) => {
 };
 const ACCUEIL = readFileSync(path.join(racine, 'index.html'), 'utf8');
 
-for (const { nom, chemin, quand, verite = 'Pas encore de bar pour ce match. Comment en trouver un ?', statut } of ETATS) {
+const PHRASE = 'À Paris, l’appli Baromatch te trouve un bar qui passe ton match et t’y garde une place.';
+const ETAT = 'On t’écrit quand l’appli ouvre dans ta ville. Gratuite, en test sur iPhone et Android.';
+for (const { nom, chemin, quand, phrase = PHRASE, verite = 'Pas encore de bar pour ce match. Comment en trouver un ?', etat = ETAT, bars = [], statut } of ETATS) {
   test(`${nom} : au premier écran, les noms, l’heure, le jour, la vérité et le bouton entier ; le sous-bock ne couvre ni un nom ni l’heure`, async ({ browser }) => {
     for (const [width, height] of [[390, 664], [375, 667], [1366, 768]]) {
       const contexte = await browser.newContext({ viewport: { width, height }, isMobile: width < 700, hasTouch: width < 700, timezoneId: 'Europe/Paris', reducedMotion: 'reduce' });
@@ -171,9 +174,11 @@ for (const { nom, chemin, quand, verite = 'Pas encore de bar pour ce match. Comm
       // Les mots, une fois chacun, dans l’ordre.
       expect(vu.quand, ou).toBe(quand);
       // Au présent : ces matchs-là viennent d’un site où deux bars sont publiés (au futur sans bar : tests/generateur.spec.mjs, « la promesse »).
-      expect(vu.phrase, ou).toBe('À Paris, l’appli Baromatch te trouve un bar qui passe ton match et t’y garde une place.');
+      expect(vu.phrase, ou).toBe(phrase);
+      // Des bars l’annoncent : leurs noms, à la place de la phrase et du compte.
+      expect([...vu.bars].sort(), ou).toEqual([...bars].sort());
       expect(vu.verite, ou).toBe(verite);
-      expect(vu.etat, ou).toBe('On t’écrit quand l’appli ouvre dans ta ville. Gratuite, en test sur iPhone et Android.');
+      expect(vu.etat, ou).toBe(etat);
       expect(vu.bouton, ou).toMatchObject({ texte: 'Me prévenir', ambres: 1 });
       // La page part au groupe sans défiler : « Envoyer sur WhatsApp » à droite du bouton, sur sa ligne, une cible de 44 px, avec l’adresse.
       expect(vu.envoyer.texte, ou).toBe('Envoyer sur WhatsApp');
@@ -226,7 +231,7 @@ test('sans script, la page est entière : le sous-bock dit le jour, sans « dans
   await onglet.goto(`${cas.serveur.adresse}/matchs/psg-om-2026-12-27/`);
   await expect(onglet.locator('.plateau__sb b')).toHaveText(['dim. 27', 'déc.']);
   await expect(onglet.locator('.plateau__sb small')).toBeHidden();
-  for (const s of ['.belle h1', '.scene__quand', '.scene__bouton', '.partage__whatsapp', '.partage__lien', '.reperage', '.soir', '#attente']) await expect(onglet.locator(s).first(), s).toBeVisible();
+  for (const s of ['.belle h1', '.scene__quand', '.scene__bouton', '.partage__whatsapp', '.partage__lien', '.chez', '.reperage', '#attente']) await expect(onglet.locator(s).first(), s).toBeVisible();
   await expect(onglet.locator('[data-imprimer]')).toBeHidden();
   await contexte.close();
 });
@@ -280,7 +285,7 @@ test('la feuille : le jour en grand, puis « Partager », l’agenda, les bars o
   await onglet.goto(`${cas.serveur.adresse}/matchs/real-madrid-juventus-2027-01-02/`);
   expect(await ordre()).toEqual(['le jour', 'partager', 'agenda', 'bars', 'liste', 'plan', 'soirée', 'prochains']);
   await onglet.goto(`${cas.serveur.adresse}/matchs/psg-om-2026-12-27/`);
-  expect(await ordre()).toEqual(['le jour', 'partager', 'agenda', 'bars', 'plan', 'soirée', 'liste', 'prochains']);
+  expect(await ordre()).toEqual(['le jour', 'partager', 'agenda', 'bars', 'plan', 'liste', 'prochains']);
   await onglet.goto(`${cas.serveur.adresse}/matchs/nice-lens-2026-12-23/`);
   expect(await ordre()).toEqual(['le jour', 'partager', 'bars', 'liste', 'prochains']);
   // Un seul titre de page, et aucun niveau sauté.

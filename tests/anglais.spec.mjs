@@ -48,7 +48,7 @@ const VENDREDI = Date.parse('2026-10-23T08:00:00Z');
 const ENREGISTREMENT = Date.parse('2026-10-15T19:44:29Z');
 const ORIGINE = 'https://baromatch.fr';
 const contenu = contenuDuScenario();
-const IMAGE_DU_SITE = `${ORIGINE}/img/og-image-2026-12-23.jpg`;
+const IMAGE_DU_SITE = `${ORIGINE}/img/og-image-2026-12-30.jpg`;
 
 // « 9:00 pm » : l’espace insécable du contenu est lue comme une espace.
 const lisible = (p) => ({ ...p, contenu: p.contenu.replace(/\u00a0(?=[ap]m\b)/g, ' ') });
@@ -449,12 +449,13 @@ test.describe('d’autres jours', () => {
     expect(pageDe(site, '/en/champions-league/').contenu).toContain('For now, Baromatch follows the French clubs only.');
   });
 
-  test('un vrai bar de Paris montre le seul match de Premier League : la page le dit, et dit « where to watch » ; un seul match, elle attend le second', async () => {
+  test('un vrai bar de Paris montre le seul match de Premier League : la page le dit, et dit « where to watch » ; un seul match, elle attend le second ; en français, un bar suffit', async () => {
     const site = await construireEnMemoire({ source: avecUnMatchDePremierLeague(['b-zinc']), maintenant: VENDREDI, racine, contenu });
     expect(pageDe(site, '/en/premier-league/').indexable).toBe(false);
     const en = pageDe(site, '/en/matches/arsenal-chelsea-2026-10-24/');
     const fr = pageDe(site, '/matchs/arsenal-chelsea-2026-10-24/');
-    expect([en.indexable, fr.indexable]).toEqual([false, false]);
+    // En français, un seul bar ouvre la page (tests/un-seul-bar.spec.mjs) ; la page en anglais en attend deux, et rien ne relie une page ouverte à une fermée.
+    expect([en.indexable, fr.indexable]).toEqual([false, true]);
     expect([hreflangs(en), hreflangs(fr)]).toEqual([[], []]);
     expect(sceneDe(en)).toContain('<time datetime="2026-10-24T16:00:00+02:00">Kick-off Saturday 24 October at 4:00 pm</time>');
     expect(en.contenu).toContain('That’s 3:00 pm in the UK.');
@@ -463,7 +464,7 @@ test.describe('d’autres jours', () => {
     const affiche = guide.contenu.match(/<a class="affiches__match regarder-matchs__match" href="([^"]+)">([\s\S]*?)<\/a>/);
     expect([affiche[1], affiche[2].match(/<small>(.*)<\/small>/)[1].replace(/<[^>]+>/g, '')]).toEqual(['/en/matches/arsenal-chelsea-2026-10-24/', '1 bar in Paris']);
     expect(guide.contenu).toContain('<h3 class="regarder-jour date"><span>Saturday</span> <b>24</b> <span>October</span></h3>');
-    expect(texteVisible(`<body>${sceneDe(guide)}`)).toContain('Saturday 24 October: 1 match, Paris time: 9 pm is 8 pm in the UK Day Paris time Match Saturday 24 October Sat 24 4:00 pm Arsenal v Chelsea Any Premier League matches tonight? Nothing on.');
+    expect(texteVisible(`<body>${sceneDe(guide)}`)).toContain('Saturday 24 October: 1 match, Paris time, one hour ahead of the UK Day Paris time Match Saturday 24 October Sat 24 4:00 pm Arsenal v Chelsea Any Premier League matches tonight? Nothing on.');
     // Deux clubs connus sur vingt : la page dit que sa liste n’a peut-être pas tout.
     expect(guide.contenu).toContain('This is Baromatch’s calendar: it may not have every Premier League fixture.');
     expect(sceneDe(guide)).toContain('<p class="scene__fait"><a href="#titre-bars">1 bar in Paris is showing at least one of these matches</a></p>');

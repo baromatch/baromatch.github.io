@@ -5,21 +5,33 @@
    2. Un film : un toucher sur sa carte, ou sur « Voir le film », le joue dans la carte, sans quitter la page. */
 (() => {
   const dit = document.querySelector('[data-copie-dite]');
+  // Un texte qui a du gras (« pour ton site ») garde ses paragraphes et son gras dans un article ; ailleurs (un message), le texte seul.
+  // Nos balises de mise en page restent chez nous.
+  const copier = async (bloc) => {
+    const texte = bloc.textContent.trim();
+    if (window.ClipboardItem && bloc.querySelector('b')) {
+      const riche = bloc.innerHTML.replace(/<\/?span[^>]*>/g, '').trim().split('\n\n').map((p) => `<p>${p.replaceAll('\n', '<br>')}</p>`).join('');
+      const prise = { 'text/plain': new Blob([texte], { type: 'text/plain' }), 'text/html': new Blob([riche], { type: 'text/html' }) };
+      try { return await navigator.clipboard.write([new ClipboardItem(prise)]); } catch { /* le texte seul, juste après */ }
+    }
+    return navigator.clipboard.writeText(texte);
+  };
   if (navigator.clipboard?.writeText) {
     for (const bouton of document.querySelectorAll('[data-copie]')) {
       const mot = bouton.firstChild;
+      const sonMot = mot.data;
       let retour;
       bouton.hidden = false;
       bouton.addEventListener('click', async () => {
         clearTimeout(retour);
         let pris = true;
         try {
-          await navigator.clipboard.writeText(document.getElementById(bouton.dataset.copie).textContent.trim());
+          await copier(document.getElementById(bouton.dataset.copie));
         } catch { pris = false; }
         mot.data = pris ? 'Copié' : 'Copie refusée';
         dit.textContent = pris ? 'C’est copié.' : 'Ton navigateur refuse la copie : prends le texte à la main.';
         bouton.classList.toggle('est-pris', pris);
-        retour = setTimeout(() => { mot.data = 'Copier'; dit.textContent = ''; bouton.classList.remove('est-pris'); }, 2400);
+        retour = setTimeout(() => { mot.data = sonMot; dit.textContent = ''; bouton.classList.remove('est-pris'); }, 2400);
       });
     }
   }

@@ -1,5 +1,5 @@
-/* La page d’un bar (generateur/bar.mjs), après carton.css et programme.css : la devanture en carton la nuit, son nom sur
-   l’enseigne, l’affiche du prochain match dans la vitrine ; puis les soirées sur le papier. */
+/* La page d’un bar (generateur/bar.mjs), après carton.css, programme.css et arrondissement.css (la pièce de carton) : son nom, le
+   chemin, ses prochains matchs sur un papier, un bouton ; puis la feuille. */
 /* Le badge pour le site du bar */
 .regarder-badge { margin-top: 18px; border-block: 1.5px solid var(--nuit); }
 .regarder-badge summary { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 12px 0; font-size: 1.1875rem; font-weight: 750; line-height: 1.2; letter-spacing: -0.015em; list-style: none; cursor: pointer; }
@@ -12,32 +12,57 @@
 @media (forced-colors: active) { .regarder-badge summary::after { forced-color-adjust: none; color: CanvasText; } }
 
 /* ---------- La scène ---------- */
-.bar__tete { margin-top: 6px; }
-.bar__ou { margin-block: 0; color: rgba(247, 247, 249, 0.76); font-size: 0.9375rem; font-weight: 700; }
-.bar__tete .titre__h { margin-top: 6px; line-height: 0.86; }
-.bar__tete .aj { --haut: 3.5rem; }
-/* La photo, ancrée en haut : on ne garde pas le bas de la table. Ses bords se fondent dans la nuit. */
-.devanture { position: relative; width: 108%; aspect-ratio: 1200 / 880; margin: 4px -4% 0; }
-.devanture picture, .devanture img, .devanture__enseigne { position: absolute; inset: 0; width: 100%; height: 100%; }
-.devanture img { max-width: none; object-fit: cover; object-position: 50% 0; -webkit-mask-image: linear-gradient(90deg, transparent 1%, #000 8%, #000 92%, transparent 99%), linear-gradient(transparent, #000 4%, #000 88%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent 1%, #000 8%, #000 92%, transparent 99%), linear-gradient(transparent, #000 4%, #000 88%, transparent); mask-composite: intersect; }
-.devanture__enseigne { overflow: hidden; }
-.devanture__enseigne text { fill: #14151F; fill-opacity: 0.9; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; letter-spacing: -0.03em; text-anchor: middle; }
-/* L’affiche, scotchée sur la vitrine de droite. */
-.devanture__affiche { position: absolute; left: 60.4%; top: 41%; width: 23.6%; transform: rotate(-3deg); color: inherit; }
-a.devanture__affiche:hover { transform: rotate(-1deg); }
-.scene--bar .scene__mots { position: relative; margin-top: -14px; padding-top: 0; }
-/* Au téléphone, la nuit et la lueur de la lampe suffisent autour de la devanture (la table ne se charge pas : la page reste
-   sous 160 Kio). Le grain d’encre de la petite affiche non plus, il ne se voit pas à cette taille. */
-@media (max-width: 899.98px) { .p-bar .scene--bar .scene__fixe { background-image: radial-gradient(110% 60% at 24% 8%, rgba(148, 104, 56, 0.34), rgba(148, 104, 56, 0) 70%); } }
-.p-bar .devanture__affiche .tirage::after { background-image: none; }
-.scene__quand small { display: block; margin-bottom: 2px; color: rgba(247, 247, 249, 0.76); font-size: 0.9375rem; font-weight: 600; }
-.scene--bar .scene__bouton { margin-top: 2px; }
-.scene__etat { margin: 0; color: rgba(247, 247, 249, 0.82); font-size: 0.875rem; font-weight: 600; line-height: 1.4; }
+/* --s : de combien elle se serre pour que le bouton reste entier. 0 au large ; 1 sur un petit téléphone (--petit), ou sur un écran court
+   qu’un long nom, une longue station ou des supporters remplissent (--plein) ; 1.6 les deux. Les heures et les lignes de métro ne bougent pas. */
+.scene--bar { --petit: 0; --plein: 0; --s: min(var(--petit) + var(--plein), 1.6); }
+@media (max-width: 359.98px), (max-width: 389.98px) and (max-height: 760px), (max-width: 599.98px) and (max-height: 650px) { .scene--bar { --petit: 1; } }
+@media (max-width: 599.98px) and (max-height: 760px) {
+  .scene--bar:where(:has(.prog__qui), :has(.bar__nom .aj + .aj):has(.bar__ou .aj + .aj, .prog__dit span), :has(.bar__ou .aj + .aj):has(.prog__dit span)) { --plein: 1; }
+  .scene--bar:where(:has(.bar__nom .aj + .aj):has(.prog__qui)) { --plein: 1.6; }
+}
+.p-bar .bar__tete .titre__h { margin-top: calc(6px - 4px * var(--s)); line-height: 0.9; }
+.p-bar .bar__tete .aj { --haut: 3.25rem; }
+/* Le chemin : la pièce prend la place qui reste, entre celle des mots d’à côté et 210 px ; c’est elle qui rétrécit sur un écran court. */
+.bar__chemin { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); align-items: center; gap: 0 calc(12px - 6px * var(--s)); flex: 1 1 0; min-height: min-content; max-height: 210px; margin-block: calc(6px - 4px * var(--s)) calc(10px - 4px * var(--s)); }
+.bar__chemin--nu { grid-template-columns: minmax(0, 1fr); flex: none; max-height: none; margin-block: max(2px, 10px - 8px * var(--s)) max(6px, 16px - 10px * var(--s)); }
+.bar__pierre { align-self: stretch; min-height: 96px; position: relative; overflow: hidden; -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent); mask-image: radial-gradient(closest-side, #000 62%, transparent); pointer-events: none; }
+.bar__pierre .tenue { position: absolute; inset: 0; }
+.bar__mots { display: grid; justify-items: start; gap: calc(6px - 2px * var(--s)); container-type: inline-size; font-size: calc(1.0625rem - 0.0625rem * var(--s)); font-weight: 600; line-height: 1.25; }
+.bar__ou { display: block; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.98; }
+.bar__ou > .aj { --haut: calc(2.25rem - 0.25rem * var(--s)); display: block; font-size: clamp(1.25rem, 100cqi / (var(--u) + var(--d)), var(--haut)); }
+.bar__rue { overflow-wrap: anywhere; }
+/* Le programme : un papier posé sur la table */
+.p-bar .scene__mots { gap: calc(10px - 2px * var(--s)); padding-top: 0; }
+.prog { container-type: inline-size; box-sizing: border-box; width: 100%; padding: 2px calc(14px - 4px * var(--s)) 0; background: var(--papier); color: var(--nuit); }
+.scene .prog :focus-visible { outline-color: var(--nuit); }
+.prog ul { margin: 0; padding: 0; list-style: none; }
+.prog li { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1px calc(10px - 2px * var(--s)); padding: calc(7px - 3px * var(--s)) 0; border-bottom: 1.5px solid var(--nuit); }
+.prog li:last-child:nth-last-child(1) { border-bottom: 0; }
+.prog time { display: contents; }
+.prog__jour, .prog__qui { grid-column: 1 / -1; font-size: 0.9375rem; font-weight: 600; line-height: 1.25; }
+/* La compétition suit le jour après un point ; à la ligne, le point sort du cadre et ne se voit plus. */
+.prog__jour { display: flex; flex-wrap: wrap; grid-column-end: 3; column-gap: 0.9em; overflow: clip; font-stretch: 94%; }
+.prog__comp { position: relative; }
+.prog__comp::before { content: "·"; content: "·" / ""; position: absolute; left: -0.55em; }
+.prog__heure { grid-column: 3; grid-row: 1 / 3; font-size: 2.4rem; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.9; }
+.prog__heure--mots { max-width: 6.5rem; font-size: 1.25rem; line-height: 1; text-align: right; }
+.prog .insignes { grid-area: 2 / 1; width: calc(56px - 8px * var(--s)); height: auto; }
+.prog__match { grid-area: 2 / 2; font-size: calc(1.1875rem - 0.0625rem * var(--s)); font-weight: 800; font-stretch: calc(88% - 8% * var(--s)); line-height: 1.1; letter-spacing: -0.01em; }
+.prog__match a { color: inherit; text-decoration: none; }
+.prog__match a::after { content: ""; position: absolute; inset: 0; }
+.prog li:hover a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.prog__dit { margin: 0; padding: calc(7px - 2px * var(--s)) 0 calc(9px - 3px * var(--s)); border-top: 1.5px solid var(--nuit); font-size: 0.9375rem; font-weight: 500; line-height: calc(1.3 - 0.05 * var(--s)); }
+.prog__dit span { display: block; }
+/* « La suite » : 44 px de haut sous le doigt, sans prendre la place du dernier match ni celle du bouton. */
+.prog__dit a { display: inline-block; margin: -8px -10px -18px; padding: 8px 10px 18px; color: inherit; font-weight: 700; white-space: nowrap; }
+.scene--bar .scene__bouton { margin-top: 0; }
+.scene__etat { margin: 0; color: rgba(247, 247, 249, 0.82); font-size: 0.875rem; font-weight: 600; line-height: 1.4; text-wrap: balance; }
 .scene__etat a { color: inherit; }
-.scene--bar .scene__phrase { margin-top: 6px; color: rgba(247, 247, 249, 0.86); font-size: 1rem; }
-/* Parti : la devanture éteinte, sous la phrase. */
+/* Parti : la devanture éteinte, sous la phrase. Ses bords se fondent dans la nuit. */
 .scene--parti .scene__fixe { min-height: 0; padding-bottom: 8px; }
-.scene--parti .devanture { margin-top: 12px; }
+.devanture { position: relative; width: 108%; aspect-ratio: 1200 / 880; margin: 12px -4% 0; }
+.devanture picture, .devanture img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.devanture img { max-width: none; object-fit: cover; object-position: 50% 0; -webkit-mask-image: linear-gradient(90deg, transparent 1%, #000 8%, #000 92%, transparent 99%), linear-gradient(transparent, #000 4%, #000 88%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent 1%, #000 8%, #000 92%, transparent 99%), linear-gradient(transparent, #000 4%, #000 88%, transparent); mask-composite: intersect; }
 
 /* ---------- Les soirées : le jour, puis l’heure en grand ---------- */
 .p-bar .soirees { border-bottom: 1.5px solid var(--nuit); }
@@ -58,6 +83,8 @@ a.devanture__affiche:hover { transform: rotate(-1deg); }
 .adresse { margin-top: 16px; font-style: normal; }
 .adresse b { display: block; font-size: clamp(1.875rem, 8vw, 2.75rem); font-weight: 800; font-stretch: 82%; font-variation-settings: "opsz" 96; line-height: 1.02; letter-spacing: -0.01em; text-wrap: balance; }
 .adresse span:not(.visuellement-cache) { display: block; margin-top: 4px; font-size: 1.125rem; }
+.adresse__metro { margin: 14px 0 0; font-size: 1.125rem; font-weight: 700; line-height: 1.35; }
+.p-bar .adresse__source { margin: 6px 0 0; font-size: 0.875rem; }
 .p-bar .regarder-atouts { margin-top: 16px; border-bottom: 1.5px solid var(--nuit); font-size: 1.125rem; font-weight: 700; }
 .p-bar .regarder-atouts li { display: block; padding: 12px 0; border-top: 1px solid var(--filet); }
 .p-bar .regarder-atouts li:first-child { border-top: 1.5px solid var(--nuit); }
@@ -65,16 +92,37 @@ a.devanture__affiche:hover { transform: rotate(-1deg); }
 .p-bar .regarder-patron > p.regarder-suite { margin-top: 18px; }
 .p-bar .partage { margin-top: 36px; }
 
-@media (min-width: 900px) {
-  .scene--bar .scene__fixe { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: 1fr auto auto 1fr; grid-template-areas: ". photo" "tete photo" "mots photo" ". photo"; column-gap: 24px; padding-right: var(--marge); }
-  .bar__tete { grid-area: tete; min-width: 0; }
-  .scene--bar .scene__mots { grid-area: mots; margin-top: 22px; }
-  .scene--bar .devanture { grid-area: photo; align-self: center; justify-self: end; width: min(100%, (100svh - 130px) * 1.3636); margin: 0; }
-  .bar__tete .aj { --haut: 5.5rem; }
-  .scene--parti .scene__fixe { min-height: calc(100svh - var(--peche)); }
+/* Écran court (les barres du navigateur ouvertes) : la compétition se tait quand elle ne tient pas à côté du jour. */
+@media (max-width: 599.98px) and (max-height: 760px) {
+  @container (min-width: 16rem) { .prog__jour { max-height: 1.25em; } }
 }
-@media (forced-colors: active) { .devanture__enseigne text { fill: CanvasText; } }
-@media print { .devanture { display: none; } }
+/* Texte agrandi : l’heure passe sous le jour. */
+@container (max-width: 15.99rem) {
+  .prog li { grid-template-columns: auto minmax(0, 1fr); }
+  .prog__jour, .prog__qui { grid-column: 1 / -1; }
+  .prog__heure { grid-area: 2 / 1 / auto / -1; justify-self: start; }
+  .prog .insignes { grid-row: 3; }
+  .prog__match { grid-row: 3; }
+}
+@media (min-width: 900px) {
+  .scene--bar .scene__fixe { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, min(30rem, 50%)); grid-template-rows: 1fr auto auto 1fr; grid-template-areas: ". mots" "tete mots" "chemin mots" ". mots"; column-gap: 48px; padding-inline: max(var(--marge), calc((100vw - 1120px) / 2)); }
+  .scene--bar .scene__fixe > .page, .bar__tete > .page { width: 100%; margin: 0; padding: 0; }
+  .bar__tete { grid-area: tete; min-width: 0; }
+  .p-bar .bar__tete .aj { --haut: 6rem; }
+  .bar__chemin { grid-area: chemin; grid-template-columns: minmax(0, 1.2fr) minmax(min(9rem, 60%), 1fr); grid-template-rows: minmax(0, 1fr); height: min(320px, 44svh); max-height: none; margin-block: 18px 0; }
+  .bar__chemin--nu { height: auto; }
+  .bar__ou > .aj { --haut: 3rem; }
+  .bar__mots { gap: 9px; font-size: 1.25rem; }
+  .scene--bar .scene__mots { grid-area: mots; align-self: center; margin: 0; }
+  .prog { padding-inline: 22px; }
+  .prog li { padding-block: 13px; }
+  .prog__match { font-size: 1.375rem; }
+  .prog__heure { font-size: 3rem; }
+  .prog__heure--mots { font-size: 1.25rem; }
+  .scene--parti .scene__fixe { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: ". photo" "tete photo" ". photo"; grid-template-rows: 1fr auto 1fr; min-height: calc(100svh - var(--peche)); }
+  .scene--parti .devanture { grid-area: photo; align-self: center; justify-self: end; width: min(100%, (100svh - 130px) * 1.3636); margin: 0; }
+}
+@media print { .devanture, .bar__pierre { display: none; } }
 /* La scène commence sous l’en-tête par la règle commune (carton.css, --tete) ; aucun mot d’un titre du papier n’est coupé. */
 .p-bar .chap h2 { font-size: min(clamp(2rem, 9vw, 3.25rem), 13.4vw); }
 @media (min-width: 900px) { .p-bar .chap h2 { font-size: min(3.25rem, 5.6vw); } }

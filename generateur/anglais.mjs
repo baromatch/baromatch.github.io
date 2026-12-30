@@ -12,7 +12,7 @@
 // Paris seulement : une page en anglais ne montre que les vrais bars publiés de Paris. Une page de match en anglais est
 // faite de sa jumelle française et vit comme elle : les 14 prochains jours, puis « This match has been played » 30 jours
 // en noindex, puis plus rien (construire.mjs efface ce que l’état connaît et que le passage n’écrit plus).
-// L’index : une page de match, avec au moins 2 vrais bars de Paris (la règle des pages de match, SEUILS.barsParMatch) ;
+// L’index : une page de match, avec au moins 2 vrais bars de Paris (SEUILS.barsParMatchEnAnglais ; sa jumelle française a son propre nombre, SEUILS.barsParMatch) ;
 // /en/, dès que Paris a un vrai bar publié (la règle de sa jumelle, la page de Paris : pages.mjs), qu’il montre un match
 // choisi ou pas ; la page d’une compétition, dès 2 matchs à venir, avec ou sans bar, comme sa jumelle française (suivre.mjs,
 // dansLIndex). Jusqu’au 28 décembre 2026, elle attendait un bar de Paris : elle ne disait que des heures, une partie des matchs, et
@@ -314,7 +314,7 @@ ${apres}`;
     // L’image de la jumelle (sa carte), quand le rendu des images est là : celle que montre WhatsApp à côté du lien.
     const image = images && fr.imageDePartage ? { adresse: fr.imageDePartage.adresse, alt: remplir(t.match.alt, { match: nom, quand }) } : null;
     ajouter({
-      ...commun, indexable: bars.length >= SEUILS.barsParMatch, horsPlan: Boolean(match.statut), titre: titrePage, description: desc, barsNommes: bars.map((b) => b.id), image,
+      ...commun, indexable: bars.length >= SEUILS.barsParMatchEnAnglais, horsPlan: Boolean(match.statut), titre: titrePage, description: desc, barsNommes: bars.map((b) => b.id), image,
       partage: { message: match.statut || match.debut <= maintenant ? '' : messageDuPartage(match) },
       jsonld: [pageWeb({ chemin, titre: titrePage, description: desc, inLanguage: 'en' }), filDAriane(etapes), ...(bars.length ? [listeDesBars(t.match.titreBars, bars)] : [])],
     });

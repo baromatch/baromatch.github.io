@@ -201,8 +201,8 @@
       },
       "devant": {},
       "deuxPoints": ":",
-      "heureDeParis": "Paris time: 9 pm is 8 pm in the UK",
-      "heureDIci": "Paris time: 9 pm here is 8 pm in the UK.",
+      "heureDeParis": "Paris time, one hour ahead of the UK",
+      "heureDIci": "All times are Paris time. In the UK it’s one hour earlier.",
       "encore": "{matchs} left",
       "attendu": {
         "phrase": "{Tour}: {dates}. The matches and kick-off times show up here once we have checked them.",

@@ -37,13 +37,18 @@ const phraseDeLaVille = (ville, textes, clesAvecBars) => {
 // (une page de ville ; « Ce soir » quand il n’est pas dans le bloc « Pas encore de bar ») ; 3, un bloc sous un h3, dans
 // la section qui l’appelle (la page d’un match, le bloc « Pas encore de bar » de « Ce soir »). Une seule fois par page :
 // ses identifiants (id="attente", attente-mail…) sont ceux de l’accueil. titre : un autre titre que celui de la ville.
-export const listeDAttente = ({ cle, nom, textes, clesAvecBars, ouverte, niveau = 2, titre: autreTitre = null }) => {
+// courte : la page d’un match qu’un bar diffuse. Le même formulaire, sans ce que son premier écran a déjà dit (l’appli n’est pas ouverte), et avec
+// une seule phrase pour toutes les villes sans date, au lieu d’une par ville : c’est surtout ce que deux matchs du même bar répétaient.
+export const listeDAttente = ({ cle, nom, textes, clesAvecBars, ouverte, niveau = 2, titre: autreTitre = null, courte = false }) => {
   const t = textes.attente;
   const choisie = villeDeLaListe(cle);
   const titre = autreTitre ?? remplir(cle === 'paris' || clesAvecBars.has(cle) ? t.titreOuvre : t.titreArrive, { ville: nom });
   const options = VILLES_DE_LA_LISTE.map((v, i) => `        <label class="attente__ville" for="attente-ville-${i}"><input id="attente-ville-${i}" type="radio" name="ville" value="${v.valeur}"${v === choisie ? ' checked' : ''}><span>${e(v.valeur)}</span></label>`);
-  const phrases = VILLES_DE_LA_LISTE.map((v) => [v, phraseDeLaVille(v, t, clesAvecBars)]).filter(([, phrase]) => phrase)
-    .map(([v, phrase]) => `    <p class="attente__date" data-ville="${v.valeur}">${e(phrase)}</p>`);
+  // Un bar ailleurs qu’à Paris : « Pas de date hors de Paris » serait faux, chaque ville reprend sa phrase.
+  const phrases = courte && [...clesAvecBars].every((c) => c === 'paris')
+    ? [`    <p class="attente__date attente__date--ailleurs">${e(t.pasDeDateAilleurs)}</p>`]
+    : VILLES_DE_LA_LISTE.map((v) => [v, phraseDeLaVille(v, t, clesAvecBars)]).filter(([, phrase]) => phrase)
+      .map(([v, phrase]) => `    <p class="attente__date" data-ville="${v.valeur}">${e(phrase)}</p>`);
   const [ouvrir, fermer] = niveau === 3
     ? [`<div class="regarder-attente regarder-attente--bloc">
   <h3 id="titre-attente">${e(titre)}</h3>`, '</div>']
@@ -65,7 +70,7 @@ ${phrases.join('\n')}${phrases.length ? '\n' : ''}    <label class="attente__eti
     <p class="attente__note" id="attente-usage">${e(t.note)} <a href="/confidentialite.html#liste-attente">${e(t.lienNote)}</a>.</p>
     <div class="attente__piege" aria-hidden="true"><label for="attente-piege">Laisse ce champ vide</label><input id="attente-piege" type="text" name="_gotcha" tabindex="-1" autocomplete="off"></div>
     <input type="hidden" name="_subject" value="${e(t.sujet)}">
-${ouverte ? '' : `    <p class="attente__plateformes">${e(t.plateformes)}</p>\n`}    <p class="attente__envoi" id="attente-envoi">${e(t.envoi)}</p>
+${ouverte || courte ? '' : `    <p class="attente__plateformes">${e(t.plateformes)}</p>\n`}    <p class="attente__envoi" id="attente-envoi">${e(t.envoi)}</p>
   </form>
 ${fermer}`;
 };
@@ -73,7 +78,7 @@ ${fermer}`;
 // Sur la page d’un match et sur « Ce soir », que le fan ouvre sans avoir choisi de ville : Paris, où Baromatch arrive
 // d’abord, choisi d’avance (comme sur l’accueil), les quatre autres choix, et un titre sans ville, celui de l’accueil
 // et de « Préviens-moi » (un fan de l’OL ne lit pas « à Paris » sur la page de son match).
-export const listeDAttenteDeParis = ({ textes, clesAvecBars, ouverte, niveau }) => {
+export const listeDAttenteDeParis = ({ textes, clesAvecBars, ouverte, niveau, courte }) => {
   const paris = villeDeLaListe('paris');
-  return listeDAttente({ cle: paris.cle, nom: paris.valeur, textes, clesAvecBars, ouverte, niveau, titre: textes.attente.titreSansVille });
+  return listeDAttente({ cle: paris.cle, nom: paris.valeur, textes, clesAvecBars, ouverte, niveau, courte, titre: textes.attente.titreSansVille });
 };

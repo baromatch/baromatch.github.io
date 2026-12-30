@@ -180,13 +180,14 @@
 .presse__copie > div:first-child { border-top: 1.5px solid var(--nuit); }
 .presse__copie dt { min-height: 44px; align-content: center; color: var(--texte-doux); font-size: 0.9375rem; font-weight: 700; }
 .presse__copie dd { grid-column: 1 / -1; margin: 4px 0 0; padding: 0; font-size: 1.25rem; font-weight: 560; line-height: 1.36; text-wrap: pretty; -webkit-user-select: all; user-select: all; }
-/* La phrase, imprimée sur le sous-bock de la photo. */
-.presse__copie .presse__bock { justify-self: center; width: min(100%, 21rem); margin: 8px 0 -14px; filter: drop-shadow(0 2px 1px rgba(74, 54, 20, 0.4)) drop-shadow(3px 14px 11px rgba(74, 54, 20, 0.4)); }
+/* La phrase, imprimée sur le sous-bock de la photo : dans la coupe de marque.json et aux mesures du pied (sous-bock.mjs, IMPRESSION), en part du carton (83,4 % de sa photo). */
+.presse__copie .presse__bock { container-type: inline-size; justify-self: center; width: min(100%, 21rem); margin: 8px 0 -14px; filter: drop-shadow(0 2px 1px rgba(74, 54, 20, 0.4)) drop-shadow(3px 14px 11px rgba(74, 54, 20, 0.4)); }
 /* L’ombre de la photo est celle de la nuit : sur le papier, on garde le disque et sa tranche. */
 .presse__bock .galet { clip-path: circle(42.15% at 49.9% 44.75%); }
 .presse__bock .encre { transform: rotate(-7deg); }
-.presse__phrase { position: absolute; left: 8.3%; top: 2.3%; display: grid; place-content: center; width: 83.4%; aspect-ratio: 1; font-size: min(3.1rem, 17cqi); font-weight: 800; font-stretch: 86%; font-variation-settings: "opsz" 96; line-height: 0.98; letter-spacing: -0.03em; text-align: center; mix-blend-mode: multiply; transform: rotate(-7deg); }
-.presse__phrase span { display: block; }
+.presse__phrase { position: absolute; left: 8.3%; top: 2.3%; width: 83.4%; aspect-ratio: 1; padding-top: 16.6cqi; font-size: 16.05cqi; font-weight: 800; font-stretch: 88%; font-variation-settings: "opsz" 96; line-height: 0.9091; letter-spacing: -0.022em; text-align: center; mix-blend-mode: multiply; transform: rotate(-7deg); }
+.presse__phrase span { display: block; white-space: nowrap; }
+.presse__phrase svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: currentColor; font-size: 23.5px; letter-spacing: 0.01em; }
 .presse__copie .presse__geste { grid-area: 1 / 2; margin: 0; }
 .copier { min-height: 44px; padding: 8px 20px; border: 1.5px solid var(--nuit); border-radius: 999px; background: none; color: inherit; font: inherit; font-size: 1rem; font-weight: 750; line-height: 1.2; -webkit-user-select: none; user-select: none; cursor: pointer; }
 .copier:hover, .copier.est-pris { background: var(--nuit); color: var(--blanc-nuit); }

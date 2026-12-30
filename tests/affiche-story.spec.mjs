@@ -385,8 +385,8 @@ test('la page de l’affiche montre la story : son aperçu à ses dimensions, so
   const texte = texteVisible(section);
   expect(texte).not.toMatch(MOTS_INTERDITS);
   expect(texte).not.toMatch(/alcool|bière|pinte|verre offert|happy|partenaire|!/i);
-  // Seulement les scripts de l’affiche (le bouton « Imprimer ») : la story n’en ajoute aucun.
-  expect([...p.contenu.matchAll(/<script\b([^>]*)>/g)].map((m) => m[1]).filter((s) => !s.includes('mesure.js'))).toEqual([' src="/imprimer.js" defer', ' type="application/ld+json"']);
+  // Seulement les scripts de l’affiche (« Partager », puis « Imprimer ») : la story n’en ajoute aucun.
+  expect([...p.contenu.matchAll(/<script\b([^>]*)>/g)].map((m) => m[1]).filter((s) => !s.includes('mesure.js'))).toEqual([' src="/partage.js" defer', ' src="/imprimer.js" defer', ' type="application/ld+json"']);
   // La version dans l’adresse change avec le dessin : une autre semaine, une autre adresse.
   const autre = await dessin({ source: ecrire(scenarioCourt()) });
   const version = (html) => /story\.png\?v=([\w-]{10})/.exec(html)[1];
@@ -476,9 +476,9 @@ test.describe('dans le navigateur', () => {
 
   test('à l’impression, la story n’est pas sur la feuille ; à l’écran, elle vient après l’affiche et avant « Avant d’afficher »', async ({ page }) => {
     await page.goto(`${serveur.adresse}/matchs/affiche/`);
-    // Sur la table : l’affiche, puis la story ; sur la feuille ensuite : « Comment faire », puis « Avant d’afficher ».
+    // Sur la table : l’affiche, puis la story ; sur la feuille ensuite : « Comment faire », puis « Avant d’afficher » et « Garde cette adresse ».
     const ordre = await page.evaluate(() => [...document.querySelectorAll('main section:not(.affiche-jour)')].map((s) => s.id || s.getAttribute('aria-labelledby')));
-    expect(ordre).toEqual(['titre-feuille', 'story', 'titre-mode', 'titre-apres']);
+    expect(ordre).toEqual(['titre-feuille', 'story', 'titre-mode', 'titre-apres', 'titre-garder']);
     await page.emulateMedia({ media: 'print' });
     await expect(page.locator('#story')).toBeHidden();
   });

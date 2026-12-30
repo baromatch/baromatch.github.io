@@ -1064,7 +1064,7 @@
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "5JqZ0ht3K5iThd3bE4Ey_A",
+   "empreinte": "Lp7BPyZ68Kg9_aDjjQu6rA",
    "change": "2026-12-30",
    "indexable": true,
    "bars": []
@@ -1354,7 +1354,7 @@
   "/matchs/affiche/": {
    "type": "affiche",
    "cle": "affiche",
-   "empreinte": "cmoDFcO3gIg98N6nKx4nCA",
+   "empreinte": "_W9_T6fbojKI9Fat4PyHxQ",
    "change": "2026-12-30",
    "indexable": true,
    "bars": []
@@ -11209,6 +11209,14 @@
    "empreinte": "GjZBoUNt-lfcZVmeGEnHvw",
    "change": "2026-12-23",
    "indexable": false
+  },
+  "/matchs/pour-ton-site/": {
+   "type": "pour-ton-site",
+   "cle": "pour-ton-site",
+   "empreinte": "pIKzzk6IchmF6BlnlkOZGQ",
+   "change": "2026-12-30",
+   "indexable": true,
+   "bars": []
   },
   "/matchs/preston-north-end-west-ham-united-2027-01-10/": {
    "type": "match",

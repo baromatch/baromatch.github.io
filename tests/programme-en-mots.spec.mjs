@@ -135,7 +135,7 @@ test.describe('un lundi, « ce week-end »', () => {
     expect([en.titre, h1De(en), en.indexable]).toEqual(['Premier League matches this weekend: kick-off times in Paris', 'Premier League this weekend', true]);
     expect(en.description).toBe('Tuesday 29 and Wednesday 30 December, then from Friday 1 to Sunday 3 January: 20 Premier League fixtures, day by day, in Paris time (UK + 1 hour).');
     expect(lignes(en)).toEqual(lignes(fr));
-    expect(phrasesDe(en)).toEqual(['From Friday 1 to Sunday 3 January: 10 matches, Paris time: 9 pm is 8 pm in the UK', 'Every club also plays on Tuesday or Wednesday.', 'Any Premier League matches tonight? Nothing on.']);
+    expect(phrasesDe(en)).toEqual(['From Friday 1 to Sunday 3 January: 10 matches, Paris time, one hour ahead of the UK', 'Every club also plays on Tuesday or Wednesday.', 'Any Premier League matches tonight? Nothing on.']);
     // Chacune annonce l’autre aux moteurs, et mène à elle.
     for (const p of [fr, en]) {
       expect([...p.contenu.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="https:\/\/baromatch\.fr([^"]+)">/g)].map((m) => [m[1], m[2]]), p.chemin).toEqual([['fr', FR], ['en', EN], ['x-default', FR]]);
@@ -147,6 +147,15 @@ test.describe('un lundi, « ce week-end »', () => {
     // « Manchester United », en toutes lettres une fois : c’est ce qu’on tape ; et son prochain match, contre qui, où, quand.
     expect(lu(chapitre(en, 'titre-clubs'))).toMatch(/Manchester City at Everton Tue 29 Dec 9:15 pm Manchester United v Sunderland Wed 30 Dec 8:30 pm/);
     expect(chapitres(en).map(([, titre]) => titre)).toContain('Fixtures to 31 January 2027');
+  });
+
+  // « Paris time: 9 pm here is 8 pm in the UK » se lisait à l’envers : de faux lecteurs ajoutaient une heure à celle du match, et arrivaient en retard.
+  test('en anglais : l’heure de Paris se dit sans exemple en chiffres, qu’on prendrait pour un calcul à faire', async () => {
+    for (const quand of [LUNDI, '2026-12-29 18:00']) {
+      const textes = new Map((await siteDu(quand)).pages.filter((p) => p.chemin.startsWith('/en/')).map((p) => [p.chemin, texteVisible(p.contenu)]));
+      expect(textes.get(EN), quand).toMatch(/Paris time/);
+      for (const [chemin, texte] of textes) expect(texte, `${quand} ${chemin}`).not.toMatch(/\d [ap]m (?:here )?is \d/);
+    }
   });
 
   test('sans aucun bar, ni le titre, ni le h1, ni la description n’en promettent un ; le premier écran mène à l’aide, et la page le dit une fois', async () => {
@@ -336,7 +345,7 @@ test.describe('d’autres jours', () => {
     expect([mardi.titre, mardi.description]).toEqual([(await pageDu(LUNDI, FR)).titre, (await pageDu(LUNDI, FR)).description]);
     const en = await pageDu('2026-12-29 18:00', EN);
     expect([h1De(en), phrasesDe(en)]).toEqual(['Premier League tonight and this weekend', [
-      'Any Premier League matches tonight?', 'Yes: 3 matches from 8:30 pm. Tomorrow: 7 more.', 'Paris time: 9 pm here is 8 pm in the UK.', 'From Friday 1 to Sunday 3 January: 10 matches',
+      'Any Premier League matches tonight?', 'Yes: 3 matches from 8:30 pm. Tomorrow: 7 more.', 'All times are Paris time. In the UK it’s one hour earlier.', 'From Friday 1 to Sunday 3 January: 10 matches',
     ]]);
   });
 
@@ -370,7 +379,7 @@ test.describe('d’autres jours', () => {
     expect(samedi.description).toBe('Du vendredi 1er au dimanche 3 janvier : les 10 matchs de Premier League, à l’heure de Paris. Premier coup d’envoi : Leeds – Everton, vendredi à 21:00.');
     expect([samedi.titre, h1De(samedi), samedi.description]).toEqual([vendredi.titre, h1De(vendredi), vendredi.description]);
     expect(phrasesDe(await pageDu('2027-01-02 17:00', EN))).toEqual([
-      'Any Premier League matches tonight?', 'Yes: Bournemouth v Aston Villa, 6:30 pm.', 'Already played: Brighton v Man United.', 'Paris time: 9 pm here is 8 pm in the UK.',
+      'Any Premier League matches tonight?', 'Yes: Bournemouth v Aston Villa, 6:30 pm.', 'Already played: Brighton v Man United.', 'All times are Paris time. In the UK it’s one hour earlier.',
       'Already kicked off', 'Saturday 2 and Sunday 3 January: 3 matches left', 'Then 10 matches, Tuesday to Thursday.',
     ]);
     // En anglais, la liste a tous ses matchs : elle n’en doute jamais, un jour de match non plus.
@@ -407,7 +416,7 @@ test.describe('d’autres jours', () => {
     const site = await siteAvec('2027-01-08 12:00', deLaCoupe);
     const [fr, en] = [FR, EN].map((chemin) => site.pages.find((p) => p.chemin === chemin));
     expect(phrasesDe(fr)[0]).toBe('Pas de match ce week-end : Coupe d’Angleterre. Reprise : du samedi 16 au lundi 18 janvier, 10 matchs, heure de Paris, à jour au 8 janvier');
-    expect(phrasesDe(en)[0]).toBe('No Premier League: it’s FA Cup weekend. Next up: from Saturday 16 to Monday 18 January, 10 matches, Paris time: 9 pm is 8 pm in the UK');
+    expect(phrasesDe(en)[0]).toBe('No Premier League: it’s FA Cup weekend. Next up: from Saturday 16 to Monday 18 January, 10 matches, Paris time, one hour ahead of the UK');
     // Sous le titre, avec des dates, hors de tout « ce week-end » : une phrase qu’un moteur peut citer, et qui reste vraie.
     for (const [p, coupe, titre, phrase] of [[fr, 'Coupe d’Angleterre', 'Ce week-end : la Coupe d’Angleterre', 'Pas de Premier League les 9 et 10 janvier : c’est le week-end de la Coupe d’Angleterre. Ses 20 clubs y jouent.'], [en, 'FA Cup', 'This weekend: the FA Cup', 'No Premier League on 9 and 10 January: it’s FA Cup weekend. All 20 clubs are in it.']]) {
       expect(programme(p), p.chemin).toContain(`<a href="#titre-coupe">${coupe}</a>`);

@@ -92,13 +92,14 @@ const ouvrir = async (browser, baseURL, adresse, { quoi = 'sans bar', viewport =
 const basDe = async (lieu) => { const { y, height } = await lieu.boundingBox(); return y + height; };
 
 // La plupart des téléphones ont une voix française : c’est ce premier écran-là que l’on voit. Sans la traduction, une phrase en français
-// qu’on ne comprend pas n’inspire pas confiance.
+// qu’on ne comprend pas n’inspire pas confiance. Le bas de l’écran la touche presque toujours : elle garde un peu d’air (RESPIRE).
+const RESPIRE = 4;
 test('avec « Hear it », un vrai téléphone garde tout le papier au premier écran : la phrase, son bruit sur une ligne, sa traduction', async ({ browser, baseURL }) => {
-  for (const [viewport, dernier] of [[TELEPHONE, '.coin__sens'], [{ width: 375, height: 667 }, '.coin__sens'], [{ width: 360, height: 640 }, '.coin__sens'], [{ width: 320, height: 640 }, '.coin__dire']]) {
+  for (const [viewport, dernier] of [[TELEPHONE, '.coin__sens'], [{ width: 393, height: 659 }, '.coin__sens'], [{ width: 375, height: 667 }, '.coin__sens'], [{ width: 360, height: 640 }, '.coin__sens'], [{ width: 320, height: 640 }, '.coin__dire']]) {
     for (const ancre of ['', UN_AUTRE]) {
       const { contexte, vue } = await ouvrir(browser, baseURL, `${EN}${ancre}`, { viewport, voix: true });
       await expect(vue.getByRole('button', { name: 'Hear it' })).toBeVisible();
-      expect(await basDe(vue.locator(dernier)), `${viewport.width} px ${ancre} : ${dernier}`).toBeLessThanOrEqual(viewport.height);
+      expect(await basDe(vue.locator(dernier)), `${viewport.width} px ${ancre} : ${dernier}`).toBeLessThanOrEqual(viewport.height - RESPIRE);
       if (viewport.width >= 360) expect((await vue.locator('.coin__lu').boundingBox()).height, `${viewport.width} px ${ancre} : le bruit sur une ligne`).toBeLessThan(30);
       await contexte.close();
     }
@@ -134,6 +135,7 @@ for (const [langue, chemin] of LANGUES) {
       for (const ancre of ['', UN_AUTRE]) {
         const { contexte, vue } = await ouvrir(browser, baseURL, `${chemin}${ancre}`, { viewport });
         for (const quel of ['.coin__plaque', '.scene__bouton', '.coin__dire']) expect(await basDe(vue.locator(quel)), `${viewport.width} px ${ancre} : ${quel}`).toBeLessThanOrEqual(viewport.height);
+        if (viewport.width >= 360) expect((await vue.locator('.coin__suite a > span').boundingBox()).height, `${viewport.width} px ${ancre} : les autres matchs, sur une ligne`).toBeLessThan(25);
         await contexte.close();
       }
     }

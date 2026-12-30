@@ -64,6 +64,11 @@ export const avecLesToursAttendus = (jours, matchs, maintenant) => {
 // compte, mais n’est pas nommé. matchs : ceux des sept jours qui se jouent ; tous : la liste entière, pour savoir quel tour manque ; jours : le premier et le dernier.
 const SUIVIS = [...Object.keys(TEXTES_SUIVRE.clubs).filter((cle) => !cle.startsWith('_')), ...TEXTES_SUIVRE.journee.dAbord];
 const rangsDe = (m) => [m.domicile.cle, m.exterieur.cle].map((cle) => SUIVIS.indexOf(cle)).filter((i) => i >= 0);
+// Le rang d’un match par son club le plus suivi (0 : le PSG) ; un match sans club suivi, après tous. francais : les seuls clubs français de la liste.
+export const rangDeSuivi = ({ francais = false } = {}) => {
+  const n = francais ? Object.keys(TEXTES_SUIVRE.clubs).filter((cle) => !cle.startsWith('_')).length : SUIVIS.length;
+  return (m) => Math.min(...rangsDe(m), n);
+};
 const lePlusAttendu = (matchs) => matchs.toSorted((a, b) => Math.min(...rangsDe(a), SUIVIS.length) - Math.min(...rangsDe(b), SUIVIS.length) || rangsDe(b).length - rangsDe(a).length || a.debut - b.debut)[0];
 const lesDeuxPlusAttendus = (matchs) => {
   const premier = lePlusAttendu(matchs);

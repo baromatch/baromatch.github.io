@@ -12,9 +12,10 @@
 .p-soir .scene__quand { margin-block: 7px 0; font-size: clamp(1rem, 4.5vw, 1.0625rem); font-stretch: 77%; line-height: 1.2; letter-spacing: 0; }
 .scene__quand span { display: inline-block; }
 .rangees-1 { --rangees: 1; } .rangees-2 { --rangees: 2; } .rangees-3 { --rangees: 3; } .rangees-4 { --rangees: 4; }
-.choix { --colonnes: 2; --rangs: var(--rangees); --heures: 14px; --reste: calc(100svh - var(--tete) - 197px - var(--heures) - var(--plus, 0px)); --ligne: clamp(44px, (var(--reste) - 206px) / var(--rangs), 56px); --heros: clamp(162px, var(--reste) - var(--rangs) * var(--ligne), 232px); --l: min(var(--heros) * 0.835, 100vw - 218px); position: relative; padding-top: var(--heros); }
+.choix { --colonnes: 2; --rangs: var(--rangees); --heures: 14px; --reste: calc(100svh - var(--tete) - 197px - var(--heures) - var(--plus, 0px)); --ligne: clamp(44px, (var(--reste) - 206px) / var(--rangs), 56px); --heros: clamp(10.125rem, var(--reste) - var(--rangs) * var(--ligne), 14.5rem); --l: min(var(--heros) * 0.835, 100vw - 13.625rem); position: relative; padding-top: var(--heros); }
 .choix--suite { --plus: 40px; }
 .choix--bars { --plus: -18px; }
+.choix--puis { --plus: 8px; }
 .choix:has(.choix__heure:nth-of-type(3)) { --heures: 21px; }
 .choix:has(.choix__heure:nth-of-type(4)) { --heures: 28px; }
 /* Assez haut : une rangée par match */
@@ -30,12 +31,13 @@
 .choix__heure { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); padding: 3px 0; border-top: 1px solid rgba(255, 255, 255, 0.22); }
 .choix__quand { display: grid; align-content: center; height: var(--ligne); margin: 0; font-size: 1.375rem; font-weight: 800; font-stretch: 76%; font-variant-numeric: tabular-nums; line-height: 1; letter-spacing: -0.01em; }
 .choix__quand small { font-size: 0.75rem; font-weight: 700; line-height: 1.2; letter-spacing: 0; }
-.choix__bars { flex: none; margin-left: auto; padding-left: 4px; font-size: 0.875rem; font-weight: 750; }
-.choix label:has(.choix__bars)::after { margin-left: 8px; }
+/* « 1 bar » : une étiquette. Sur le bord d’une petite rangée, entre les noms d’au-dessus et les siens ; au bout d’une grande. */
+.choix__bars { position: absolute; z-index: 1; right: 4px; top: -0.625rem; padding: 1px 6px 2px; border-radius: 99px; background: var(--blanc-nuit); color: var(--nuit); font-size: 0.75rem; font-weight: 800; line-height: 1.1; }
+.choix input:checked + label .choix__bars { background: var(--nuit); color: var(--blanc-nuit); }
 .choix input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
 .choix label, .choix__autres a { display: flex; align-items: center; min-height: var(--ligne); padding: 2px 8px; border: solid transparent; border-width: 2px 0; border-radius: 14px; background: rgba(247, 247, 249, 0.1) padding-box; color: inherit; font-size: calc(1.1875rem - var(--colonnes) * 0.125rem); font-weight: 650; font-stretch: 76%; line-height: 1.12; text-decoration: none; cursor: pointer; }
 /* Le conteneur est l’étiquette, pas sa rangée : un conteneur garde pour lui ce qui est posé dedans, et l’affiche se pose sur .choix. */
-.choix label { container-type: inline-size; }
+.choix label { container-type: inline-size; position: relative; }
 .choix label:hover, .choix__autres a:hover { background-color: rgba(247, 247, 249, 0.18); }
 .choix input:checked + label { background-color: var(--blanc-nuit); color: var(--nuit); font-weight: 800; }
 .choix input:focus-visible + label { outline: 3px solid var(--ambre); outline-offset: 1px; }
@@ -52,6 +54,8 @@
 @container (min-width: 14.5rem) {
   .choix__noms { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; }
   .choix__tiret { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .choix__bars { position: static; flex: none; margin-inline: auto -2px; padding: 2px 6px 3px; font-size: 0.8125rem; }
+  .choix label:has(.choix__bars)::after { margin-left: 8px; }
 }
 /* La lumière des deux clubs du match choisi */
 .scene__ecrans { opacity: 0; }
@@ -61,7 +65,7 @@
   .scene__fixe:has(.m1:checked) .l1, .scene__fixe:has(.m2:checked) .l2, .scene__fixe:has(.m3:checked) .l3, .scene__fixe:has(.m4:checked) .l4, .scene__fixe:has(.m5:checked) .l5, .scene__fixe:has(.m6:checked) .l6, .scene__fixe:has(.m7:checked) .l7, .scene__fixe:has(.m8:checked) .l8 { opacity: 1; }
 }
 /* L’affiche, et le papier contre elle */
-.vue { position: absolute; inset: 0 0 auto; height: var(--heros); visibility: hidden; }
+.vue { container: vue / size; position: absolute; inset: 0 0 auto; height: var(--heros); visibility: hidden; }
 .choix input:checked ~ .vue, .choix--seul .vue { visibility: visible; }
 .affiche { position: absolute; left: calc(var(--gouttiere) - 5px); top: 6px; z-index: 1; width: var(--l); }
 .affiche > :is(a, .belle) { position: relative; display: block; color: inherit; text-decoration: none; transform: rotate(-2.4deg); }
@@ -75,23 +79,46 @@
 .paire { white-space: nowrap; }
 .papier--bar span { display: block; margin-top: 7px; font-size: 0.9375rem; font-weight: 600; font-stretch: 84%; line-height: 1.2; }
 .papier.papier--bar b { font-size: 1.5rem; line-height: 1.12; text-decoration: underline 2px; text-underline-offset: 5px; }
-/* Un seul match : l’affiche au milieu, en grand, le papier glissé dessous */
-.choix--seul { --dessous: 7.4rem; --heros: max(var(--dessous) + 9rem, clamp(250px, 100svh - var(--tete) - 200px, 440px)); --l: min((var(--heros) - var(--dessous)) * 0.87, 100vw - 90px); }
-.choix--seul .affiche { left: calc(50% - var(--l) / 2); }
-.choix--seul .papier { inset: auto var(--gouttiere) 6px; margin: 0; padding: 34px 16px 13px; text-align: center; }
+.papier.papier--long b { font-size: 1.3125rem; }
+.papier.papier--tres-long b { font-size: 1.1875rem; }
+/* Une affiche basse : le nom et la rue d’abord. */
+@container vue (max-height: 12.5rem) { .papier--bar { padding-block: 10px 11px; } .papier--bar span { margin-top: 5px; } .papier--long .papier__faits { display: none; } }
+/* Un seul match : l’affiche au milieu, en grand, le papier glissé dessous, à sa vraie hauteur : un long nom pousse la suite, il ne passe jamais
+   sous l’affiche. */
+.choix--seul { --dessous: 7.4rem; --heros: max(var(--dessous) + 9rem, clamp(250px, 100svh - var(--tete) - 200px - var(--plus, 0px), 440px)); --l: min((var(--heros) - var(--dessous)) * 0.87, 100vw - 90px); }
+.choix--seul.choix--bars { --dessous: 9rem; --plus: 0px; }
+.choix--seul.choix--puis { --plus: 18px; }
+@media (max-width: 899.98px) {
+  .choix--seul { padding-top: 6px; }
+  .choix--seul .vue { container: none; position: static; display: grid; justify-items: center; height: auto; }
+  .choix--seul .affiche { position: relative; left: 0; top: 0; }
+  .choix--seul .papier { position: relative; inset: auto; width: 100%; margin: -12px auto 6px; padding: 34px 16px 13px; text-align: center; }
+}
+/* Un téléphone étroit : « Newcastle – Nottingham Forest » reste sur sa ligne. */
+@media (max-width: 389.98px) {
+  .choix label { font-size: calc(1.0625rem - var(--colonnes) * 0.0625rem); }
+  .choix label .choix__bars { font-size: 0.75rem; }
+}
+/* Un texte agrandi garde son grand titre, sur deux lignes. */
+@media (min-width: 19em) and (max-width: 389.98px) { .p-soir .aj { font-size: clamp(min(1.8rem, 8rem / var(--v)), 100cqi / (var(--u) + var(--d)), var(--haut)); } }
 /* Le plus petit téléphone : les noms gagnent quelques points */
 @media (max-width: 359.98px) { .choix__heure { grid-template-columns: 3.1rem minmax(0, 1fr); } .choix label { padding-inline: 6px; } .choix__club { gap: 5px; } }
 /* Une tablette debout : tout grandit ensemble */
 @media (min-width: 600px) and (max-width: 899.98px) {
   .p-soir .titre__h { --haut: 4.25rem; }
   .p-soir .scene__quand { font-size: 1.375rem; }
-  .choix:where(:not(.choix--seul)) { --plus: 44px; --heros: clamp(180px, var(--reste) - var(--rangs) * var(--ligne), 460px); --l: min(var(--heros) * 0.85, 45vw); }
+  .choix:where(:not(.choix--seul)) { --plus: 44px; --heros: clamp(12.5rem, var(--reste) - var(--rangs) * var(--ligne), 460px); --l: min(var(--heros) * 0.85, 45vw); }
   .choix--seul { --dessous: 8rem; --heros: max(var(--dessous) + 9rem, clamp(280px, 100svh - var(--tete) - 270px, 680px)); }
+  .choix--seul.choix--bars { --dessous: 12rem; }
   .papier:where(.choix:not(.choix--seul) *) { right: auto; width: min(25rem, 100vw - var(--l) - 2 * var(--gouttiere) + 36px); padding: 18px 18px 20px 54px; }
-  .choix--seul .papier { max-width: 30rem; margin-inline: auto; padding: 40px 20px 18px; }
+  .choix--seul .papier { max-width: 30rem; padding: 40px 20px 18px; }
   .papier small { font-size: 1rem; }
   .papier :is(p, b, .long) { font-size: 1.625rem; }
   .papier .tres-long { font-size: 1.375rem; }
+  .papier.papier--bar b { font-size: 2rem; }
+  .papier.papier--long b { font-size: 1.75rem; }
+  .papier.papier--tres-long b { font-size: 1.5rem; }
+  .papier--bar span { font-size: 1.125rem; }
   .choix__heure { grid-template-columns: 5rem minmax(0, 1fr); }
   .choix__quand { font-size: 1.625rem; }
 }
@@ -103,9 +130,18 @@
 @container affiche (min-width: 21rem) { .affiche__pastille { font-size: 1.25rem; } }
 .affiche__pastille:has(> span:empty) { display: none; }
 /* Les mots du bas */
-.p-soir .scene__mots { position: relative; z-index: 1; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 18px; margin-top: auto; padding-top: 8px; }
-.p-soir .scene__mots > p { grid-column: 1 / -1; }
-.scene__suivant { grid-column: 1 / -1; display: flex; align-items: center; gap: 13px; min-height: 44px; color: inherit; font-size: 0.9375rem; line-height: 1.22; text-decoration: none; }
+.p-soir .scene__mots { position: relative; z-index: 1; margin-top: auto; padding-top: 8px; }
+.p-soir :is(.scene__mots, .envoi) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-items: start; gap: 4px 18px; }
+.p-soir :is(.scene__mots, .envoi) > p { grid-column: 1 / -1; }
+/* Un vrai bar passe un match : ce qu’on envoie est celui du match touché. Tous sont là, l’un sur l’autre, un seul se voit. */
+.envois { display: grid; grid-column: 1 / -1; justify-self: stretch; }
+.envoi { grid-area: 1 / 1; visibility: hidden; }
+.envoi.s0 { visibility: visible; }
+@supports selector(:has(a)) {
+  .scene__fixe:has(:where(.choix input:checked)) .envoi { visibility: hidden; }
+  .scene__fixe:has(.sans-bar:checked) .envoi--sans, .scene__fixe:has(.m1:checked) .s1, .scene__fixe:has(.m2:checked) .s2, .scene__fixe:has(.m3:checked) .s3, .scene__fixe:has(.m4:checked) .s4, .scene__fixe:has(.m5:checked) .s5, .scene__fixe:has(.m6:checked) .s6, .scene__fixe:has(.m7:checked) .s7, .scene__fixe:has(.m8:checked) .s8 { visibility: visible; }
+}
+.scene__suivant { grid-column: 1 / -1; display: flex; align-items: center; gap: 13px; min-height: 44px; color: inherit; font-size: 0.9375rem; font-stretch: 88%; line-height: 1.22; text-decoration: none; }
 .scene__suivant b { display: block; font-weight: 800; text-decoration: underline 2px; text-underline-offset: 4px; }
 .scene__mini { flex: none; width: 44px; transform: rotate(-3deg); }
 .scene__second { display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px; color: inherit; font-weight: 700; font-stretch: 90%; line-height: 1.2; text-underline-offset: 5px; }
@@ -113,6 +149,16 @@
 .p-soir .scene__phrase { max-width: none; font-size: 0.9375rem; font-stretch: 88%; line-height: 1.28; }
 .p-soir .scene__fixe { min-height: calc(100svh + 3.4rem); padding-bottom: 16px; }
 .p-soir .scene .regarder-note { margin-top: 12px; font-size: 0.875rem; font-stretch: 88%; }
+.envois + .regarder-note { min-height: 2.9em; }
+/* 360 points de large, le plus courant sur Android : « Envoyer sur WhatsApp » reste sur sa ligne. */
+@media (max-width: 389.98px) {
+  .p-soir :is(.scene__mots, .envoi) { column-gap: 14px; }
+  .p-soir .scene__bouton { padding-inline: 20px; }
+  .scene__second { font-stretch: 84%; }
+  .papier--bar small { font-size: 0.8125rem; }
+  .scene__mots:has(.scene__suivant) { padding-top: 0; }
+  .scene__mini { width: 38px; }
+}
 /* Le match touché : son affiche se pose, son papier glisse dessous, sa lumière monte. Rien ne bouge à l’arrivée. */
 @media (prefers-reduced-motion: no-preference) {
   .scene__ecrans { transition: opacity 0.45s; }
@@ -185,7 +231,7 @@
 .villes small { color: var(--texte-doux); font-size: 1rem; font-weight: 600; font-stretch: 100%; letter-spacing: 0; }
 /* Texte agrandi */
 .scene--soir { container: soir / inline-size; }
-@container (max-width: 17rem) { .p-soir .scene__mots { grid-template-columns: minmax(0, 1fr); } }
+@container (max-width: 17rem) { .p-soir :is(.scene__mots, .envoi) { grid-template-columns: minmax(0, 1fr); } }
 /* L’affiche et sa phrase ne tiennent plus côte à côte : elles s’ouvrent sous le match touché. */
 @container soir (max-width: 18.9rem) or ((min-width: 600px) and (max-width: 899.98px) and (max-width: 30rem)) {
   .choix, .choix--seul { --colonnes: 1; --l: min(100%, max(220px, 40vw)); padding-top: 0; }
@@ -193,7 +239,7 @@
   .choix__heure { grid-template-columns: minmax(0, 1fr); padding: 8px 0; }
   .choix__quand { height: auto; padding-bottom: 6px; }
   .paire { white-space: normal; }
-  .vue { position: static; display: none; height: auto; padding: 12px 0 16px; }
+  .vue { container: none; position: static; display: none; height: auto; padding: 12px 0 16px; }
   .choix input:checked ~ .vue, .choix--seul .vue { display: grid; justify-items: center; }
   .affiche, .choix--seul .affiche { position: relative; left: 0; top: 0; }
   .papier, .choix--seul .papier { position: relative; inset: auto; justify-self: stretch; width: auto; max-width: none; margin: -12px 0 0; padding: 24px 14px 16px; text-align: left; }
@@ -214,7 +260,8 @@
   .choix__touche { position: static; margin: 12px 0 6px; font-size: 1.125rem; }
   .choix__heure { grid-template-columns: 5rem minmax(0, 1fr); }
   .choix__quand { font-size: 1.625rem; }
-  .p-soir .scene__mots { grid-row: 5; gap: 6px 28px; padding-top: 12px; }
+  .p-soir .scene__mots { grid-row: 5; padding-top: 12px; }
+  .p-soir :is(.scene__mots, .envoi) { gap: 6px 28px; }
   .p-soir .scene__phrase { font-size: 1.0625rem; line-height: 1.35; }
   .p-soir .scene__bouton { min-height: 52px; }
   .p-soir .scene .regarder-note { max-width: none; margin-top: 2px; font-stretch: 78%; text-wrap: balance; }
@@ -226,6 +273,7 @@
   .papier :is(p, b, .long) { font-size: 1.75rem; }
   .papier .tres-long { font-size: 1.5rem; }
   .papier.papier--bar b { font-size: 2.125rem; line-height: 1.08; }
+  .papier.papier--tres-long b { font-size: 1.75rem; }
   .papier--bar span { margin-top: 8px; font-size: 1.0625rem; }
   .nappe--semaine { padding: 104px 0 56px; }
   .nappe--semaine::after { content: ""; position: absolute; inset: auto 0 100%; z-index: -1; height: 220px; background: linear-gradient(rgba(10, 11, 16, 0), rgba(10, 11, 16, 0.42) 42%, rgba(10, 11, 16, 0.86) 76%, var(--nuit)); pointer-events: none; }

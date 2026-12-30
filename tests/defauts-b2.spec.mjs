@@ -18,11 +18,11 @@ const contenu = contenuDuScenario();
 const fabriquer = (c = contenu) => construireEnMemoire({ source: `scenario:${SCENARIO}`, maintenant: VENDREDI, racine, contenu: c });
 const matchA = (heureUtc, extra = {}) => ({ debut: Date.parse(heureUtc), heureConfirmee: true, ...extra });
 
-test('« Ce soir » : le jour, puis l’heure d’un seul tenant, aucun « · » en bout de ligne', async ({ page }) => {
+test('« Ce soir » : le jour, puis combien de matchs et leur heure d’un seul tenant, aucun « · » en bout de ligne', async ({ page }) => {
   const site = await fabriquer();
   const p = site.pages.find((x) => x.chemin === '/ce-soir/');
-  const phrase = /<p class="scene__quand">([\s\S]*?)<\/p>/.exec(p.contenu)[1];
-  expect(phrase).toBe('Vendredi 23 octobre, <span>20:45</span>');
+  const phrase = /<p class="scene__quand page">([\s\S]*?)<\/p>/.exec(p.contenu)[1];
+  expect(phrase).toBe('Vendredi 23 octobre\u00a0: <span>1 match, à 20:45.</span>');
   expect(texteVisible(p.contenu)).not.toMatch(/octobre ·\s*$|octobre · [A-Z]/);
   // Ce qui suit le jour passe à la ligne d’un bloc : jamais « 2 matchs / à 21:00 ».
   await page.route('**/essai-ce-soir/', (route) => route.fulfill({ contentType: 'text/html', body: p.contenu }));

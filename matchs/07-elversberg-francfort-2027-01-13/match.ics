@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1ud0092qxcbmv3xc6v4@baromatch.fr
+DTSTAMP:20261230T182332Z
+SEQUENCE:0
+DTSTART:20270113T173000Z
+DTEND:20270113T193000Z
+SUMMARY:Elversberg – Francfort
+DESCRIPTION:Bundesliga · SV 07 Elversberg – Eintracht Frankfurt\nCoup d
+ ’envoi mercredi 13 janvier à 18:30\, heure de Paris.\nLa page du match
+  : https://baromatch.fr/matchs/07-elversberg-francfort-2027-01-13/
+URL:https://baromatch.fr/matchs/07-elversberg-francfort-2027-01-13/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

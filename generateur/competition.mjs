@@ -11,7 +11,7 @@ import { ecurie } from './ecurie.mjs';
 import { FOND_DES_PAGES } from './gabarits.mjs';
 import { jourDeParis, joursEntre } from './heure.mjs';
 import { paireDInsignes, TAILLES } from './insigne.mjs';
-import { apresUneTreve, desJours, enHaut, horaires, horairesEnTexte, jourEnClair, laJournee, lAnnonce, lesDates, lesPlusSuivis, leTour, semaineDe, weekEndsDeCoupe, weekEndSansMatch } from './journee.mjs';
+import { apresUneTreve, datesDuTour, desJours, enHaut, horaires, horairesEnTexte, jourEnClair, laJournee, lAnnonce, lesDates, lesToursAttendus, lesPlusSuivis, leTour, semaineDe, weekEndsDeCoupe, weekEndSansMatch } from './journee.mjs';
 import { debutDe } from './jsonld.mjs';
 import { VOIX } from './langue.mjs';
 import { questionDuSoir } from './question-du-soir.mjs';
@@ -42,6 +42,8 @@ const aJouer = (matchs) => matchs.filter((m) => !m.statut);
 // la soirée entière. La page le dit, et ne se donne pas pour toute la compétition. francais : les clés des clubs de Ligue 1.
 export const nAQueLesFrancais = (matchs, francais) => matchs.filter((m) => lesDeux(m).some(({ cle }) => francais.has(cle))).length * 4 > matchs.length * 3;
 // Un tour à élimination (« les 16es de finale ») est le nom qu’on tape : il va dans le titre. Une journée numérotée, seulement devant ses dates.
+// Sans match à venir, combien de tours la page annonce.
+const TOURS_DITS = 4;
 const aElimination = (tour) => Boolean(tour) && /finale/i.test(tour.fr);
 const sansArticle = (nom) => nom.replace(/^(?:les|la|le) /, '');
 const deLArticle = (nom) => nom.replace(/^les /, 'des ').replace(/^le /, 'du ').replace(/^la /, 'de la ');
@@ -157,7 +159,6 @@ ${rangs(duJour.map(ligneDuJour))}
     const combienEnTout = aJouer([...avant, ...journee]).length;
     const nombre = combienEnTout === 1 ? 'un' : 'plusieurs';
     const treve = apresUneTreve(tous, prochain, maintenant);
-    const question = questionDuSoir({ matchs: tous, prochain, maintenant, sujet: { competition: dit }, t, langue });
     // Le tour que l’écran montre, et celui que le titre annonce (un dimanche soir, ils diffèrent). L’appli n’en a parfois qu’une partie : la page
     // dit combien de matchs il compte, et ne se donne pas pour le tour entier.
     const [tour, tourAnnonce] = partielle ? [null, null] : [leTour(tours, dites), leTour(tours, annonce.journee)];
@@ -172,6 +173,20 @@ ${rangs(duJour.map(ligneDuJour))}
     // De la Ligue 1, personne ne dit « à l’heure de Paris ».
     const heureDeParis = enFrance ? '' : tj.heureDeParis;
     const sansParis = (phrase) => (enFrance ? phrase.replace(/, (?:à l’)?heure de Paris/, '') : phrase);
+
+    // Plus un match à venir dans la liste : les prochains tours et leurs jours, relevés chez l’organisateur, sans un match ni une heure inventés.
+    // enCours : le premier se joue ces jours-ci ; « Rien au programme » serait faux, la page ne pose alors pas la question du soir.
+    const attendus = prochain || commences.length ? [] : lesToursAttendus(tours, aJouer(tous), maintenant).slice(0, TOURS_DITS);
+    const enAttente = attendus.length ? (() => {
+      const [premier] = attendus;
+      const lesMots = (sien) => ({ competition: dit, nom: avecArticle, Tour: capitale(sansArticle(sien[langue])), duTour: deLArticle(sien[langue]), dates: datesDuTour(sien, langue) });
+      return {
+        phrase: remplir(tj.attendu.phrase, lesMots(premier)).replace(/^(\d+e) /, '$1\u00a0'), tours: attendus.map((sien) => remplir(tj.attendu.tour, lesMots(sien))), enCours: premier.du <= jourDeParis(maintenant),
+        titre: tj.attendu.titre && remplir(tj.attendu.titre, lesMots(premier)), description: tj.attendu.description && remplir(tj.attendu.description, lesMots(premier)),
+      };
+    })() : null;
+    // « Un match de Ligue Conférence ce soir ? Rien au programme. », puis ce tour et ses jours.
+    const question = questionDuSoir({ matchs: tous, prochain, maintenant, sujet: { competition: dit }, t, attendu: Boolean(enAttente) && !enAttente.enCours, langue });
 
     // ---------- Le titre, la description ----------
     // Ce qu’on a tapé, quand c’est vrai : « weekEnd », « semaine », « reprise », « prochains », « un » seul match, « partielle ». Le même du lundi
@@ -423,6 +438,7 @@ ${apres(message)}
     };
 
     return {
+      enAttente,
       enMots, journee, avant, question, titre, descriptions, lignesDuTitre, titreDesMatchs, intro, versLAide, leProgramme, dIciLaJournee, laCoupeDuWeekEnd, leCalendrier, ouLesRegarder, lesClubs,
       // Le match de l’objet : le premier que l’écran annonce (un lundi, celui de vendredi, sous « ce week-end »), sinon celui qui se joue.
       enScene: aJouer([...devant, ...journee])[0] ?? prochain ?? commences[0] ?? null,

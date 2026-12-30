@@ -474,7 +474,7 @@ ${tp.conseils.map((conseil) => { const [, phrase, reste] = /^(.+?\.) (.+)$/.exec
     const sansJournee = () => motsDeLaScene({
       avant: enScene ? `<div class="prochain">
 <p class="regarder-quand"><span class="prochain__question">${e(question.question)} <span class="prochain__dessous"><span class="prochain__reponse"${SANS_EXTRAIT}>${e(question.reponse)}</span></span></span> <a class="prochain__nom" href="${cheminEnAnglais(enScene.slug)}">${e(nomDuMatch(enScene))}</a> <time class="prochain__jour" datetime="${debutDe(enScene)}">${e(enEntier(enScene))}</time></p>
-</div>` : `<p class="scene__fait">${e(tg.sansMatch)}</p>`,
+</div>` : `<p class="scene__fait">${e(la.enAttente?.phrase ?? tg.sansMatch)}</p>`,
       phrase: promesseDeLAppli, bouton: ouverte ? '' : t.match.prevenir, cible: '#attente', apres: `<p class="scene__etat">${etatDeLAppli}</p>`,
     });
     const lObjet = enScene ? etalDeLaCompetition(joues, enScene, {
@@ -491,7 +491,7 @@ ${enMots ? morceaux.enSceneAvecLesMots(la.leProgramme(sousLeProgramme), lObjet) 
     const titreDesMatchs = journee.length ? la.titreDesMatchs : tg.titreMatchs;
     const laSienne = !suivants.length && commences.length ? '' : chapitre({
       id: 'titre-matchs', titre: titreDesMatchs, classe: commences.length || avant.length ? '' : 'chap--ouvre',
-      intro: joues.length ? la.intro(intro) : tg.sansMatch, duJour: morceaux.releves, corps: suivants.length ? morceaux.leMur(journee.length ? journee : suivants) : '',
+      intro: joues.length ? la.intro(intro) : la.enAttente?.tours.join(' ') ?? tg.sansMatch, duJour: la.enAttente ? '' : morceaux.releves, corps: suivants.length ? morceaux.leMur(journee.length ? journee : suivants) : '',
     });
     const ou = la.ouLesRegarder({ sansBar: !barsDeParis.length, liens: [[CHEMINS_EN.paris, t.retour]] });
     const sesBars = `${chapitre(montres.length ? { id: 'titre-bars', titre: tg.titreBars, corps: `${lesBars(montres, tousLesMatchs)}\n${tuTiensUnBar}` }

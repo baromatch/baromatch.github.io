@@ -205,4 +205,24 @@ test.describe('au navigateur', () => {
       for (const h of vu.liens) expect(h).toBeGreaterThanOrEqual(44);
     }
   });
+
+  // Une règle « :has(…) » qui finit par « > * » oblige le navigateur à revoir toute la page chaque fois qu’un seul élément se cache ou arrive :
+  // 850 au lieu d’une quarantaine, et tout traîne sur un petit téléphone. On compte ce qu’il revoit, au milieu de dix essais.
+  test('cacher un bouton ne fait pas recalculer toute la page', async ({ page, browser }) => {
+    await page.route('**/partage.js', (r) => r.abort());
+    for (const [width, height] of [[390, 844], [1366, 768]]) for (const chemin of [MATCH, '/en/matches/psg-ol-2026-10-25/', ONZIEME, '/matchs/club/psg/']) {
+      await page.setViewportSize({ width, height });
+      await page.goto(`${serveur.adresse}${chemin}`);
+      await page.evaluate(() => document.fonts.ready);
+      await browser.startTracing(page, { categories: ['devtools.timeline', 'blink'] });
+      const total = await page.evaluate(() => {
+        const bouton = document.querySelector('.partage button, .partage a') ?? document.querySelector('.pied a');
+        for (let i = 0; i < 10; i += 1) { bouton.hidden = !bouton.hidden; bouton.getBoundingClientRect(); }
+        return document.querySelectorAll('*').length;
+      });
+      const revus = JSON.parse((await browser.stopTracing()).toString()).traceEvents.filter((x) => x.name === 'UpdateLayoutTree').map((x) => x.args.elementCount).filter(Boolean).sort((a, b) => a - b);
+      expect(revus.length, `${chemin}, ${width} px`).toBeGreaterThanOrEqual(10);
+      expect(revus[Math.floor(revus.length / 2)], `${chemin}, ${width} px, ${total} éléments`).toBeLessThan(total / 4);
+    }
+  });
 });

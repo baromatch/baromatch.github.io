@@ -86,6 +86,8 @@ test.describe('la page, telle que le générateur l’écrit', () => {
       expect(ligne).toMatch(/\u00a0– \S/);
       expect(ligne.match(/\([^()]*\)$/)[0]).not.toContain(' ');
     }
+    // Ni la date du jour où il a été préparé : « 30 / décembre ».
+    expect(lignes.at(-1)).toMatch(/ le \S+ \d+(?:er)?\u00a0\S+\. /);
   });
 
   test('la première phrase dit ce qui sépare les deux façons, et le lien reste offert quand aucun match n’est annoncé', async () => {
@@ -187,6 +189,26 @@ test.describe('dans un navigateur', () => {
       expect(y + height).toBeLessThan(664);
     }
     await expect(onglet.locator('.scene__bouton')).toHaveCount(1);
+  });
+
+  test('les boutons arrivent sans que rien ne bouge : leur place est gardée pendant que le script se charge', async ({ page: onglet }) => {
+    let partir;
+    await onglet.route('**/presse.js', async (route) => { await new Promise((suite) => { partir = suite; }); await route.continue(); });
+    const hauts = () => onglet.evaluate(() => ['#a-copier', '#adresse', '#titre-qui'].map((quoi) => Math.round(document.querySelector(quoi).getBoundingClientRect().top + window.scrollY)));
+    const copier = onglet.getByRole('button', { name: 'Copier le texte' });
+    for (const largeur of [320, 390, 1366]) {
+      partir = null;
+      await onglet.setViewportSize({ width: largeur, height: 844 });
+      await onglet.goto(`${serveur.adresse}${CHEMIN}`, { waitUntil: 'commit' });
+      await expect(onglet.locator('footer')).toBeVisible();
+      await onglet.evaluate(() => document.fonts.ready);
+      await expect.poll(() => Boolean(partir)).toBe(true);
+      await expect(copier).toHaveCount(0);
+      const avant = await hauts();
+      partir();
+      await expect(copier).toBeVisible();
+      expect(await hauts(), `à ${largeur} px`).toEqual(avant);
+    }
   });
 
   test('« week-end » ne se coupe jamais à son tiret, de 320 px au grand écran', async ({ page: onglet }) => {

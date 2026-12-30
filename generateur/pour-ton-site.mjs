@@ -31,7 +31,7 @@ export const texteACopier = (weekEnd, maintenant) => {
   return [
     `<b>${dUnBloc(e(M.titre))}</b>`,
     ...weekEnd.jours.map(({ matchs }) => [`<b>${e(capitale(jourEnLettres(matchs[0].debut)))}</b>`, ...matchs.map(ligne)].join('\n')),
-    dUnBloc(e(remplir(unChoix(weekEnd) ? M.choisi : M.prepare, { total: weekEnd.total, jour: jourEnLettres(maintenant) }))),
+    dUnBloc(e(remplir(unChoix(weekEnd) ? M.choisi : M.prepare, { total: weekEnd.total, jour: jourEnLettres(maintenant).replace(/ (?=\S+$)/, '\u00A0') }))),
   ].join('\n\n');
 };
 

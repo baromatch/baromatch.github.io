@@ -225,7 +225,7 @@
   "/ce-soir/": {
    "type": "ce-soir",
    "cle": "ce-soir",
-   "empreinte": "eT1g2n2SyvnJg-s48KzU3g",
+   "empreinte": "DmSugEAp-Q6bcQvKnY8jqA",
    "change": "2026-12-30",
    "indexable": true,
    "bars": []
@@ -1056,7 +1056,7 @@
   "/en/premier-league/": {
    "type": "guide-en",
    "cle": "premier-league",
-   "empreinte": "qSvCTcztPYS1y1Fg-6VTIA",
+   "empreinte": "MBziUwaa8DRf7V1qDQ4dSw",
    "change": "2026-12-30",
    "indexable": true,
    "bars": []
@@ -1072,7 +1072,7 @@
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "CPEk3P3uvDMyRwhgJVBHQA",
+   "empreinte": "vlCspjAZTT82go3yCxGSyw",
    "change": "2026-12-30",
    "indexable": true,
    "bars": []
@@ -4066,7 +4066,7 @@
   "/matchs/club/arsenal/": {
    "type": "club",
    "cle": "arsenal",
-   "empreinte": "rx4ahWbU2ZCq_xkfVLQ0bw",
+   "empreinte": "cntTuO-KckUoizUvr0JIpg",
    "change": "2026-12-30",
    "indexable": false,
    "bars": [],
@@ -4262,7 +4262,7 @@
   "/matchs/club/bournemouth/": {
    "type": "club",
    "cle": "bournemouth",
-   "empreinte": "q3Zet_E2XfMH4O-l3T7A7w",
+   "empreinte": "Oovf7b2TFEvyvi5fXtrGjQ",
    "change": "2026-12-30",
    "indexable": false,
    "bars": [],
@@ -4276,7 +4276,7 @@
   "/matchs/club/brentford/": {
    "type": "club",
    "cle": "brentford",
-   "empreinte": "hN2XwJeETcOdBVZcANE8YQ",
+   "empreinte": "rOxzOvDjFS6dSU8SppYwDQ",
    "change": "2026-12-30",
    "indexable": false,
    "bars": [],
@@ -4402,7 +4402,7 @@
   "/matchs/club/coventry-city/": {
    "type": "club",
    "cle": "coventry-city",
-   "empreinte": "YLtJRlFIG56q8oLhW-JRGA",
+   "empreinte": "6mYc4ctyH59Nn4f-efAi6Q",
    "change": "2026-12-30",
    "indexable": false,
    "bars": [],
@@ -4416,7 +4416,7 @@
   "/matchs/club/crystal-palace/": {
    "type": "club",
    "cle": "crystal-palace",
-   "empreinte": "WUv3jMLtZAZeLZng3XKhIQ",
+   "empreinte": "sVzwVvIaM75e_SjMQcwPwA",
    "change": "2026-12-30",
    "indexable": false,
    "bars": [],
@@ -4612,7 +4612,7 @@
   "/matchs/club/fulham/": {
    "type": "club",
    "cle": "fulham",
-   "empreinte": "Swl6ApmXdh9JZRlcckOfLw",
+   "empreinte": "6_fV7Dedq_4s_NmwHFOzog",
    "change": "2026-12-30",
    "indexable": false,
    "bars": [],
@@ -5004,7 +5004,7 @@
   "/matchs/club/man-united/": {
    "type": "club",
    "cle": "man-united",
-   "empreinte": "Aw4uOSW17yr6s1Vdb8GZKA",
+   "empreinte": "HywNRKtwWhdy1955WRNOyw",
    "change": "2026-12-30",
    "indexable": false,
    "bars": [],
@@ -5081,7 +5081,7 @@
   "/matchs/club/newcastle/": {
    "type": "club",
    "cle": "newcastle",
-   "empreinte": "Dnvb-9xy9rbqHuRbViYLNw",
+   "empreinte": "qbkXV4C5KG854gYnJMuESQ",
    "change": "2026-12-30",
    "indexable": false,
    "bars": [],
@@ -5116,7 +5116,7 @@
   "/matchs/club/nottingham-forest/": {
    "type": "club",
    "cle": "nottingham-forest",
-   "empreinte": "grUxA2b9GtcPuxHgTUW5ig",
+   "empreinte": "ZLLeFgJT2s28mLMCZ8gikw",
    "change": "2026-12-30",
    "indexable": false,
    "bars": [],
@@ -5522,7 +5522,7 @@
   "/matchs/club/sunderland/": {
    "type": "club",
    "cle": "sunderland",
-   "empreinte": "rL-quupVdbbdzONcyMCaQw",
+   "empreinte": "SgSR4nuwKL_ibG3VoC-snA",
    "change": "2026-12-30",
    "indexable": false,
    "bars": [],
@@ -5921,7 +5921,7 @@
   "/matchs/competition/premier-league/": {
    "type": "competition",
    "cle": "premier-league",
-   "empreinte": "WnoDu52AAMUGYH8XMKmweA",
+   "empreinte": "Vqcps7jxZ1AFfkxNfagoYw",
    "change": "2026-12-30",
    "indexable": true,
    "bars": [],
@@ -5940,7 +5940,7 @@
   "/matchs/competition/premier-league/partage.jpg": {
    "type": "partage",
    "cle": "premier-league",
-   "empreinte": "RBVaVB82ocoppx5l5gs6fw",
+   "empreinte": "-fY_rJt0UL6u9fQ9khuioQ",
    "change": "2026-12-30",
    "indexable": false
   },

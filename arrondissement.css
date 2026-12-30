@@ -29,18 +29,17 @@
 .halo { fill: #FFE7C2; stroke: #FFE3B8; stroke-width: 54; stroke-linejoin: round; opacity: 0.62; filter: blur(24px); }
 .tenue--allumee .place { fill: #FFF1D6; opacity: 1; }
 .tenue--allumee .portee { opacity: 0; }
-.tenue--allumee .l1 { stop-color: #7D6F5C; }
-.tenue--allumee .l2 { stop-color: #5E5243; }
-.tenue--allumee .fibres { opacity: 0.4; }
+.tenue--allumee .l1 { stop-color: #FFF6E3; }
+.tenue--allumee .l2 { stop-color: #F0DDBB; }
 .tenue--allumee .tranche use:nth-child(odd) { fill: #C9A477; }
 .tenue--allumee .tranche use:nth-child(even) { fill: #A8875F; }
 .tenue--allumee .tranche use:nth-child(1) { fill: #FFF3DC; }
 .tenue--allumee .tranche use:nth-child(2) { fill: #F4D9AE; }
 .tenue--allumee .tranche use:nth-child(3) { fill: #E5C594; }
 .tenue--allumee .rebord { fill: #C5B08F; }
-.tenue--allumee .paroi { fill: #E9C793; }
-.tenue--allumee .strate { fill: #F7DFB6; }
-.tenue--allumee .fond { fill: #FFF7E6; }
+.tenue--allumee .paroi { fill: #6B5335; }
+.tenue--allumee .strate { fill: #B08A58; }
+.tenue--allumee .fond { fill: #14151F; }
 .tenue .lueurs { fill: #EBD3A8; stroke: none; opacity: 0.72; filter: blur(2.5px); }
 .voisins .est-allume text { fill: #14151F; }
 /* La scène */

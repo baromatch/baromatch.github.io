@@ -7,9 +7,10 @@
 // coup d’envoi est tard. Rien ne l’explique ; c’est vrai.
 // Tout est dit en mots dans le nom du lien ; le dessin est décoratif (aria-hidden).
 import { CHEMIN_DE_L_AFFICHE, joursDeLaSemaine, matchsDeLAffiche, TEXTES_DES_AFFICHES } from './affiche.mjs';
-import { heureDeParis, heureDuJour, jourDeParis, jourEnLettres } from './heure.mjs';
+import { dateCourte, heureDeParis, heureDuJour, jourDeParis, jourEnLettres } from './heure.mjs';
 import { clubDuDisque, insigne, TAILLES } from './insigne.mjs';
 import { afficheDuMatch } from './deux-encres.mjs';
+import { datesDuTour, jourEnClair, lesToursAttendus } from './journee.mjs';
 import { adresseDe } from './jsonld.mjs';
 import { TEXTES as TEXTES_DU_PARTAGE } from './partage.mjs';
 import { encre, encreDuMatch, galet, rangs } from './scene.mjs';
@@ -47,6 +48,41 @@ export const dansLOrdre = (suivre = TEXTES_SUIVRE) => {
   return (a, b) => a.debut - b.debut || rang(a) - rang(b) || a.slug.localeCompare(b.slug);
 };
 
+// ---------- La réponse ----------
+
+// Les tours prévus que la liste n’a pas encore (journee.mjs), de toutes les compétitions, le plus proche d’abord.
+const lesTours = (matchs, maintenant, { competitions } = TEXTES_SUIVRE) => Object.entries(competitions).filter(([nom]) => !nom.startsWith('_'))
+  .flatMap(([nom, { nom: competition, tours = [] }]) => lesToursAttendus(tours, matchs.filter((m) => m.competition === nom && !m.statut), maintenant).map((tour) => ({ ...tour, competition })))
+  .toSorted((a, b) => a.du.localeCompare(b.du));
+// Ces jours sans match, avec « attendu » quand un tour y est prévu : ils ne disent pas « rien au programme ».
+export const avecLesToursAttendus = (jours, matchs, maintenant) => {
+  const tours = lesTours(matchs, maintenant);
+  return jours.map((j) => (j.matchs.length ? j : { ...j, attendu: tours.some(({ du, au }) => j.jour >= du && j.jour <= au) }));
+};
+// « 56 matchs du 30 décembre au 5 janvier, dont Brest – OM samedi à 17:00 et Lens – PSG dimanche à 20:45. » : le prochain grand match
+// du club le plus suivi (suivre.json : le PSG, puis l’OM), puis celui du club suivant, jamais deux fois le même club, dans l’ordre des jours. Un match commencé ou sans heure sûre
+// compte, mais n’est pas nommé. matchs : ceux des sept jours qui se jouent ; tous : la liste entière, pour savoir quel tour manque ; jours : le premier et le dernier.
+const SUIVIS = [...Object.keys(TEXTES_SUIVRE.clubs).filter((cle) => !cle.startsWith('_')), ...TEXTES_SUIVRE.journee.dAbord];
+const rangsDe = (m) => [m.domicile.cle, m.exterieur.cle].map((cle) => SUIVIS.indexOf(cle)).filter((i) => i >= 0);
+const lePlusAttendu = (matchs) => matchs.toSorted((a, b) => Math.min(...rangsDe(a), SUIVIS.length) - Math.min(...rangsDe(b), SUIVIS.length) || rangsDe(b).length - rangsDe(a).length || a.debut - b.debut)[0];
+const lesDeuxPlusAttendus = (matchs) => {
+  const premier = lePlusAttendu(matchs);
+  const clubs = premier ? [premier.domicile.cle, premier.exterieur.cle] : [];
+  return [premier, lePlusAttendu(matchs.filter((m) => !clubs.includes(m.domicile.cle) && !clubs.includes(m.exterieur.cle)))].filter(Boolean);
+};
+export const enUnePhrase = ({ matchs, tous = matchs, jours: [premier, dernier], maintenant, textes: t }) => {
+  if (!matchs.length) {
+    // D’un tour dont seul le week-end est sûr, le lundi ne le dit plus : son week-end est passé.
+    const tour = lesTours(tous, maintenant).find(({ au, weekEnd }) => !weekEnd || au > jourDeParis(maintenant));
+    return tour ? e(remplir(t.attendu, { tour: tour.fr, competition: tour.competition, dates: datesDuTour(tour) })) : '';
+  }
+  const nommes = lesDeuxPlusAttendus(matchs.filter((m) => m.heureConfirmee && m.debut > maintenant)).toSorted((a, b) => a.debut - b.debut);
+  const lesquels = enumerer(nommes.map((m) => remplir(t.match, { match: `<b>${e(nomCourt(m)).replace(' – ', '\u00a0– ')}</b>`, jour: e(jourEnClair(m, maintenant)), heure: heureDeParis(m.debut) })));
+  const [debut, fin] = [premier, dernier].map((jour) => dateCourte(midiDe(jour)));
+  const dates = remplir(t.dates, { debut: premier.slice(0, 7) === dernier.slice(0, 7) ? debut.split(' ')[0] : debut, fin });
+  return remplir(!nommes.length ? t.sans : nommes.length === matchs.length ? t.tous : t.dont, { matchs: accorder(matchs.length, 'match', 'matchs'), dates, lesquels });
+};
+
 // ---------- Les piles ----------
 
 // Les deux demi-tours d’un sous-bock, dessinés une fois : chaque tranche les reprend, dans la couleur de chaque club. Une planche à
@@ -76,12 +112,12 @@ const sousBocks = (joues) => joues.slice(0, SOUS_BOCKS_PAR_PILE).reverse()
 
 // Une pile. jour : « 2026-12-26 » ; matchs : les siens, dans l’ordre ; adresse : où elle mène, quand le jour a un match (même
 // reporté) ; nom : le jour écrit court (« ce soir », « sam. 26 »).
-const pile = ({ jour, matchs, adresse, nom, textes: t }) => {
+const pile = ({ jour, matchs, attendu, adresse, nom, textes: t }) => {
   const joues = matchs.filter((m) => !m.statut);
   const cartons = sousBocks(joues);
   const jourDit = capitale(jourEnLettres(midiDe(jour)));
   const [premier] = joues;
-  const compte = joues.length ? accorder(joues.length, 'match', 'matchs') : matchs.length ? t.statuts[matchs[0].statut] : t.pasDeMatch;
+  const compte = joues.length ? accorder(joues.length, 'match', 'matchs') : matchs.length ? t.statuts[matchs[0].statut] : attendu ? t.aConfirmer : t.pasDeMatch;
   const dit = premier ? remplir(joues.length > 1 ? t.dit : t.ditUn, { jour: jourDit, matchs: compte, match: nomCourt(premier), heure: premier.heureConfirmee ? ` à ${heureDeParis(premier.debut)}` : '' }) : `${jourDit}, ${compte}`;
   const dedans = `<span class="pile__carton" aria-hidden="true">${cartons.join('') || `<span class="pile__marque">${e(compte)}</span>`}</span><span class="visuellement-cache">${e(dit)}</span><span class="pile__jour" aria-hidden="true">${e(nom)}${cartons.length ? `<small>${e(compte)}</small>` : ''}</span>`;
   const classe = `pile${cartons.length > 4 ? ` tas${cartons.length}` : ''}${cartons.length ? '' : ' pile--vide'}`;
@@ -103,7 +139,7 @@ export const piles = (jours, { adresseDe, auJour, textes, titre, classe = '' }) 
   const plusHaute = (rang) => FACE + hauteurDeLaPile(Math.min(SOUS_BOCKS_PAR_PILE, Math.max(...rang.map(({ matchs }) => matchs.filter((m) => !m.statut).length))));
   const dixiemes = Math.ceil((plusHaute(jours.slice(0, 4)) + plusHaute(jours.slice(4))) * 10);
   return `<ol class="piles u${Math.floor(dixiemes / 10)} d${dixiemes % 10}${classe ? ` ${classe}` : ''}" aria-label="${e(titre)}">
-${jours.map(({ jour, matchs }, i) => pile({ jour, matchs, adresse: adresseDe(jour, i), nom: i === 0 ? auJour : `${morceau(midiDe(jour), { weekday: 'short' })} ${Number(jour.slice(8))}`, textes })).join('\n')}
+${jours.map(({ jour, matchs, attendu }, i) => pile({ jour, matchs, attendu, adresse: adresseDe(jour, i), nom: i === 0 ? auJour : `${morceau(midiDe(jour), { weekday: 'short' })} ${Number(jour.slice(8))}`, textes })).join('\n')}
 </ol>`;
 };
 
@@ -147,10 +183,11 @@ export const afficheDuJour = (match, { jours, adresse = '' }) => {
 };
 // Les jours sans match, d’affilée, en une ligne : « Mardi 29 : rien au programme. », « Du mercredi 23 au vendredi 25 : rien au programme. »
 // Jamais « pas de match » : la liste de l’appli n’a pas les amicaux, et un match officiel peut y manquer (question-du-soir.mjs).
-export const joursSansMatch = (jours, t) => {
+// attendus : un tour y est prévu, sans ses matchs (lesJoursAttendus) : « Du vendredi 5 au dimanche 7 : matchs à confirmer. »
+export const joursSansMatch = (jours, t, { attendus = false } = {}) => {
   const noms = jours.map((jour) => `${morceau(midiDe(jour), { weekday: 'long' })} ${Number(jour.slice(8)) === 1 ? '1er' : Number(jour.slice(8))}`);
   const lesquels = noms.length > 2 ? remplir(t.duAu, { debut: noms[0], fin: noms.at(-1) }) : enumerer(noms);
-  return `<p class="date__sans">${e(`${capitale(lesquels)} : ${t.pasDeMatch}.`)}</p>`;
+  return `<p class="date__sans">${e(`${capitale(lesquels)} : ${attendus ? t.aConfirmer : t.pasDeMatch}.`)}</p>`;
 };
 
 // Un jour de la semaine d’après : une ligne et sa pile couchée (chaque match, les couleurs de ses deux clubs), à ouvrir ; son contenu

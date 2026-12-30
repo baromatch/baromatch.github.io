@@ -27,7 +27,7 @@ import { clubsDesPages } from './clubs.mjs';
 import { quandOuTableau, sousBockDuTableau, tableauPossible } from './tableau.mjs';
 import { TEXTES_SUIVRE, cheminDeLaCompetition, clubAvecBars, competitionAvecBars, lienDeLaCompetition, lienDuClub, sectionDesPagesSuivies } from './suivre.mjs';
 import { chapitre, etatDuMatch, feuille, motsDeLaScene, rangDuMatch, SANS_EXTRAIT, scene, titreEnLignes } from './scene.mjs';
-import { afficheDuJour, depuisSonDebut, enChapitre, enPli, FEUILLE_DE_LA_SEMAINE, FEUILLE_DES_PILES, joursSansMatch, lignesDuJour, nappeDeLAffiche, parClubEtCompetition, parJour, piles, PLANCHE_DES_TOURS, plis, premierDuGrandJour, titreDuJour, versWhatsApp } from './semaine.mjs';
+import { afficheDuJour, avecLesToursAttendus, depuisSonDebut, enChapitre, enPli, enUnePhrase, FEUILLE_DE_LA_SEMAINE, FEUILLE_DES_PILES, joursSansMatch, lignesDuJour, nappeDeLAffiche, parClubEtCompetition, parJour, piles, PLANCHE_DES_TOURS, plis, premierDuGrandJour, titreDuJour, versWhatsApp } from './semaine.mjs';
 import { corpsDeLaVille, corpsDesVilles, FEUILLES_DE_PARIS, FEUILLES_D_UNE_AUTRE_VILLE } from './villes.mjs';
 
 export const FENETRE_MS = 14 * JOUR_MS;
@@ -283,8 +283,11 @@ export const fabriquerLesPages = ({
     // 25 heures : ajouter 24 heures à un instant sauterait ou répéterait un jour).
     const midi = Date.parse(`${aujourdhui}T12:00:00Z`);
     const jours = Array.from({ length: SEMAINE_JOURS }, (_, i) => new Date(midi + i * JOUR_MS).toISOString().slice(0, 10));
-    const semaine = parJour(donnees.matchs.filter(enCoursOuAVenir), jours);
+    const semaine = avecLesToursAttendus(parJour(donnees.matchs.filter(enCoursOuAVenir), jours), donnees.matchs, maintenant);
     const dansLaSemaine = semaine.flatMap((j) => j.matchs);
+    // Un match reporté ou annulé ne se joue pas : il a sa ligne, il ne compte pas (ni dans les piles).
+    const quiSeJouent = dansLaSemaine.filter((m) => !m.statut);
+    const reponse = enUnePhrase({ matchs: quiSeJouent, tous: donnees.matchs, jours: [jours[0], jours.at(-1)], maintenant, textes: t.reponse });
     const indexable = programmeIndexable(donnees);
     // Chaque liste est sous le titre de son jour : la ligne ne donne que l’heure. Un match reporté ou annulé dit son statut à la
     // place de ses bars ; la ligne entière mène à la page du match, qui a ses bars : ici, leur compte seulement.
@@ -301,7 +304,7 @@ export const fabriquerLesPages = ({
     // du jour ont commencé depuis plus de trois heures, « Fini pour ce soir », et la suite commence au lendemain.
     const fini = ceSoir.matchs.length === 0 && donnees.matchs.some((m) => jourDeParis(m.debut) === aujourdhui && !m.statut);
     const moment = heureDuJour(maintenant) >= 17 ? 'soir' : 'jour';
-    const rienDuJour = fini ? t.finiSuite : moment === 'soir' ? t.rienCeSoir : t.rienAujourdhui;
+    const rienDuJour = fini ? t.finiSuite : ceSoir.attendu ? t.arrivent : moment === 'soir' ? t.rienCeSoir : t.rienAujourdhui;
     const autres = suivants.filter((j) => j.matchs.length);
     // Les matchs qui ont déjà leur page, après ces sept jours (la fenêtre des pages est de 14 jours) : la semaine d’après,
     // une ligne chacun, pour qu’aucune page de match ne reste sans lien depuis la semaine.
@@ -326,10 +329,10 @@ ${premier ? `${afficheDuJour(premier, { jours: jours.indexOf(jour), adresse: aUn
       const suite = [];
       for (const j of suivants) {
         if (j.matchs.length) suite.push(jourDuProgramme(j));
-        else if (Array.isArray(suite.at(-1))) suite.at(-1).push(j.jour);
-        else suite.push([j.jour]);
+        else if (Array.isArray(suite.at(-1)) && suite.at(-1)[0].attendu === j.attendu) suite.at(-1).push(j);
+        else suite.push([j]);
       }
-      return suite.map((x) => (Array.isArray(x) ? joursSansMatch(x, t.piles) : x)).join('\n');
+      return suite.map((x) => (Array.isArray(x) ? joursSansMatch(x.map((j) => j.jour), t.piles, { attendus: x[0].attendu }) : x)).join('\n');
     };
     const aujourdhuiSurLaFeuille = jourDuProgramme(ceSoir, {
       classe: ` regarder-ce-soir${ceSoir.matchs.length ? '' : ' date--vide'}`,
@@ -339,16 +342,17 @@ ${premier ? `${afficheDuJour(premier, { jours: jours.indexOf(jour), adresse: aUn
     });
     const corps = `${scene({
       classe: 'semaine',
-      dedans: `${titreEnLignes(ouLesVoir ? ['Les matchs', 'de la semaine', 'et où les voir'] : ['Les matchs', 'de la semaine'])}
+      dedans: `${titreEnLignes(ouLesVoir ? ['Les matchs', 'de la semaine', 'et où les voir'] : ['Les matchs', 'de la semaine'])}${reponse ? `
+<p class="semaine__reponse page"${SANS_EXTRAIT}>${reponse}</p>` : ''}
 ${PLANCHE_DES_TOURS}
 ${piles(semaine, { adresseDe: (jour) => `#${ancre(jour)}`, auJour: t.auJour[moment], textes: t.piles, titre: t.piles.titre, classe: 'page' })}
 ${motsDeLaScene({ phrase: textes.match.quoi, bouton: marque.appli?.ouverte ? '' : textes.match.prevenir, apres: versWhatsApp({ titre: ouLesVoir ? t.titre : textes.premiersBars.semaine, chemin }) })}`,
     })}
 ${feuille({
       fil: fil(etapes),
-      pages: [`<p class="semaine__compte">${e(remplir(t.tete, { matchs: capitale(dansLaSemaine.length ? accorder(dansLaSemaine.length, 'match', 'matchs') : 'aucun match annoncé') }))}</p>
-${aujourdhuiSurLaFeuille}
-${autres.length ? lesJours() : `<p class="chap__intro">${e(t.rienCetteSemaine)}</p>`}
+      pages: [`${reponse && !quiSeJouent.length ? '' : `<p class="semaine__compte">${e(remplir(t.tete, { matchs: capitale(quiSeJouent.length ? accorder(quiSeJouent.length, 'match', 'matchs') : 'aucun match annoncé') }))}</p>
+`}${aujourdhuiSurLaFeuille}
+${autres.length || suivants.some((j) => j.attendu) ? lesJours() : `<p class="chap__intro">${e(t.rienCetteSemaine)}</p>`}
 ${enChapitre(sansAucunBar ? enAttenteDesBars(marque, textes, { guide: true, bars: donnees.bars }) : appelSurPlace(marque, textes, { bars: donnees.bars, niveau: 2 }))}
 ${ensuite.length ? `${chapitre({ id: 'titre-ensuite', titre: t.ensuite, corps: `<div class="chap__corps">\n${plis(ensuite, ligne)}\n</div>`, classe: 'chap--large' })}\n` : ''}${parClubEtCompetition({ clubs: contenu.clubs, aVenir: donnees.matchs.filter(enCoursOuAVenir) })}
 ${enPli(commentCaMarche(textes, marque))}

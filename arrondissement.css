@@ -107,7 +107,7 @@
 .papier .place > *, .papier .place::before, .papier .place::after { grid-area: 1 / 1; }
 .papier .place::before, .papier .place::after { content: attr(data-avant); visibility: hidden; }
 .papier .place::after { content: attr(data-apres); }
-.papier ~ .scene__verite { font-size: 0.875rem; font-weight: 500; font-stretch: 92%; line-height: 1.35; }
+.papier ~ .scene__verite { max-width: 29em; font-size: 0.875rem; font-weight: 500; font-stretch: 92%; line-height: 1.35; }
 .papier ~ .scene__phrase { margin-top: -4px; font-size: 1.0625rem; font-weight: 750; font-stretch: 92%; line-height: 1.3; }
 @media (max-width: 374.98px) { .papier ~ .scene__verite { font-stretch: 84%; } .papier ~ .scene__phrase { font-size: 1rem; } }
 @media (max-width: 339.98px) { .papier ~ .scene__verite { text-wrap: balance; } .papier ~ .scene__phrase { font-size: 0.9375rem; font-stretch: 84%; } }

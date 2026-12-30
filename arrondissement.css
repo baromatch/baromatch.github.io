@@ -1,4 +1,4 @@
-/* Un arrondissement dans la main (ville-en-carton.mjs) */
+/* La pièce (ville-en-carton.mjs) */
 .tenue { position: relative; }
 .tenue > svg text { font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; font-variant-numeric: normal; letter-spacing: -0.02em; text-anchor: middle; pointer-events: none; }
 .tenue > svg { width: 100%; height: 100%; max-width: none; overflow: visible; }
@@ -50,7 +50,7 @@
 .p-arrondissement .titre__h { --haut: 12.4svh; }
 .p-arrondissement .scene__fixe > .objet { flex: 1; min-height: 210px; z-index: -1; }
 .p-arrondissement .tenue { container-type: size; position: absolute; inset: 4px 0 -4px; }
-/* Le temps qui reste (appuiDe) */
+/* Le sous-bock */
 .tenue .reste { --u: min(100cqh, 89.3cqw); --l: clamp(88px, 51cqh, 156px); position: absolute; left: calc(50% + var(--x) * var(--u) + var(--dx) * var(--l)); top: calc(50% + var(--y) * var(--u) + var(--dy) * var(--l)); width: var(--l); translate: -50% -44%; rotate: 8deg; pointer-events: none; }
 .n1 .reste { --x: .16; --y: .19; --dx: 0; --dy: .01; }
 .n2 .reste { --x: .35; --y: .03; --dx: .19; --dy: .09; }
@@ -77,7 +77,7 @@
 .prochain a { position: relative; }
 .prochain a::after { content: ""; position: absolute; inset: -12px 0; }
 .prochain :is(a, strong) { display: block; margin-bottom: 3px; color: var(--blanc-nuit); font-size: 1.3125rem; font-weight: 800; font-stretch: 86%; line-height: 1.02; letter-spacing: -0.02em; text-decoration-thickness: 2px; text-underline-offset: 4px; }
-/* Le papier (quartiers.mjs) */
+/* Le papier */
 @media (max-width: 719.98px) {
   .p-arrondissement .scene__fixe:has(.chez, .papier) { min-height: max(100svh - var(--peche), min(var(--plein, 0px), 100svh + 30px)); }
   .p-arrondissement .scene__fixe:has(.chez__bar + .chez__bar) { --plein: 850px; }
@@ -101,21 +101,22 @@
 .papier { padding: 7px 14px 10px; background: var(--papier); color: var(--nuit); }
 .papier small { display: block; margin-bottom: 3px; font-size: 0.875rem; font-weight: 600; line-height: 1.2; }
 .papier p { margin: 0; font-size: 1.375rem; font-weight: 800; font-stretch: 80%; font-variation-settings: "opsz" 96; line-height: 1.08; letter-spacing: -0.012em; text-wrap: balance; }
-.papier .tres-long { font-size: 1.1875rem; }
+.papier .tres-long { font-size: 1.125rem; }
 :is(.papier, .papier ~ .scene__phrase) .paire { display: inline-block; }
 .papier .place { display: inline-grid; opacity: 1; }
 .papier .place > *, .papier .place::before, .papier .place::after { grid-area: 1 / 1; }
 .papier .place::before, .papier .place::after { content: attr(data-avant); visibility: hidden; }
 .papier .place::after { content: attr(data-apres); }
-.papier ~ .scene__verite { max-width: 29em; font-size: 0.875rem; font-weight: 500; font-stretch: 92%; line-height: 1.35; }
+.papier ~ .scene__verite { max-width: 27.5em; font-size: 0.875rem; font-weight: 600; font-stretch: 88%; line-height: 1.35; }
 .papier ~ .scene__phrase { margin-top: -4px; font-size: 1.0625rem; font-weight: 750; font-stretch: 92%; line-height: 1.3; }
-@media (max-width: 374.98px) { .papier ~ .scene__verite { font-stretch: 84%; } .papier ~ .scene__phrase { font-size: 1rem; } }
-@media (max-width: 339.98px) { .papier ~ .scene__verite { text-wrap: balance; } .papier ~ .scene__phrase { font-size: 0.9375rem; font-stretch: 84%; } }
+@media (max-width: 389.98px) { .papier ~ .scene__verite { font-stretch: 84%; } .papier ~ .scene__phrase { font-size: 1rem; } }
+@media (max-width: 339.98px) { .papier .tres-long { font-size: 1.0625rem; } .papier ~ .scene__verite { text-wrap: balance; } .papier ~ .scene__phrase { font-size: 0.9375rem; font-stretch: 84%; } }
 @media (min-width: 900px) {
   .p-arrondissement .scene__fixe > .objet { align-self: stretch; justify-self: stretch; }
   .p-arrondissement :is(.chez, .papier) { justify-self: start; min-width: 21rem; }
+  .papier :is(.long, .tres-long) { max-width: 17em; }
 }
-/* Le mouvement (villes.mjs) */
+/* Le mouvement */
 @media (prefers-reduced-motion: no-preference) {
   .en-main { animation: en-main 0.7s 0.1s var(--pose) backwards; }
   .portee { animation: paraitre-une-fois 0.6s 0.2s ease-out backwards; }

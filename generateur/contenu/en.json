@@ -204,6 +204,10 @@
       "heureDeParis": "Paris time, one hour ahead of the UK",
       "heureDIci": "All times are Paris time. In the UK it’s one hour earlier.",
       "encore": "{matchs} left",
+      "attendu": {
+        "phrase": "{Tour}: {dates}. The matches and kick-off times show up here once we have checked them.",
+        "tour": "{Tour}: {dates}."
+      },
       "deFrancais": { "un": "{matchs} with a French club", "plusieurs": "{matchs} with a French club" },
       "pasCeWeekEnd": {
         "coupe": "No {competition}: it’s {coupe} weekend.",

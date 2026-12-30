@@ -4,8 +4,10 @@
 // partage.js, qui l’enrichit sans rien changer au reste ; la page « Ce soir », quand elle dit des places, charge
 // places.js, qui remplace leur nombre par une phrase sans nombre une fois la page périmée ; et la mesure d’audience,
 // quand marque.json l’active, charge /mesure.js (mesure.mjs). Chaque texte venu des données est échappé.
+import { readFileSync } from 'node:fs';
 import { listeDAttenteDeParis } from './attente.mjs';
 import { cibleDeLAction, entete, pageDuGenerateurAvecLAction, pied } from './cadre.mjs';
+import { deDuNom } from './clubs.mjs';
 import { accorder, capitale, echapper as e, insecables } from './texte.mjs';
 import { jourEnLettres, quandEnLettres, heureDeParis, heureDuJour } from './heure.mjs';
 import { adresseDe, ancreDeLaSoiree, blocJsonLd, cheminDuBar, cheminDuMatch, cheminDeLaVille, debutDe, IMAGE } from './jsonld.mjs';
@@ -26,6 +28,9 @@ export const IMAGE_ALT = 'Une table de bois sous une lampe : « Ton match passe 
 
 // ---------- Tête, en-tête, pied ----------
 
+// Ce que la page dit à Google : ouverte, avec ses images en grand, ou fermée (jumelles.mjs la ferme après coup).
+export const ligneDesRobots = (indexable) => `<meta name="robots" content="${indexable ? 'max-image-preview:large' : 'noindex'}">`;
+
 // image : l’image de partage de la page ({ adresse, alt }), sinon l’image générale du site.
 // feuilles : les feuilles de style propres à la page, après celles de toutes les pages (affiche.css pour les affiches).
 // langue : « fr », ou « en » pour une page en anglais (anglais.mjs).
@@ -41,7 +46,7 @@ const tete = ({ titre, description, chemin, indexable, jsonld, image, partage, s
 <meta http-equiv="Content-Security-Policy" content="${politiqueDesPages(mesure)}">
 <title>${e(titre)}</title>
 <meta name="description" content="${e(description)}">
-<meta name="robots" content="${indexable ? 'max-image-preview:large' : 'noindex'}">
+${ligneDesRobots(indexable)}
 <link rel="canonical" href="${adresseDe(chemin)}">
 <meta name="theme-color" content="${carton ? COULEUR_DU_CARTON : '#FAF7F1'}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -97,6 +102,11 @@ const avecLePartage = (page, { partage, titre, chemin, textesDuPartage }) => {
 // regarder-tete.css, que seules les pages qui portent cette tête chargent (match, « Ce soir », club, arrondissement) :
 // « La semaine » et les compétitions gardent leur poids (21 décembre 2026).
 export const FEUILLE_DE_LA_TETE = '/regarder-tete.css';
+// La pièce d’un arrondissement (ville-en-carton.mjs), quand la page d’un bar la montre.
+const FEUILLE_DE_LA_PIERRE = '/arrondissement.css';
+// Le métro d’un bar (leMetro, plus bas), sur les pages qui en montrent un ; le papier des bars au premier écran (chezEux), là où il y en a.
+const FEUILLE_DU_METRO = '/metro.css';
+const FEUILLE_DU_PAPIER = '/chez.css';
 // piece : le nom de la page mise en scène (« match », « club »… : <body class="carton p-match">) ; elle charge carton.css et
 // programme.css (les mêmes éléments, sur le papier) à la place de regarder.css : aucune règle n’est écrite deux fois. Son
 // contenu tient toute la largeur (la scène et la feuille portent leurs marges). Une page qui porte une affiche de match
@@ -111,11 +121,12 @@ const LIGNE_DES_INSIGNES = {
   en: 'Club badges are Baromatch creations. Baromatch is not affiliated with any club or competition.',
 };
 export const page = ({ cadre, marque, avecPresse, titre, description, chemin, indexable, jsonld, corps: corpsDeLaPage, image, partage, scripts: ceuxDeLaPage, feuilles: propres, langue = 'fr', textesDuPartage, piece = '' }) => {
-  const corps = PAGE_AVEC_INSIGNES.test(chemin) ? `${corpsDeLaPage}\n<p class="regarder-note regarder-note--insignes">${e(LIGNE_DES_INSIGNES[langue] ?? LIGNE_DES_INSIGNES.fr)}</p>` : corpsDeLaPage;
+  const avecSaSource = `${corpsDeLaPage.replace(SOURCE_DU_METRO, '')}${sourceDuMetro(corpsDeLaPage)}`;
+  const corps = PAGE_AVEC_INSIGNES.test(chemin) ? `${avecSaSource}\n<p class="regarder-note regarder-note--insignes">${e(LIGNE_DES_INSIGNES[langue] ?? LIGNE_DES_INSIGNES.fr)}</p>` : avecSaSource;
   const carton = piece ? `carton p-${piece}` : '';
   const scripts = [...(ceuxDeLaPage ?? []), ...(corps.includes(LIGNE_DU_DECOMPTE_ECRITE) ? [SCRIPT_DU_DECOMPTE] : [])];
   const affiches = / class="belle[" ]/.test(corps);
-  const feuilles = [...(carton ? FEUILLES_DU_CARTON : [FEUILLE_SANS_SCENE]), ...(affiches ? [FEUILLE_DES_ENCRES] : []), ...(/ class="regarder-quoi[" ]/.test(corps) ? [FEUILLE_DE_LA_TETE] : []), ...(propres ?? [])];
+  const feuilles = [...(carton ? FEUILLES_DU_CARTON : [FEUILLE_SANS_SCENE]), ...(affiches ? [FEUILLE_DES_ENCRES] : []), ...(/ class="regarder-quoi[" ]/.test(corps) ? [FEUILLE_DE_LA_TETE] : []), ...(/ class="(?:metros|au-metro)"/.test(corps) ? [FEUILLE_DU_METRO] : []), ...(corps.includes(' class="chez"') ? [FEUILLE_DU_PAPIER] : []), ...(piece === 'bar' && corps.includes('class="tenue ') ? [FEUILLE_DE_LA_PIERRE] : []), ...(propres ?? [])];
   const avecSonPartage = allegerLesTraces(avecLePartage(`${affiches ? `${plancheDesTrames(corps)}\n` : ''}${corps}`, { partage, titre, chemin, textesDuPartage }));
   const contenu = feuilles.includes('/affiche.css') ? avecSonPartage : partagerLesDessins(avecSonPartage);
   const action = pageDuGenerateurAvecLAction(chemin, marque);
@@ -222,10 +233,10 @@ export const appel = (marque, textes, { note = true, sansBar = false, fermee = t
 // la liste d’attente sur place (le formulaire des pages de ville, Paris choisi d’avance : attente.mjs), au lieu d’un
 // lien vers celle de l’accueil ; une fois l’appli ouverte, les magasins (appel, avec ses options). bars : les bars
 // publiés (une ville qui n’en a aucun a sa phrase « pas de date »). niveau : 3 dans la section qui l’appelle (sous un
-// h3), 2 en section à lui (sous un h2). Une seule fois par page.
-export const appelSurPlace = (marque, textes, { bars, niveau = 3, ...options }) => (marque.appli?.ouverte
+// h3), 2 en section à lui (sous un h2). courte : sans les lignes que la page a déjà dites (attente.mjs). Une seule fois par page.
+export const appelSurPlace = (marque, textes, { bars, niveau = 3, courte = false, ...options }) => (marque.appli?.ouverte
   ? appel(marque, textes, options)
-  : listeDAttenteDeParis({ textes, clesAvecBars: new Set(bars.map((b) => b.ville.cle)), ouverte: false, niveau }));
+  : listeDAttenteDeParis({ textes, clesAvecBars: new Set(bars.map((b) => b.ville.cle)), ouverte: false, niveau, courte }));
 
 // Tant que l’appli n’est pas ouverte, au futur (« Quand l’appli ouvre, tu pourras… ») : rien n’est promis aujourd’hui.
 export const commentCaMarche = (textes, marque) => {
@@ -273,6 +284,46 @@ export const SCRIPT_DES_PLACES = '<script src="/places.js" defer></script>';
 export const SCRIPT_DU_DECOMPTE = '<script src="/decompte.js" defer></script>';
 export const LIGNE_DU_DECOMPTE_ECRITE = 'data-decompte="';
 
+// Où est un bar, la même main sur chaque page (metro.css) : la station de métro qu’il a confirmée, ses lignes dans leur couleur, la
+// marche. Rien sans station. La licence de ces données demande leur source : data-source la porte jusqu’à la page, qui l’écrit une fois
+// (page, plus bas ; la page du bar l’écrit elle-même). Les couleurs sont celles d’Île-de-France Mobilités (référentiel des lignes, lu le
+// 30 décembre 2026) ; une ligne que le site ne sait pas colorer s’écrit sans couleur. Rien de tout cela n’est écrit dans metro.css : la
+// page d’un club est près de son budget de feuilles (tests/bar-chez-ses-voisines.spec.mjs).
+const LIGNES = new Set(['1', '2', '3', '3bis', '4', '5', '6', '7', '7bis', '8', '9', '10', '11', '12', '13', '14']);
+const ligneDeMetro = (l) => `<li${LIGNES.has(l) ? ` class="metro metro--${l}"` : ' class="metro"'}>${/^\d+bis$/.test(l) ? `${l.slice(0, -3)}<small>bis</small>` : e(l)}</li>`;
+export const lesLignes = ({ lignes }, t) => (lignes.length ? `<ul class="metros" aria-label="${e(lignes.length > 1 ? t.lignes : t.ligne)}">${lignes.map(ligneDeMetro).join('')}</ul>` : '');
+// Là où des bars sont nommés, l’appli encore fermée : où se gardera la place, et ce que fait le bouton. Rien de plus n’est promis, et rien
+// hors de Paris : l’appli y commence, aucune autre ville n’a de date.
+export const taPlace = ({ bar: t }, bars) => bars.every((b) => b.ville.cle === 'paris') && `<span>${e(t.taPlace)}</span> <span>${e(t.onTEcrit)}</span>`;
+const laMarche = ({ minutes }, t) => t.marche.replace('{minutes}', minutes);
+export const leMetro = ({ metro }, { bar: t }) => (metro ? `<div class="au-metro" data-source="${e(metro.source)}"><span class="visuellement-cache">${e(t.metro)} </span>${lesLignes(metro, t)}<span>${e(`${metro.station}, ${laMarche(metro, t)}`)}</span></div>` : '');
+const SOURCE_DU_METRO = / data-source="([^"]*)"/g;
+const sourceDuMetro = (corps) => [...new Set([...corps.matchAll(SOURCE_DU_METRO)].map(([, source]) => source).filter(Boolean))].map((source) => `\n<p class="regarder-note regarder-note--insignes">${source}</p>`).join('');
+// « Avec les supporters du Barça » : la forme de clubs.json, sinon la règle du français ; une sélection garde son nom seul.
+const CLUBS = JSON.parse(readFileSync(new URL('./contenu/clubs.json', import.meta.url), 'utf8'));
+export const leursSupporters = ({ cle, court, slug }, { bar: t }) => (/^nt-/.test(slug ?? '')
+  ? t.coteSupporters.replace('{nom}', court)
+  : t.avecSupporters.replace('{de}', CLUBS[cle]?.de ?? deDuNom(court)));
+
+// Les bars au premier écran, sur un papier, la même main sur la page d’un match et sur celle d’un arrondissement (chez.css) : leur nom, vers leur
+// page, où ils sont, qui ils reçoivent. Un seul : sa rue aussi, pour que l’ami à qui on envoie la page sache où aller. Deux au plus ; au-delà, un
+// lien vers tous (et les supporters restent plus bas, avec tous les bars : le bouton doit tenir dans l’écran). titre : la ligne du haut, qui dit
+// que ces bars passent le match ; tous : les mots du lien, {bars} pour leur nombre.
+const AU_PREMIER_ECRAN = 2;
+const sesReperes = (bar, textes, seul) => {
+  const metro = leMetro(bar, textes);
+  return metro ? `${metro}${seul ? `<span class="chez__rue">${e(bar.rue)}</span>` : ''}` : `<span class="chez__rue">${e(`${bar.quartier}, ${bar.rue}`)}</span>`;
+};
+export const chezEux = (soirees, textes, { titre = textes.bar[soirees.length > 1 ? 'ilsLeDiffusent' : 'ilLeDiffuse'], tous = textes.bar.tous } = {}) => {
+  const suite = soirees.length > AU_PREMIER_ECRAN ? `\n<p class="chez__tous"><a href="#titre-bars">${e(tous.replace('{bars}', accorder(soirees.length, 'bar')))}</a></p>` : '';
+  return `<div class="chez">
+<p class="chez__titre">${e(titre)}</p>
+<ul>
+${soirees.slice(0, AU_PREMIER_ECRAN).map(({ bar, supporters }) => `<li class="chez__bar"><b class="chez__nom"><a href="${cheminDuBar(bar)}">${e(bar.nom)}</a></b>${sesReperes(bar, textes, soirees.length === 1)}${supporters && !suite ? `<span class="chez__qui">${e(leursSupporters(supporters, textes))}</span>` : ''}</li>`).join('\n')}
+</ul>${suite}
+</div>`;
+};
+
 // La carte d’un bar : son nom (vers sa page), son quartier et son adresse, ce qu’il dit de lui ; sur la page d’un
 // match, l’offre de la soirée ; sur « Ce soir », ses places : une phrase déjà écrite, l’heure où elle cesse d’être
 // vraie (jusqua, en ISO) et la phrase sans nombre qui la remplace alors (sinon), sauf « plus de place », vraie avec son
@@ -280,9 +331,11 @@ export const LIGNE_DU_DECOMPTE_ECRITE = 'data-decompte="';
 export const carteDuBar = (bar, textes, { soiree = null, niveau = 4, places = null, rue = false } = {}) => [
   '<li class="regarder-carte">',
   `      <h${niveau} class="regarder-carte__nom"><a href="${cheminDuBar(bar)}">${e(bar.nom)}</a></h${niveau}>`,
+  bar.metro && `      ${leMetro(bar, textes)}`,
   `      <p class="regarder-carte__lieu">${rue ? '' : `${e(bar.quartier)} · `}${e(bar.adresse)}</p>`,
   places && `      <p class="regarder-carte__places"${places.jusqua ? ` data-jusqua="${e(places.jusqua)}" data-sinon="${e(places.sinon)}"` : ''}>${e(places.phrase)}</p>`,
   atouts(bar, textes) && `      ${atouts(bar, textes)}`,
+  soiree?.supporters && `      <p class="regarder-carte__qui">${e(leursSupporters(soiree.supporters, textes))}</p>`,
   soiree?.offre && `      ${offre(soiree.offre, textes)}`,
   '    </li>',
 ].filter(Boolean).join('\n');

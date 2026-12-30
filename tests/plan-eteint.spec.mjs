@@ -91,7 +91,7 @@ test('avec de vrais bars publiés : s’allument les arrondissements des bars qu
     expect(figure.match(/class="allume"/g), p.chemin).toHaveLength(paris.length);
     expect(nomsDe(figure), p.chemin).toEqual(NOMS);
     expect(liensDe(figure), p.chemin).toEqual([LA_VILLE]);
-    expect(dit(/<figcaption>[\s\S]*?<\/figcaption>/.exec(figure)[0]), p.chemin).toBe('Allumés : ceux où un bar annonce ce match.');
+    expect(dit(/<figcaption>[\s\S]*?<\/figcaption>/.exec(figure)[0]), p.chemin).toBe(paris.length === 1 ? 'Allumé : celui où un bar annonce ce match.' : 'Allumés : ceux où un bar annonce ce match.');
     for (const { bar } of p.partage.soirees) expect(dit(figure), p.chemin).not.toContain(bar.nom);
     expect(figure, p.chemin).not.toMatch(/750\d\d|\bRue\b|FFB13D/i);
   }

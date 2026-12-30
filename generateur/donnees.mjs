@@ -252,6 +252,20 @@ const atoutsDe = (features) => {
   return Object.fromEntries(ATOUTS.filter((cle) => features[cle] !== undefined && features[cle] !== null).map((cle) => [cle, features[cle]]));
 };
 
+// Le métro que le bar a confirmé, envoyé avec ses soirées : { station, lignes, minutes, source }, ou null. Rien n’est calculé ici.
+const metroDe = (transit) => {
+  const station = nettoyer(transit?.station);
+  const minutes = transit?.walkMinutes;
+  if (!station || !Number.isInteger(minutes) || minutes < 1 || minutes > 60) return null;
+  return { station, lignes: Array.isArray(transit.lines) ? transit.lines.map((l) => nettoyer(l)).filter(Boolean) : [], minutes, source: nettoyer(transit.attribution) };
+};
+// Le club dont le bar accueille les supporters ce soir-là, ou null. choisi : le match tel que le bar l’a choisi ; son doublon, réuni
+// (reunirLesDoublons), peut dire les deux clubs dans l’autre sens.
+const supportersDe = (coin, choisi, match) => {
+  const club = { HOME: choisi.domicile, AWAY: choisi.exterieur }[coin];
+  return (club && [match.domicile, match.exterieur].find((c) => c.cle === club.cle)) ?? null;
+};
+
 // ---------- Tout ensemble ----------
 
 // { matches, bars, matchNights } → les données des pages. contenu : clubs, competitions, villes, publies (les
@@ -333,6 +347,7 @@ export const preparer = (brut, { maintenant, clubs, competitions, villes, publie
       lat: typeof brutBar.lat === 'number' ? brutBar.lat : null,
       lng: typeof brutBar.lng === 'number' ? brutBar.lng : null,
       atouts: atoutsDe(brutBar.features),
+      metro: null,
       slug: slugPage,
       soirees: [],
     });
@@ -351,10 +366,12 @@ export const preparer = (brut, { maintenant, clubs, competitions, villes, publie
   for (const brutSoiree of brut.matchNights) {
     if (!SOIREES_ANNONCEES.has(brutSoiree.status)) continue;
     const bar = barDeLId.get(String(brutSoiree.bar?.id ?? brutSoiree.barId ?? ''));
-    const match = matchDeLId.get(String(brutSoiree.match?.id ?? brutSoiree.matchId ?? ''));
+    const idDuMatch = String(brutSoiree.match?.id ?? brutSoiree.matchId ?? '');
+    const match = matchDeLId.get(idDuMatch);
     if (!bar || !match) continue;
     if (bar.soirees.some((s) => s.match === match)) continue; // la même soirée sous les deux identifiants d’un doublon
-    const soiree = { id: String(brutSoiree.id), match, bar, offre: offreDe(brutSoiree.offer, maintenant, bar, avertissements) };
+    const soiree = { id: String(brutSoiree.id), match, bar, offre: offreDe(brutSoiree.offer, maintenant, bar, avertissements), supporters: supportersDe(brutSoiree.supportersCorner, parId.get(idDuMatch), match) };
+    bar.metro ??= metroDe(brutSoiree.bar?.transit);
     soirees.push(soiree);
     bar.soirees.push(soiree);
   }

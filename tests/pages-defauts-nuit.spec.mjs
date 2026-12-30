@@ -96,8 +96,9 @@ test.describe('la semaine en piles de sous-bocks', () => {
 });
 
 // Le sous-bock du temps qui reste est posé sur le coin de l’affiche d’un match : il ne cache ni un nom, ni l’heure, ni ce qui suit.
-// Un vrai match du dépôt (celui aux noms les plus longs) et « Ce soir » du scénario inventé (celui du dépôt change avec l’heure : un
-// match commencé n’a plus de sous-bock), au téléphone et à l’ordinateur, texte à 100 et 200 %.
+// Un vrai match du dépôt (celui aux noms les plus longs) et « Ce soir » du scénario inventé (celui du dépôt change avec l’heure), au
+// téléphone et à l’ordinateur, texte à 100 et 200 %. « Ce soir » n’a plus de sous-bock depuis le 30 décembre 2026 : son match, commencé ici,
+// porte un autocollant là où il tient, et son papier le dit toujours.
 const LE_PLUS_LONG = readdirSync(path.join(racine, 'matchs')).filter((d) => /-20\d\d-\d\d-\d\d$/.test(d) && readFileSync(path.join(racine, 'matchs', d, 'index.html'), 'utf8').includes('plateau__sb')).sort((a, b) => b.length - a.length || a.localeCompare(b))[0];
 test.describe('le sous-bock du temps qui reste, sur le coin de l’affiche', () => {
   let ceSoir;
@@ -118,16 +119,20 @@ test.describe('le sous-bock du temps qui reste, sur le coin de l’affiche', () 
         const rond = (g) => { const r = g.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * 0.44, rayon: r.width * 0.417 }; };
         const scene = document.querySelector('.scene');
         return {
-          ronds: [...scene.querySelectorAll('.reste .galet')].filter((g) => g.checkVisibility()).map(rond),
+          ronds: [...[...scene.querySelectorAll('.reste .galet')].filter((g) => g.checkVisibility()).map(rond),
+            ...[...scene.querySelectorAll('.affiche__pastille')].filter((g) => g.checkVisibility()).map((g) => { const r = g.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, rayon: g.offsetWidth / 2 }; })],
+          papier: scene.querySelector('.papier')?.textContent ?? '',
           noms: [...scene.querySelectorAll('.belle__noms .nom > span')].filter((n) => n.checkVisibility()).flatMap((n) => textes(n).map((r) => ({ quoi: n.textContent, ...r }))),
           heures: [...scene.querySelectorAll('.belle .heure g:last-of-type text')].map((n) => ({ quoi: n.textContent, ...boite(n.getBoundingClientRect()) })),
-          suite: [...scene.querySelectorAll('.scene__mots > *')].filter((n) => n.checkVisibility()).flatMap((n) => textes(n).map((r) => ({ quoi: n.textContent.trim().slice(0, 30), ...r }))),
+          suite: [...scene.querySelectorAll('.scene__mots > *, .papier > *')].filter((n) => n.checkVisibility()).flatMap((n) => textes(n).map((r) => ({ quoi: n.textContent.trim().slice(0, 30), ...r }))),
         };
       });
       expect(m.noms.length, 'les noms de l’affiche').toBeGreaterThanOrEqual(2);
       expect(m.heures.length, 'l’heure de l’affiche').toBeGreaterThanOrEqual(2);
       expect(m.suite.length).toBeGreaterThanOrEqual(3);
-      expect(m.ronds.length, 'le sous-bock est là').toBeGreaterThanOrEqual(1);
+      const deCeSoir = chemin === '/essai/ce-soir/';
+      if (deCeSoir) expect(m.papier, 'le papier dit que le match a commencé').toMatch(/^Commencé\. /);
+      if (!deCeSoir || texte === 100) expect(m.ronds.length, 'le sous-bock, ou l’autocollant, est là').toBeGreaterThanOrEqual(1);
       const couvre = ({ x, y, rayon }, r) => Math.hypot(x - Math.min(Math.max(x, r.left), r.right), y - Math.min(Math.max(y, r.top), r.bottom)) < rayon - 1;
       expect(m.ronds.flatMap((rond) => [...m.noms, ...m.heures, ...m.suite].filter((r) => couvre(rond, r)).map((r) => r.quoi))).toEqual([]);
     });

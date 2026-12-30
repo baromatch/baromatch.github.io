@@ -133,7 +133,7 @@ test.describe('quand il paraît', () => {
     expect(connus.match(/<svg class="scene__ecrans"[\s\S]*?<\/svg>/)[0].match(/<radialGradient /g)).toHaveLength(2);
   });
 
-  test('le club, la compétition et « Ce soir » comptent leur prochain match, celui que l’affiche annonce', () => {
+  test('le club et la compétition comptent leur prochain match, celui que l’affiche annonce ; « Ce soir » l’annonce sans compter', () => {
     const prochain = (garde) => site.donnees.matchs.filter((m) => !m.statut && m.heureConfirmee && m.debut > MAINTENANT && garde(m)).sort((a, b) => a.debut - b.debut)[0];
     for (const [chemin, garde] of [
       ['/matchs/club/psg/', (m) => [m.domicile.cle, m.exterieur.cle].includes('psg')],
@@ -142,11 +142,11 @@ test.describe('quand il paraît', () => {
     ]) {
       const html = site.pages.find((p) => p.chemin === chemin).contenu;
       const m = prochain(garde);
-      expect(comptes(html).map(Date.parse), chemin).toEqual([m.debut]);
+      expect(comptes(html).map(Date.parse), chemin).toEqual(chemin === '/ce-soir/' ? [] : [m.debut]);
       const scene = lu(sceneDe(html));
       expect(scene, chemin).toContain(m.domicile.court);
       expect(scene, chemin).toContain(m.exterieur.court);
-      expect(scene, chemin).toContain(heureDe(comptes(html)[0]));
+      expect(scene, chemin).toContain(new Date(m.debut).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }));
     }
   });
 

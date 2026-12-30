@@ -27,7 +27,7 @@ import { clubsDesPages } from './clubs.mjs';
 import { quandOuTableau, sousBockDuTableau, tableauPossible } from './tableau.mjs';
 import { TEXTES_SUIVRE, cheminDeLaCompetition, clubAvecBars, competitionAvecBars, lienDeLaCompetition, lienDuClub, sectionDesPagesSuivies } from './suivre.mjs';
 import { chapitre, etatDuMatch, feuille, motsDeLaScene, rangDuMatch, SANS_EXTRAIT, scene, titreEnLignes } from './scene.mjs';
-import { afficheDuJour, depuisSonDebut, enChapitre, enPli, FEUILLE_DE_LA_SEMAINE, FEUILLE_DES_PILES, joursSansMatch, lignesDuJour, nappeDeLAffiche, parClubEtCompetition, parJour, piles, PLANCHE_DES_TOURS, plis, premierDuGrandJour, titreDuJour, versWhatsApp } from './semaine.mjs';
+import { afficheDuJour, avecLesToursAttendus, depuisSonDebut, enChapitre, enPli, enUnePhrase, FEUILLE_DE_LA_SEMAINE, FEUILLE_DES_PILES, joursSansMatch, lignesDuJour, nappeDeLAffiche, parClubEtCompetition, parJour, piles, PLANCHE_DES_TOURS, plis, premierDuGrandJour, titreDuJour, versWhatsApp } from './semaine.mjs';
 import { corpsDeLaVille, corpsDesVilles, FEUILLES_DE_PARIS, FEUILLES_D_UNE_AUTRE_VILLE } from './villes.mjs';
 import { CHEMIN_POUR_TON_SITE, TEXTES_DU_WEEK_END } from './week-end.mjs';
 
@@ -37,8 +37,13 @@ export const CONSERVATION_MS = 30 * JOUR_MS;
 // Les seuils d’indexation, contre les pages minces : en dessous, la page existe (lisible, utile au visiteur) mais
 // porte noindex et reste hors du plan du site. Les bars comptés sont les vrais bars publiés (bars-publies.json).
 export const SEUILS = {
-  // Une page de match : au moins 2 bars qui le diffusent (un seul bar, c’est une fiche, pas une page de choix).
-  barsParMatch: 2,
+  // Une page de match : un seul vrai bar qui le diffuse suffit (le propriétaire, le 30 décembre 2026 : « Oui un seul bar suffit » ; il en
+  // fallait deux). La question « où le voir ? » y a sa réponse entière : un bar, comment y aller, l’heure. La page du club dont ce bar reçoit
+  // les supporters s’ouvre avec elle (clubs.mjs). Le bar parti, ou le match retiré, elles se referment au passage d’après. De deux pages de
+  // match trop pareilles, une seule s’ouvre (jumelles.mjs).
+  barsParMatch: 1,
+  // La même page en anglais (anglais.mjs) en attend toujours deux : d’un match à l’autre du même bar, ses mots changent trop peu.
+  barsParMatchEnAnglais: 2,
   // Une page de ville : avec un guide écrit (villes.json), dès son premier bar ; sans guide, à partir de 3 bars.
   barsParVilleAvecGuide: 1,
   barsParVilleSansGuide: 3,
@@ -242,16 +247,23 @@ export const fabriquerLesPages = ({
         `${nom}, ${dateCourte(match.debut)} : où regarder le match — Baromatch`, `${nom}, ${dateCourte(match.debut)} : où regarder le match`,
         `${nom} : où regarder le match — Baromatch`, `${nom} : où regarder le match`)
       : titre(`${nom}, ${jourEnLettres(match.debut)} — Baromatch`, `${nom}, ${dateCourte(match.debut)} — Baromatch`, `${nom}, ${jourEnLettres(match.debut)}`, nom);
-    const desc = soirees.length
+    // Un seul bar : son nom et son quartier (« 1 bar le diffuse : les adresses » n’allait pas) ; à partir de deux, leur nombre.
+    const bar = soirees.length === 1 ? soirees[0].bar : null;
+    const desc = match.statut
+      // Reporté ou annulé, avec ou sans bar : ce qui lui arrive ; ni « encore », ni « un bar le diffuse ».
       ? description(
-        `${nom} (${match.competition}), ${quandCourt(match)}. ${accorder(soirees.length, 'bar')} le ${soirees.length > 1 ? 'diffusent' : 'diffuse'} sur Baromatch, à ${enumerer(villesDuMatch)} : les adresses et l’heure.`,
-        `${nom}, ${quandCourt(match)}. ${accorder(soirees.length, 'bar')} le ${soirees.length > 1 ? 'diffusent' : 'diffuse'} sur Baromatch : les adresses et l’heure.`,
+        `${nom} (${match.competition}), ${quandCourt(match)} : ${textes.match[match.statut].toLowerCase()}. Les prochains matchs des deux clubs, à l’heure de Paris.`,
+        `${nom}, ${quandCourt(match)} : ${textes.match[match.statut].toLowerCase()}. Les prochains matchs des deux clubs.`,
       )
-      : match.statut
-        // Reporté ou annulé, sans bar : le statut, pas « encore ».
+      : bar
         ? description(
-          `${nom} (${match.competition}), ${quandCourt(match)} : ${textes.match[match.statut].toLowerCase()}. Les prochains matchs des deux clubs, à l’heure de Paris.`,
-          `${nom}, ${quandCourt(match)} : ${textes.match[match.statut].toLowerCase()}. Les prochains matchs des deux clubs.`,
+          `${nom} (${match.competition}), ${quandCourt(match)}. ${bar.nom} le diffuse, à ${bar.quartier} : l’adresse et l’heure.`,
+          `${nom}, ${quandCourt(match)}. ${bar.nom} le diffuse, à ${bar.quartier} : l’adresse et l’heure.`,
+          `${nom}, ${quandCourt(match)}. 1 bar le diffuse sur Baromatch, à ${bar.quartier} : l’adresse et l’heure.`,
+        )
+        : soirees.length ? description(
+          `${nom} (${match.competition}), ${quandCourt(match)}. ${accorder(soirees.length, 'bar')} le diffusent sur Baromatch, à ${enumerer(villesDuMatch)} : les adresses et l’heure.`,
+          `${nom}, ${quandCourt(match)}. ${accorder(soirees.length, 'bar')} le diffusent sur Baromatch : les adresses et l’heure.`,
         )
         // Sans bar : d’abord ce que la page donne (le jour, l’heure, l’agenda, les prochains matchs), puis qu’aucun bar ne
         // l’annonce encore (21 décembre 2026 : l’aperçu d’un lien partagé commençait par le manque).
@@ -284,8 +296,11 @@ export const fabriquerLesPages = ({
     // 25 heures : ajouter 24 heures à un instant sauterait ou répéterait un jour).
     const midi = Date.parse(`${aujourdhui}T12:00:00Z`);
     const jours = Array.from({ length: SEMAINE_JOURS }, (_, i) => new Date(midi + i * JOUR_MS).toISOString().slice(0, 10));
-    const semaine = parJour(donnees.matchs.filter(enCoursOuAVenir), jours);
+    const semaine = avecLesToursAttendus(parJour(donnees.matchs.filter(enCoursOuAVenir), jours), donnees.matchs, maintenant);
     const dansLaSemaine = semaine.flatMap((j) => j.matchs);
+    // Un match reporté ou annulé ne se joue pas : il a sa ligne, il ne compte pas (ni dans les piles).
+    const quiSeJouent = dansLaSemaine.filter((m) => !m.statut);
+    const reponse = enUnePhrase({ matchs: quiSeJouent, tous: donnees.matchs, jours: [jours[0], jours.at(-1)], maintenant, textes: t.reponse });
     const indexable = programmeIndexable(donnees);
     // Chaque liste est sous le titre de son jour : la ligne ne donne que l’heure. Un match reporté ou annulé dit son statut à la
     // place de ses bars ; la ligne entière mène à la page du match, qui a ses bars : ici, leur compte seulement.
@@ -302,7 +317,7 @@ export const fabriquerLesPages = ({
     // du jour ont commencé depuis plus de trois heures, « Fini pour ce soir », et la suite commence au lendemain.
     const fini = ceSoir.matchs.length === 0 && donnees.matchs.some((m) => jourDeParis(m.debut) === aujourdhui && !m.statut);
     const moment = heureDuJour(maintenant) >= 17 ? 'soir' : 'jour';
-    const rienDuJour = fini ? t.finiSuite : moment === 'soir' ? t.rienCeSoir : t.rienAujourdhui;
+    const rienDuJour = fini ? t.finiSuite : ceSoir.attendu ? t.arrivent : moment === 'soir' ? t.rienCeSoir : t.rienAujourdhui;
     const autres = suivants.filter((j) => j.matchs.length);
     // Les matchs qui ont déjà leur page, après ces sept jours (la fenêtre des pages est de 14 jours) : la semaine d’après,
     // une ligne chacun, pour qu’aucune page de match ne reste sans lien depuis la semaine.
@@ -327,10 +342,10 @@ ${premier ? `${afficheDuJour(premier, { jours: jours.indexOf(jour), adresse: aUn
       const suite = [];
       for (const j of suivants) {
         if (j.matchs.length) suite.push(jourDuProgramme(j));
-        else if (Array.isArray(suite.at(-1))) suite.at(-1).push(j.jour);
-        else suite.push([j.jour]);
+        else if (Array.isArray(suite.at(-1)) && suite.at(-1)[0].attendu === j.attendu) suite.at(-1).push(j);
+        else suite.push([j]);
       }
-      return suite.map((x) => (Array.isArray(x) ? joursSansMatch(x, t.piles) : x)).join('\n');
+      return suite.map((x) => (Array.isArray(x) ? joursSansMatch(x.map((j) => j.jour), t.piles, { attendus: x[0].attendu }) : x)).join('\n');
     };
     const aujourdhuiSurLaFeuille = jourDuProgramme(ceSoir, {
       classe: ` regarder-ce-soir${ceSoir.matchs.length ? '' : ' date--vide'}`,
@@ -340,16 +355,17 @@ ${premier ? `${afficheDuJour(premier, { jours: jours.indexOf(jour), adresse: aUn
     });
     const corps = `${scene({
       classe: 'semaine',
-      dedans: `${titreEnLignes(ouLesVoir ? ['Les matchs', 'de la semaine', 'et où les voir'] : ['Les matchs', 'de la semaine'])}
+      dedans: `${titreEnLignes(ouLesVoir ? ['Les matchs', 'de la semaine', 'et où les voir'] : ['Les matchs', 'de la semaine'])}${reponse ? `
+<p class="semaine__reponse page"${SANS_EXTRAIT}>${reponse}</p>` : ''}
 ${PLANCHE_DES_TOURS}
 ${piles(semaine, { adresseDe: (jour) => `#${ancre(jour)}`, auJour: t.auJour[moment], textes: t.piles, titre: t.piles.titre, classe: 'page' })}
 ${motsDeLaScene({ phrase: textes.match.quoi, bouton: marque.appli?.ouverte ? '' : textes.match.prevenir, apres: versWhatsApp({ titre: ouLesVoir ? t.titre : textes.premiersBars.semaine, chemin }) })}`,
     })}
 ${feuille({
       fil: fil(etapes),
-      pages: [`<p class="semaine__compte">${e(remplir(t.tete, { matchs: capitale(dansLaSemaine.length ? accorder(dansLaSemaine.length, 'match', 'matchs') : 'aucun match annoncé') }))}</p>
-${aujourdhuiSurLaFeuille}
-${autres.length ? lesJours() : `<p class="chap__intro">${e(t.rienCetteSemaine)}</p>`}
+      pages: [`${reponse && !quiSeJouent.length ? '' : `<p class="semaine__compte">${e(remplir(t.tete, { matchs: capitale(quiSeJouent.length ? accorder(quiSeJouent.length, 'match', 'matchs') : 'aucun match annoncé') }))}</p>
+`}${aujourdhuiSurLaFeuille}
+${autres.length || suivants.some((j) => j.attendu) ? lesJours() : `<p class="chap__intro">${e(t.rienCetteSemaine)}</p>`}
 ${enChapitre(sansAucunBar ? enAttenteDesBars(marque, textes, { guide: true, bars: donnees.bars }) : appelSurPlace(marque, textes, { bars: donnees.bars, niveau: 2 }))}
 ${ensuite.length ? `${chapitre({ id: 'titre-ensuite', titre: t.ensuite, corps: `<div class="chap__corps">\n${plis(ensuite, ligne)}\n</div>`, classe: 'chap--large' })}\n` : ''}${parClubEtCompetition({ clubs: contenu.clubs, aVenir: donnees.matchs.filter(enCoursOuAVenir) })}
 ${enPli(commentCaMarche(textes, marque))}
@@ -397,10 +413,11 @@ ${enPli(commentCaMarche(textes, marque))}
     ville.resume = ville.bars.length
       ? `${accorder(ville.bars.length, 'bar')} de ${nomVille} ${ville.bars.length > 1 ? 'diffusent' : 'diffuse'} le match sur Baromatch${quartiers.length ? ` (${enumerer(quartiers)})` : ''}.`
       : '';
+    const adresses = ville.bars.length > 1 ? 'les adresses' : 'l’adresse';
     const desc = ville.bars.length
       ? description(
-        `${ville.resume} ${ville.guide ? 'Les prochaines soirées, les adresses et le guide des soirs de match.' : 'Les prochaines soirées et les adresses.'}`,
-        `${accorder(ville.bars.length, 'bar')} de ${nomVille} ${ville.bars.length > 1 ? 'diffusent' : 'diffuse'} le match sur Baromatch : les prochaines soirées et les adresses.`,
+        `${ville.resume} ${ville.guide ? `Les prochaines soirées, ${adresses} et le guide des soirs de match.` : `Les prochaines soirées et ${adresses}.`}`,
+        `${accorder(ville.bars.length, 'bar')} de ${nomVille} ${ville.bars.length > 1 ? 'diffusent' : 'diffuse'} le match sur Baromatch : les prochaines soirées et ${adresses}.`,
       )
       : description(ville.guide.accroche, `Où regarder le match à ${nomVille} : le guide des soirs de match, et les bars de la ville dès qu’ils sont sur Baromatch.`);
     // La FAQ commence par une question vraie, faite des données : Baromatch est-il dans cette ville, et l’appli.

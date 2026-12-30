@@ -134,11 +134,10 @@ test('la date en tête de ligne prend une capitale : la tête d’un match, les 
   expect((await onglet.locator('.mur__quand time').allTextContents())).toEqual(['Vendredi 30 octobre à 19:00', 'Samedi 31 octobre, heure à confirmer']);
   await expect(onglet.locator('.prochains .rang__quand .visuellement-cache')).toHaveText('Vendredi 20 novembre ·');
   await onglet.goto(`${serveur.adresse}${ZINC}`);
-  await expect(onglet.locator('.scene__quand time')).toHaveText('Samedi 24 octobre · 21:00');
-  const soirees = await onglet.locator('#titre-soirees ~ .regarder-cartes .soiree').evaluateAll((liste) => liste.map((s) => ['.soiree__quand', '.regarder-carte__lieu'].map((q) => s.querySelector(q).textContent.replace(/\s+/g, ' ').trim())));
+  const soirees = await onglet.locator('.scene .prog li').evaluateAll((liste) => liste.map((s) => s.querySelector('time').textContent.replace(/\s+/g, ' ').trim()));
   expect(soirees).toEqual([
-    ['Samedi 24 octobre 21:00', 'Ligue des champions'],
-    ['Dimanche 25 octobre 20:45', 'Ligue 1'],
+    'Samedi 24 octobre Ligue des champions 21:00',
+    'Dimanche 25 octobre Ligue 1 20:45',
   ]);
 });
 

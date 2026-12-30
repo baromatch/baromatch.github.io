@@ -160,10 +160,11 @@ test.describe('un lundi, « ce week-end »', () => {
   });
 
   test('sans aucun bar, ni le titre, ni le h1, ni la description n’en promettent un ; le premier écran mène à l’aide, et la page le dit une fois', async () => {
-    for (const [chemin, aide, dit] of [[FR, 'Comment trouver un bar pour ces matchs', 'Pas encore de bar sur Baromatch'], [EN, 'How to find a pub or bar showing them', 'No Paris bar on Baromatch yet']]) {
+    // En anglais, l’aide a sa page : dans un pub de Paris (coin-en-page.mjs).
+    for (const [chemin, aide, dit, la] of [[FR, 'Comment trouver un bar pour ces matchs', 'Pas encore de bar sur Baromatch', '#titre-ou'], [EN, 'How to find a pub or bar showing them', 'No Paris bar on Baromatch yet', '/en/premier-league/pubs-in-paris/']]) {
       const p = await pageDu(LUNDI, chemin);
       expect(`${p.titre} ${h1De(p)} ${p.description}`, chemin).not.toMatch(/(?<!\p{L})(?:bars?|pubs?|où|where)(?!\p{L})/iu);
-      expect(p.contenu.match(/<section class="scene [\s\S]*?<\/section>/)[0], chemin).toContain(`<p class="scene__fait"><a href="#titre-ou">${aide}</a></p>`);
+      expect(p.contenu.match(/<section class="scene [\s\S]*?<\/section>/)[0], chemin).toContain(`<p class="scene__fait"><a href="${la}">${aide}</a></p>`);
       expect(chapitre(p, 'titre-ou'), chemin).not.toBe('');
       expect(chapitres(p).filter(([, titre]) => titre === dit), chemin).toHaveLength(1);
     }
@@ -662,7 +663,7 @@ test.describe('d’autres jours', () => {
     expect(new Set(lesMatins).size, 'aucun match de Premier League du 11 au 14 janvier').toBe(1);
     // Un bloc du jour n’en contient jamais un autre de la même balise : l’empreinte le retire en entier.
     const quatre = await Promise.all([LUNDI, '2027-01-02 17:00', '2027-01-03 16:17', '2027-01-08 12:00'].map(siteDu));
-    for (const p of quatre.flatMap(({ pages }) => pages)) for (const [, balise, dedans] of p.contenu.matchAll(/<(span|div)[^>]* data-nosnippet>([\s\S]*?)<\/\1>/g)) expect(dedans, p.chemin).not.toContain(`<${balise}`);
+    for (const p of quatre.flatMap(({ pages }) => pages)) for (const [, balise, dedans] of p.contenu.matchAll(/<(section|span|div)[^>]* data-nosnippet>([\s\S]*?)<\/\1>/g)) expect(dedans, p.chemin).not.toContain(`<${balise}`);
   });
 });
 

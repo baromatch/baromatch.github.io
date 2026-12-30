@@ -8,11 +8,13 @@ import { fabriquerLaPageAgenda } from './agenda.mjs';
 import { CHEMIN_DE_LA_FEUILLE_DU_PATRON, fabriquerLesAffiches, feuilleDuPatronEcrite, lienVersLAffiche, lienVersLAfficheDeLaSemaine } from './affiche.mjs';
 import { fabriquerLesPagesAnglaises, lierLesLangues } from './anglais.mjs';
 import { fabriquerCeSoir, placesEnMots } from './ce-soir.mjs';
+import { fabriquerLeCoin } from './coin-en-page.mjs';
 import { chargerLeContenu, RACINE } from './contenu.mjs';
 import { preparer } from './donnees.mjs';
 import { fabriquerLaFeuilleDuPatron } from './feuille-du-patron.mjs';
 import { fabriquerLaPagePourTonSite } from './pour-ton-site.mjs';
 import { lireLeCadre } from './cadre.mjs';
+import { fermerLesJumelles } from './jumelles.mjs';
 import { controlerLaPage } from './controle.mjs';
 import { lireLaMesure } from './mesure.mjs';
 import { fabriquerLesPages } from './pages.mjs';
@@ -61,6 +63,8 @@ export const construireEnMemoire = async ({
   // (clubs.mjs, et ceux que l’état garde : anciens) et chaque compétition de la liste (suivre.mjs), leurs matchs à venir
   // et les vrais bars qui les diffusent.
   pages.push(...fabriquerLesPagesSuivies({ donnees, contenu, cadre, avecPresse, pages, anciens, images }));
+  // « La Premier League dans un bar à Paris » (sa version anglaise : anglais.mjs).
+  pages.push(fabriquerLeCoin({ donnees, contenu, cadre, avecPresse, pages, anciens, images }));
   // « Ton club dans ton agenda » (/agenda/) : la page ; ses fichiers d’agenda s’écrivent à côté (construire.mjs).
   pages.push(fabriquerLaPageAgenda({ donnees, contenu, cadre, avecPresse, images }));
   // Les affiches à imprimer (affiche.mjs), seulement avec l’encodeur des QR codes (qr.mjs) : sinon, aucune.
@@ -73,6 +77,8 @@ export const construireEnMemoire = async ({
   const feuilleDuPatron = fabriquerLaFeuilleDuPatron({ donnees, contenu, cadre, avecPresse, qr });
   pages.push(...feuilleDuPatron.pages);
   avertissements.push(...feuilleDuPatron.avertissements);
+  // De deux pages de match trop pareilles, une seule s’ouvre à Google (jumelles.mjs) : avant le contrôle, qui lit la page telle qu’elle sera.
+  avertissements.push(...fermerLesJumelles(pages));
 
   const vocabulaire = chargerLeVocabulaire();
   const offres = donnees.soirees.map((s) => s.offre?.titre).filter(Boolean);

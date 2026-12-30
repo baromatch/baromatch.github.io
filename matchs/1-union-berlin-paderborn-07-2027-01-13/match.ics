@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxqw6g0m000c5q2tygdnfrhf@baromatch.fr
+DTSTAMP:20261230T195453Z
+SEQUENCE:0
+DTSTART:20270113T193000Z
+DTEND:20270113T213000Z
+SUMMARY:Union Berlin – Paderborn
+DESCRIPTION:Bundesliga · 1. FC Union Berlin – SC Paderborn 07\nCoup d’
+ envoi mercredi 13 janvier à 20:30\, heure de Paris.\nLa page du match : 
+ https://baromatch.fr/matchs/1-union-berlin-paderborn-07-2027-01-13/
+URL:https://baromatch.fr/matchs/1-union-berlin-paderborn-07-2027-01-13/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

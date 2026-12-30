@@ -188,7 +188,7 @@ test.describe('sur les pages', () => {
   test('sans match au programme : la question, puis ce que la page sait', async () => {
     const site = await lire('2026-12-23T18:00');
     const fait = lu(sceneDe(site, '/matchs/competition/ligue-conference/').match(/<p class="scene__fait">[\s\S]*?<\/p>/)[0]);
-    expect(fait).toBe('Un match de Ligue Conférence ce soir ? Barrages aller : jeudi 18 février. Les matchs et leurs heures arrivent ici dès qu’on les a vérifiés.');
+    expect(fait).toBe('Un match de Ligue Conférence ce soir ? Rien au programme. Barrages aller : jeudi 18 février. Les matchs et leurs heures arrivent ici dès qu’on les a vérifiés.');
   });
 
   // Un moteur montre l’extrait d’une page des jours après l’avoir lue : il n’y trouve que ce qui sera encore vrai. Sur la page d’une compétition,

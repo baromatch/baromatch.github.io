@@ -24,7 +24,8 @@ test('la Liga sans un match à venir : la 20e journée et ses jours, au premier 
   expect(texte).not.toContain('Pas de match au programme');
   expect(liga.titre).toMatch(/^Liga : les dates de la 20e journée/);
   expect(liga.description).toContain('20e journée de la Liga : du vendredi 15 au lundi 18 janvier.');
-  expect(texte, 'la question d’un jour sans match, et la date qui y répond').toContain('Un match de Liga ce soir ? 20e journée');
+  expect(texte, 'la question d’un jour sans match, sa réponse, puis la date').toContain('Un match de Liga ce soir ? Rien au programme. 20e journée');
+  expect(liga.contenu, 'vraie ce jour-là seulement : hors de l’extrait d’un moteur').toContain('<span data-nosnippet>Rien au programme.</span>');
   expect(texte, 'aucun horaire à relever').not.toContain('Horaires relevés');
 });
 
@@ -39,7 +40,11 @@ test('le 1er février, liste épuisée : chaque compétition dit son prochain to
   for (const [nom, { cle, tours }] of Object.entries(TEXTES_SUIVRE.competitions).filter(([n]) => !n.startsWith('_'))) {
     const texte = lue(page(`/matchs/competition/${cle}/`));
     expect(texte, nom).not.toContain('Pas de match au programme');
-    expect(tours.some(({ fr }) => texte.includes(`${fr.replace(/^(?:la|les) /, '').replace(/^./, (l) => l.toUpperCase())} : `)), nom).toBe(true);
+    // Ce lundi-là, la 22e journée de la Liga et de la Serie A se joue encore : leurs pages ne posent pas la question.
+    const { du, fr } = tours.find(({ au }) => au >= '2027-02-01');
+    const enCours = du <= '2027-02-01';
+    expect(texte, nom).toContain(`${enCours ? '' : ' ce soir ? Rien au programme. '}${fr.replace(/^(?:la|les) /, '').replace(/^./, (l) => l.toUpperCase())} : `);
+    expect(texte.includes('Rien au programme'), nom).toBe(!enCours);
   }
   expect(lue(page('/en/premier-league/'))).toContain('Matchweek 24: the weekend of 6 and 7 February.');
   expect(lue(page('/en/champions-league/'))).toContain('The play-offs, first legs: Tuesday 16 and Wednesday 17 February.');

@@ -159,7 +159,6 @@ ${rangs(duJour.map(ligneDuJour))}
     const combienEnTout = aJouer([...avant, ...journee]).length;
     const nombre = combienEnTout === 1 ? 'un' : 'plusieurs';
     const treve = apresUneTreve(tous, prochain, maintenant);
-    const question = questionDuSoir({ matchs: tous, prochain, maintenant, sujet: { competition: dit }, t, langue });
     // Le tour que l’écran montre, et celui que le titre annonce (un dimanche soir, ils diffèrent). L’appli n’en a parfois qu’une partie : la page
     // dit combien de matchs il compte, et ne se donne pas pour le tour entier.
     const [tour, tourAnnonce] = partielle ? [null, null] : [leTour(tours, dites), leTour(tours, annonce.journee)];
@@ -182,10 +181,12 @@ ${rangs(duJour.map(ligneDuJour))}
       const [premier] = attendus;
       const lesMots = (sien) => ({ competition: dit, nom: avecArticle, Tour: capitale(sansArticle(sien[langue])), duTour: deLArticle(sien[langue]), dates: datesDuTour(sien, langue) });
       return {
-        phrase: remplir(tj.attendu.phrase, lesMots(premier)), tours: attendus.map((sien) => remplir(tj.attendu.tour, lesMots(sien))), enCours: premier.du <= jourDeParis(maintenant),
+        phrase: remplir(tj.attendu.phrase, lesMots(premier)).replace(/^(\d+e) /, '$1\u00a0'), tours: attendus.map((sien) => remplir(tj.attendu.tour, lesMots(sien))), enCours: premier.du <= jourDeParis(maintenant),
         titre: tj.attendu.titre && remplir(tj.attendu.titre, lesMots(premier)), description: tj.attendu.description && remplir(tj.attendu.description, lesMots(premier)),
       };
     })() : null;
+    // « Un match de Ligue Conférence ce soir ? Rien au programme. », puis ce tour et ses jours.
+    const question = questionDuSoir({ matchs: tous, prochain, maintenant, sujet: { competition: dit }, t, attendu: Boolean(enAttente) && !enAttente.enCours, langue });
 
     // ---------- Le titre, la description ----------
     // Ce qu’on a tapé, quand c’est vrai : « weekEnd », « semaine », « reprise », « prochains », « un » seul match, « partielle ». Le même du lundi

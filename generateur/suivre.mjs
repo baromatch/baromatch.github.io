@@ -217,11 +217,15 @@ ${compte ? `${compte}\n` : ''}</div>`;
     !ouverte && `<a class="scene__bouton" href="#attente">${e(textes.match.prevenir)}</a>`, envoi, fait && `<p class="scene__fait">${fait}</p>`,
     `<p class="scene__phrase">${e(textes.match.quoi)}</p>`, etatDeLAppli,
   ].filter(Boolean).join('\n');
+  // Plus un match à venir : la page le dit. Un tour est annoncé (competition.mjs, enAttente) : « Un match de Ligue Conférence ce soir ? Rien au
+  // programme. Barrages aller : jeudi 18 février. », d’une traite.
+  const sansProchain = ({ question, enAttente }) => `<p class="scene__fait">${!question ? '' : !enAttente ? laQuestion(question)
+    : `<span class="prochain__question">${e(question.question)}</span> ${question.reponse && `<span${SANS_EXTRAIT}>${e(question.reponse)}</span> `}`}${e(enAttente?.phrase ?? t.chapeauSansMatch)}</p>`;
   // Les mots sous l’objet d’un club, ou d’une compétition qui n’a plus de match à venir : la question du soir, le prochain match, ceux d’après, puis le
-  // bouton. Sans match : la page le dit.
+  // bouton.
   const lesMots = (prochain, chemin, { ensuite = [], championnat = null, ...options } = {}) => `<div class="scene__mots page">
 ${[
-    prochain ? leProchain(prochain, options) : `<p class="scene__fait">${options.question ? laQuestion(options.question) : ''}${e(options.enAttente?.phrase ?? t.chapeauSansMatch)}</p>`,
+    prochain ? leProchain(prochain, options) : sansProchain(options),
     ensuite.length && ceuxDApres(ensuite, championnat),
     sousLaReponse(prochain ? { envoi: surWhatsApp(prochain, ensuite, chemin), fait: leFait(prochain) } : {}),
   ].filter(Boolean).join('\n')}

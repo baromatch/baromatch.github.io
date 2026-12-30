@@ -19,7 +19,7 @@ import { DOSSIER_GENERATEUR, RACINE } from './contenu.mjs';
 import { insigne } from './insigne.mjs';
 import { pagesEcritesALaMain } from './mesure.mjs';
 import { echapper as e } from './texte.mjs';
-import { sousBockDeMarque } from './sous-bock.mjs';
+import { phraseDuSousBock, sousBockDeMarque } from './sous-bock.mjs';
 
 const lire = (fichier) => readFileSync(path.join(DOSSIER_GENERATEUR, 'contenu', fichier), 'utf8');
 const lireJson = (fichier) => JSON.parse(lire(fichier));
@@ -103,9 +103,6 @@ export const pageDuGenerateurAvecLAction = (chemin, marque) => !chemin.includes(
 // Une page qui a sa propre liste d’attente (une ville) : « Préviens-moi » mène à elle, sur la page.
 export const cibleDeLAction = (contenu) => (/<form\b[^>]*\bid="attente"/.test(contenu) ? '#attente' : '/#attente');
 
-// La phrase de la marque, une phrase par ligne : « Ton match. Ton bar. Ce soir. » → trois lignes, dont aucune ne se coupe.
-const phrases = (texte) => String(texte).match(/[^.!?]+[.!?]*/g)?.map((p) => p.trim()).filter(Boolean) ?? [];
-
 // Les pages qui existent en anglais : le pied d’une page en anglais y mène, au lieu de leur jumelle en français.
 const PAGES_EN_ANGLAIS = { 'premier-league': '/en/premier-league/', 'ligue-des-champions': '/en/champions-league/', paris: '/en/' };
 // Le pied de page, de nuit. marque : marque.json (le contact, X, le slogan, l’état de l’appli). avecPresse : la page
@@ -115,8 +112,8 @@ const PAGES_EN_ANGLAIS = { 'premier-league': '/en/premier-league/', 'ligue-des-c
 // Écrit serré (une balise par ligne, sans retrait, sans classe que styles.css ne lit pas) : il est sur chaque page, et
 // une page de plus de 43 800 octets compressés perd un aller-retour sur un téléphone lent (tests/pour-les-bars.spec.mjs).
 // L’adresse passe à la ligne après « @ » (<wbr>), quand le texte est agrandi. La phrase de la marque est écrite une fois,
-// en vrai texte (un <p> de trois <span>, une phrase par ligne), sur le sous-bock : le dessin du carton n’en porte aucune
-// lettre, et il n’y a plus de ligne de phrase à côté. Les listes « Compétitions », « Villes » et « Baromatch » sont des
+// en vrai texte, sur le sous-bock, dans la coupe de marque.json (sous-bock.mjs, phraseDuSousBock) : le dessin du carton n’en
+// porte aucune lettre, et il n’y a plus de ligne de phrase à côté. Les listes « Compétitions », « Villes » et « Baromatch » sont des
 // plis (<details>) : fermés au téléphone, ouverts d’office à l’ordinateur (styles.css), au clavier comme à la main.
 export const pied = (cadre, { marque, chemin = '', avecPresse = true, langue = 'fr' } = {}) => {
   const anglais = langue === 'en';
@@ -140,7 +137,7 @@ export const pied = (cadre, { marque, chemin = '', avecPresse = true, langue = '
 <div class="pied__signe">
 <div class="pied__sb">
 ${sousBockDeMarque('sb-pied', { photo: true })}
-<p class="pied__slogan">${phrases(mots.slogan ?? marque.slogan).map((phrase) => `<span>${e(phrase)}</span>`).join('')}</p>
+${phraseDuSousBock('sb-pied', mots.sousBock ?? marque.sousBock)}
 </div>${etat ? `
 <p class="pied__etat">${e(etat)}</p>` : ''}
 </div>

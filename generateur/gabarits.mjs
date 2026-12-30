@@ -23,8 +23,8 @@ export const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img
 // La politique d’une page générée selon la mesure d’audience de marque.json (mesure.mjs) : CSP, et l’adresse du compte
 // GoatCounter dans connect-src quand elle est active.
 export const politiqueDesPages = (mesure) => politiqueAvecLaMesure(CSP, mesure);
-// L’image générale du site (img/og-image-2026-12-23.jpg, dessinée dans generateur/images/affiches/accueil.html) : ce qu’elle montre.
-export const IMAGE_ALT = 'Une table de bois sous une lampe : « Ton match passe où ce soir ? Ici. », et un grand sous-bock de carton imprimé « Ton match. Ton bar. Ce soir. »';
+// L’image générale du site (img/og-image-2026-12-30.jpg, dessinée dans generateur/images/affiches/accueil.html) : ce qu’elle montre.
+export const IMAGE_ALT = 'Une table de bois sous une lampe : « Ton match passe où ce soir ? Ici. », et un grand sous-bock de carton imprimé « Le foot au bar, ce soir. Ta place gardée. »';
 
 // ---------- Tête, en-tête, pied ----------
 
@@ -286,7 +286,9 @@ export const LIGNE_DU_DECOMPTE_ECRITE = 'data-decompte="';
 
 // Où est un bar, la même main sur chaque page (metro.css) : la station de métro qu’il a confirmée, ses lignes dans leur couleur, la
 // marche. Rien sans station. La licence de ces données demande leur source : data-source la porte jusqu’à la page, qui l’écrit une fois
-// (page, plus bas ; la page du bar l’écrit elle-même). Une ligne que le site ne sait pas colorer s’écrit sans couleur.
+// (page, plus bas ; la page du bar l’écrit elle-même). Les couleurs sont celles d’Île-de-France Mobilités (référentiel des lignes, lu le
+// 30 décembre 2026) ; une ligne que le site ne sait pas colorer s’écrit sans couleur. Rien de tout cela n’est écrit dans metro.css : la
+// page d’un club est près de son budget de feuilles (tests/bar-chez-ses-voisines.spec.mjs).
 const LIGNES = new Set(['1', '2', '3', '3bis', '4', '5', '6', '7', '7bis', '8', '9', '10', '11', '12', '13', '14']);
 const ligneDeMetro = (l) => `<li${LIGNES.has(l) ? ` class="metro metro--${l}"` : ' class="metro"'}>${/^\d+bis$/.test(l) ? `${l.slice(0, -3)}<small>bis</small>` : e(l)}</li>`;
 export const lesLignes = ({ lignes }, t) => (lignes.length ? `<ul class="metros" aria-label="${e(lignes.length > 1 ? t.lignes : t.ligne)}">${lignes.map(ligneDeMetro).join('')}</ul>` : '');

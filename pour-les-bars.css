@@ -8,8 +8,6 @@
 @media (prefers-reduced-motion: no-preference) { .scene text { transition: opacity 200ms ease-out; } }
 
 /* ---------- Dedans : ta salle, ce soir ---------- */
-/* Une photo vue d’en haut : les 80 places se posent en pourcentages, sur la grille de l’image (la première table, le pas entre deux
-   tables, le rayon d’un tabouret). */
 /* Deux sections portent une photo qui a sa propre table : derrière, la nuit seule (le <style> de la page). */
 .nappe { padding: 48px 0; }
 .veillee__grille { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
@@ -26,35 +24,65 @@
 .veillee__salle { min-width: 0; }
 .salle { position: relative; aspect-ratio: 1200 / 1000; margin: 0 calc(-1 * var(--gouttiere)); }
 .salle img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.salle__tables { position: absolute; left: 11.16%; top: 24.98%; width: 66.86%; height: 61.13%; display: grid; grid-template: repeat(4, 1fr) / repeat(5, 1fr); }
+/* Du monde debout, vu d’en haut : serré devant l’écran, plus clairsemé vers la porte, quelques-uns tout le long du comptoir, et un
+   passage libre de la porte au comptoir. 40, 80 ou 120 personnes : la même salle, plus ou moins pleine, chacun à la même place. À 80, les
+   grid-area laissent des trous, que le reste de la salle remplit à 120. Calculé pour que personne ne se touche
+   (tests/pour-les-bars-salle-et-scan.spec.mjs). */
+.salle__tables { position: absolute; left: 13.75%; top: 24.64%; width: 65.54%; height: 48.86%; display: grid; grid-template: repeat(6, 1fr) / repeat(4, 19.89%) 1fr; }
 .salle__tables b { position: relative; }
-/* Une place : un jeton de carton posé sur son tabouret. */
-.salle i { position: absolute; width: 24.3%; aspect-ratio: 1; left: 37.85%; top: 50%; border-radius: 50%; translate: 0 -50%; }
-.salle i:nth-child(1) { left: 4.76%; }
-.salle i:nth-child(2) { left: 70.95%; }
-.salle i:nth-child(3) { top: 16.5%; }
-.salle i:nth-child(4) { top: 83.5%; }
-/* 40 places, ou 120 : la même photo, posée deux fois (le haut ; le bas, fondu dans le haut), deux rangs de tables en moins ou en plus.
-   Le cadre ne change pas de taille. */
-.salle picture + picture { visibility: hidden; }
-.salle:is([data-places="40"], [data-places="120"]) picture { visibility: visible; }
-.salle:is([data-places="40"], [data-places="120"]) img { object-fit: cover; object-position: 0 0; }
-.salle:is([data-places="40"], [data-places="120"]) picture + picture img { object-position: 0 100%; mask-image: linear-gradient(transparent, #000 var(--fondu)); }
-.salle[data-places="40"] img { --fondu: 10.5%; inset: 15.28% 0 auto; height: 41.91%; }
-.salle[data-places="40"] picture + picture img { inset: auto 0 15.28%; height: 30.74%; }
-.salle[data-places="40"] .salle__tables { top: 40.26%; height: 30.57%; grid-template-rows: repeat(2, 1fr); }
-.salle[data-places="120"] img { --fondu: 5.2%; inset: 0 auto auto 11.7%; width: 76.59%; height: 55.51%; }
-.salle[data-places="120"] picture + picture img { inset: auto auto 0 11.7%; height: 46.96%; }
-.salle[data-places="120"] .salle__tables { left: 20.25%; top: 19.13%; width: 51.21%; height: 70.23%; grid-template-rows: repeat(6, 1fr); }
+.salle b:nth-child(11) { grid-area: 4 / 2; }
+.salle b:nth-child(12) { grid-area: 3 / 2; }
+.salle b:nth-child(13) { grid-area: 3 / 3; }
+.salle b:nth-child(14) { grid-area: 3 / 4; }
+.salle b:nth-child(15) { grid-area: 5 / 5; }
+.salle b:nth-child(16) { grid-area: 4 / 4; }
+.salle b:nth-child(17) { grid-area: 6 / 1; }
+.salle b:nth-child(18) { grid-area: 5 / 4; }
+.salle b:nth-child(19) { grid-area: 6 / 3; }
+.salle b:nth-child(20) { grid-area: 4 / 5; }
+.salle b:nth-child(21) { grid-area: 5 / 1; }
+.salle b:nth-child(22) { grid-area: 4 / 1; }
+.salle b:nth-child(23) { grid-area: 5 / 3; }
+.salle b:nth-child(24) { grid-area: 4 / 3; }
+.salle b:nth-child(25) { grid-area: 3 / 5; }
+.salle b:nth-child(26) { grid-area: 3 / 1; }
+.salle b:nth-child(27) { grid-area: 6 / 2; }
+.salle b:nth-child(28) { grid-area: 5 / 2; }
+.salle b:nth-child(29) { grid-area: 6 / 4; }
+.salle b:nth-child(30) { grid-area: 6 / 5; }
+.salle i { position: absolute; width: 24.9%; aspect-ratio: 1; border-radius: 50%; }
+.salle i:nth-child(1) { left: -4%; top: 22%; }
+.salle i:nth-child(2) { left: 30%; top: 40%; }
+.salle i:nth-child(3) { left: 56%; top: -6%; }
+.salle i:nth-child(4) { left: 78%; top: 48%; }
+.salle b:nth-child(3n+2) i:nth-child(1) { left: 0%; top: -8%; }
+.salle b:nth-child(3n+2) i:nth-child(2) { left: 21%; top: 62%; }
+.salle b:nth-child(3n+2) i:nth-child(3) { left: 45%; top: 13%; }
+.salle b:nth-child(3n+2) i:nth-child(4) { left: 80%; top: 38%; }
+.salle b:nth-child(3n) i:nth-child(1) { left: 7%; top: -8%; }
+.salle b:nth-child(3n) i:nth-child(2) { left: 27%; top: 48%; }
+.salle b:nth-child(3n) i:nth-child(3) { left: 53%; top: -0%; }
+.salle b:nth-child(3n) i:nth-child(4) { left: 68%; top: 62%; }
+.salle b:nth-child(5n) { margin-left: 16%; }
+.salle b:nth-child(5n) i { width: 28.9%; }
+.salle b:nth-child(5n) i:nth-child(1) { left: 71%; top: -3%; }
+.salle b:nth-child(5n) i:nth-child(2) { left: 27%; top: 30%; }
+.salle b:nth-child(5n) i:nth-child(3) { left: 66%; top: 64%; }
+.salle b:nth-child(5n) i:nth-child(4) { left: -5%; top: 70%; }
+.salle b:nth-child(10n) i:nth-child(1) { left: 71%; top: 30%; }
+.salle b:nth-child(10n) i:nth-child(2) { left: 32%; top: -2%; }
+.salle b:nth-child(10n) i:nth-child(3) { left: 36%; top: 65%; }
+.salle b:nth-child(10n) i:nth-child(4) { left: -5%; top: 65%; }
 .salle i[data-e=e], .salle-soir__legende i[data-e=e] { box-shadow: inset 0 0 0 2px var(--ambre); }
 .salle i[data-e=g], .salle-soir__legende i[data-e=g] { background: linear-gradient(0deg, var(--ambre) 52%, rgba(255, 177, 61, 0.16) 52%); box-shadow: inset 0 0 0 2px var(--ambre); }
-.salle i[data-e=a], .salle-soir__legende i[data-e=a] { background: var(--ambre); box-shadow: inset 0 0 0 1px rgba(255, 243, 218, 0.7), 0 0 0 2px #7EE2B0, 1px 3px 5px rgba(0, 0, 0, 0.6); }
-.salle i[data-e=s], .salle-soir__legende i[data-e=s] { background: #F3EBD9; box-shadow: inset 0 0 0 1px #FFFFFF, 1px 3px 5px rgba(0, 0, 0, 0.6); }
-/* Le reste de la salle : le tabouret de carton de la photo, sans rien dessus. */
-.salle-soir__legende i[data-e=l] { background: #A08A6C; }
+/* Quelqu’un est là : une petite lumière sur le sol, jamais un pion. Arrivé avec Baromatch : ambre, au bord vert. */
+.salle i[data-e=a], .salle-soir__legende i[data-e=a] { background: radial-gradient(circle, #FFE3A8 8%, var(--ambre) 46%, rgba(126, 226, 176, 0.8) 60%, rgba(168, 210, 130, 0.45) 71%); box-shadow: 0 0 14px 6px rgba(255, 177, 61, 0.45); }
+.salle i[data-e=s], .salle-soir__legende i[data-e=s] { background: radial-gradient(circle, #FFFFFF 8%, #F6EEDC 46%, rgba(246, 238, 220, 0.42) 71%); box-shadow: 0 0 14px 6px rgba(255, 240, 210, 0.36); }
+/* Le reste de la salle : là où il n’y a encore personne, un point sur le sol. */
+.salle i[data-e=l], .salle-soir__legende i[data-e=l] { background: #86755F; transform: scale(0.42); }
 @media (prefers-reduced-motion: no-preference) {
   .salle i { transition: transform 420ms var(--pose), background 200ms ease-out, box-shadow 200ms ease-out; }
-  .salle i:is([data-e=e], [data-e=l]) { transform: scale(0.82); }
+  .salle i[data-e=e] { transform: scale(0.82); }
 }
 .salle-soir__legende { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 0; padding: 0; list-style: none; color: var(--texte-doux); font-size: 0.875rem; line-height: 1.3; }
 .salle-soir__legende li { display: inline-flex; align-items: center; gap: 8px; }
@@ -63,7 +91,9 @@
 .salle-soir__commandes { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px 16px; }
 /* La taille de la salle : trois boutons, un cerne de papier autour de celui qu’on a choisi (le fond plein est aux actions). */
 .tailles { display: flex; flex-wrap: wrap; gap: 8px; max-width: 26rem; margin: 0 0 16px; }
-.tailles button { flex: 1 1 auto; min-height: 46px; padding: 6px 10px; border: 0; border-radius: 23px; background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.4); color: var(--texte); font: inherit; font-weight: 750; line-height: 1.2; cursor: pointer; }
+.tailles button { flex: 1 1 0; min-height: 46px; padding: 6px 4px; border: 0; border-radius: 23px; background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.4); color: var(--texte); font: inherit; font-weight: 750; font-stretch: 84%; line-height: 1.2; cursor: pointer; }
+/* « 40 personnes », « 80 personnes », « 120 personnes » : trois boutons sur une ligne, au téléphone aussi. */
+@media (max-width: 479px) { .tailles button { font-stretch: 76%; } }
 .tailles button[aria-pressed="true"] { background: none; box-shadow: inset 0 0 0 3px #F3EBD9; }
 /* Sans script, rien ne se règle ni ne se rejoue : ni l’invitation, ni les boutons. */
 @media (scripting: none) { .salle-soir__reglages { display: none; } }

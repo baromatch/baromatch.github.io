@@ -93,7 +93,7 @@ test.describe('la salle du bar, un soir de match', () => {
     await ouvrir(page, 1440, 900);
     const salle = page.locator('#veillee');
     await expect(salle).toHaveAttribute('data-tableau', '');
-    await expect(salle.locator('.veillee__lieu')).toHaveText('Exemple un bar inventé, pas un résultat promis');
+    await expect(salle.locator('.veillee__lieu')).toHaveText('Exemple un bar debout, inventé, pas un résultat promis');
     // Les volets portent le chiffre et se taisent pour les lecteurs d’écran : la phrase est dite à côté.
     expect(await salle.locator('.compte b').allTextContents()).toEqual(['4', '1']);
     await expect(salle.locator('.compte')).toHaveAttribute('aria-hidden', 'true');

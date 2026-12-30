@@ -284,10 +284,10 @@ test.describe('la salle : l’ambre n’est qu’aux places de Baromatch', () =>
   });
 });
 
-// 22 décembre 2026 : la légende dessinait « reste de ta salle » en rond vide, et le plan montre un disque plein, le tabouret de carton
-// de la photo. Le même signe aux deux endroits : un disque plein, de la couleur des tabourets telle qu’elle est peinte.
+// 22 décembre 2026 : la légende dessinait « reste de ta salle » en rond vide, et la salle montrait un disque plein. Le même signe aux
+// deux endroits : là où il n’y a encore personne, un petit point plein sur le sol, de la couleur telle qu’elle est peinte.
 for (const [nom, chemin] of [['en français', FR], ['en anglais', EN]]) {
-  test(`« reste de ta salle », ${nom} : le même disque plein sur le plan et dans la légende`, async ({ page }) => {
+  test(`« reste de ta salle », ${nom} : le même petit point plein sur le plan et dans la légende`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await ouvrir(page, chemin, 1280, 1000);
     await page.locator('.salle').scrollIntoViewIfNeeded();
@@ -295,21 +295,24 @@ for (const [nom, chemin] of [['en français', FR], ['en anglais', EN]]) {
     const lu = await page.evaluate(() => {
       const pastille = getComputedStyle(document.querySelector('.salle-soir__legende i[data-e=l]'));
       return {
-        fond: pastille.backgroundColor, cerne: pastille.boxShadow, rond: pastille.borderTopLeftRadius,
-        tabourets: [...document.querySelectorAll('.salle i[data-e=l]')].map((i) => { const r = i.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, nu: getComputedStyle(i).boxShadow === 'none' }; }),
+        fond: pastille.backgroundColor, cerne: pastille.boxShadow, rond: pastille.borderTopLeftRadius, echelle: pastille.transform,
+        points: [...document.querySelectorAll('.salle i[data-e=l]')].map((i) => { const r = i.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, nu: getComputedStyle(i).boxShadow === 'none', echelle: getComputedStyle(i).transform, plein: getComputedStyle(i).opacity }; }),
       };
     });
     expect(lu.cerne, 'pas un rond vide : aucun cerne').toBe('none');
     expect(lu.rond).toBe('50%');
-    expect(lu.tabourets).toHaveLength(27);
-    expect(lu.tabourets.every((t) => t.nu), 'rien n’est posé sur ces tabourets').toBe(true);
+    expect(lu.points).toHaveLength(27);
+    expect(lu.points.every((t) => t.nu && t.plein === '1'), 'des points pleins, sans cerne ni halo : il n’y a personne').toBe(true);
+    // Bien plus petits que quelqu’un, sur le plan comme dans la légende : une salle à moitié pleine ne se lit pas comme une salle pleine.
+    expect([...new Set(lu.points.map((t) => t.echelle))], 'la même échelle aux deux endroits').toEqual([lu.echelle]);
+    expect(Number(lu.echelle.match(/^matrix\(([\d.]+)/)?.[1])).toBeLessThanOrEqual(0.5);
     const image = lirePng(await page.screenshot());
-    const peints = lu.tabourets.map(({ x, y }) => { const o = (Math.round(y) * image.largeur + Math.round(x)) * 4; return [...image.pixels.slice(o, o + 3)]; });
+    const peints = lu.points.map(({ x, y }) => { const o = (Math.round(y) * image.largeur + Math.round(x)) * 4; return [...image.pixels.slice(o, o + 3)]; });
     const milieu = (liste) => [...liste].sort((a, b) => a - b)[Math.floor(liste.length / 2)];
     const { r, v, b, a } = lireCouleur(lu.fond);
     expect(a, 'un disque plein').toBe(1);
-    // La couleur du milieu des 27 tabourets (l’écran en teinte quelques-uns de vert, l’ombre en noircit d’autres).
-    for (const [k, canal] of [r, v, b].entries()) expect(Math.abs(canal - milieu(peints.map((p) => p[k]))), `canal ${k} : ${lu.fond}`).toBeLessThanOrEqual(12);
+    // La couleur du milieu des 27 points, telle qu’elle est peinte.
+    for (const [k, canal] of [r, v, b].entries()) expect(Math.abs(canal - milieu(peints.map((p) => p[k]))), `canal ${k} : ${lu.fond}`).toBeLessThanOrEqual(3);
   });
 }
 

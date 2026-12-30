@@ -281,7 +281,7 @@ test.describe('« Où les regarder à Paris ? »', () => {
   test('la question à poser, avec un vrai match ; puis, dans l’ordre des jours, le jour férié, le match de la journée et l’heure des cinq matchs', async () => {
     const p = await pageDu(LUNDI, FR);
     expect(conseils(p)).toEqual([
-      ['Demande ton match, pas « le foot ».', '« Vous passez Man City – Tottenham, dimanche à 17:30, avec le son ? » À plusieurs, demande aussi une table.'],
+      ['Demande ton match, pas « le foot ».', '« Vous passez Man City – Tottenham, dimanche à 17:30, avec le son ? » À plusieurs, dis combien vous serez.'],
       ['Le vendredi 1er janvier est férié.', 'Beaucoup de bars changent leurs horaires ce jour-là : appelle avant.'],
       ['Brighton – Man United, samedi à 13:30.', 'À cette heure-là, certains bars ne sont pas encore ouverts : demande.'],
       ['Samedi à 16:00, 5 matchs en même temps.', 'Un écran n’en montre qu’un, et le bar choisit : appelle avant de partir.'],

@@ -74,7 +74,7 @@ test('le premier écran : son nom, sa pièce de carton, sa rue, ses prochains ma
   expect(scene).toContain('<div class="tenue n11">');
   expect(scene.match(/<div class="bar__pierre">[\s\S]*?<\/svg>/)[0]).not.toContain('<a ');
   expect(boutons(p.contenu)).toEqual([['/#attente', 'Me prévenir']]);
-  expect(p.contenu.replace(/\u00A0/g, ' ')).toContain('<p class="scene__etat"><span>Bientôt, tu garderas ta place dans l’appli.</span> <span>On t’écrit quand elle ouvre. C’est gratuit.</span></p>');
+  expect(p.contenu.replace(/\u00A0/g, ' ')).toContain('<p class="scene__etat"><span>Bientôt, tu garderas ta place dans l’appli.</span> <span>On t’écrit quand l’appli ouvre. C’est gratuit.</span></p>');
   // Plus de vitrine ni d’affiche : rien qui ressemble à une photo du bar.
   expect(p.contenu).not.toMatch(/devanture|\/deux-encres\.css|class="capsule"/);
   expect(controlerLaPage(p)).toEqual([]);
@@ -83,7 +83,7 @@ test('le premier écran : son nom, sa pièce de carton, sa rue, ses prochains ma
 test('le métro : la station que le bar a confirmée, ses lignes, la marche ; et, sur la feuille, la source que la licence demande', async () => {
   const p = pageDe(await construit({ brut: avecLeMetro() }), ZINC);
   const scene = sceneDe(p.contenu);
-  expect(lire(scene)).toContain('Le Zinc des Amis Métro Bastille 1 5 8 4 min du métro 12 Rue Oberkampf Samedi');
+  expect(lire(scene)).toContain('Le Zinc des Amis Métro Bastille 1 5 8 Métro à 4 min à pied 12 Rue Oberkampf Samedi');
   expect(scene).toContain('<ul class="metros" aria-label="Lignes de métro"><li class="metro metro--1">1</li><li class="metro metro--5">5</li><li class="metro metro--8">8</li></ul>');
   const feuille = lire(p.contenu.split('id="titre-adresse"')[1]);
   expect(feuille).toContain('Métro Bastille (lignes 1, 5 et 8), 4 min à pied. Stations de métro : Île-de-France Mobilités, Licence Ouverte v2.0.');

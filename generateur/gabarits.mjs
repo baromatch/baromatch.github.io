@@ -304,15 +304,20 @@ export const leursSupporters = ({ cle, court, slug }, { bar: t }) => (/^nt-/.tes
   : t.avecSupporters.replace('{de}', CLUBS[cle]?.de ?? deDuNom(court)));
 
 // Les bars au premier écran, sur un papier, la même main sur la page d’un match et sur celle d’un arrondissement (chez.css) : leur nom, vers leur
-// page, où ils sont, qui ils reçoivent. Deux au plus ; au-delà, un lien vers tous (et les supporters restent plus bas, avec tous les bars : le
-// bouton doit tenir dans l’écran). titre : la ligne du haut ; tous : les mots du lien, {bars} pour leur nombre.
+// page, où ils sont, qui ils reçoivent. Un seul : sa rue aussi, pour que l’ami à qui on envoie la page sache où aller. Deux au plus ; au-delà, un
+// lien vers tous (et les supporters restent plus bas, avec tous les bars : le bouton doit tenir dans l’écran). titre : la ligne du haut, qui dit
+// que ces bars passent le match ; tous : les mots du lien, {bars} pour leur nombre.
 const AU_PREMIER_ECRAN = 2;
-export const chezEux = (soirees, textes, { titre = textes.match.titreBars, tous = textes.bar.tous } = {}) => {
+const sesReperes = (bar, textes, seul) => {
+  const metro = leMetro(bar, textes);
+  return metro ? `${metro}${seul ? `<span class="chez__rue">${e(bar.rue)}</span>` : ''}` : `<span class="chez__rue">${e(`${bar.quartier}, ${bar.rue}`)}</span>`;
+};
+export const chezEux = (soirees, textes, { titre = textes.bar[soirees.length > 1 ? 'ilsLeDiffusent' : 'ilLeDiffuse'], tous = textes.bar.tous } = {}) => {
   const suite = soirees.length > AU_PREMIER_ECRAN ? `\n<p class="chez__tous"><a href="#titre-bars">${e(tous.replace('{bars}', accorder(soirees.length, 'bar')))}</a></p>` : '';
   return `<div class="chez">
 <p class="chez__titre">${e(titre)}</p>
 <ul>
-${soirees.slice(0, AU_PREMIER_ECRAN).map(({ bar, supporters }) => `<li class="chez__bar"><b class="chez__nom"><a href="${cheminDuBar(bar)}">${e(bar.nom)}</a></b>${leMetro(bar, textes) || `<span class="chez__rue">${e(`${bar.quartier}, ${bar.rue}`)}</span>`}${supporters && !suite ? `<span class="chez__qui">${e(leursSupporters(supporters, textes))}</span>` : ''}</li>`).join('\n')}
+${soirees.slice(0, AU_PREMIER_ECRAN).map(({ bar, supporters }) => `<li class="chez__bar"><b class="chez__nom"><a href="${cheminDuBar(bar)}">${e(bar.nom)}</a></b>${sesReperes(bar, textes, soirees.length === 1)}${supporters && !suite ? `<span class="chez__qui">${e(leursSupporters(supporters, textes))}</span>` : ''}</li>`).join('\n')}
 </ul>${suite}
 </div>`;
 };

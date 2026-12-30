@@ -79,16 +79,24 @@
 .prochain a { position: relative; }
 .prochain a::after { content: ""; position: absolute; inset: -12px 0; }
 .prochain :is(a, strong) { display: block; margin-bottom: 3px; color: var(--blanc-nuit); font-size: 1.3125rem; font-weight: 800; font-stretch: 86%; line-height: 1.02; letter-spacing: -0.02em; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+/* Avec ses bars, la pièce prend la place que leur papier lui laisse, une station au nom long sur deux lignes comprise : le bouton tient dans
+   l’écran, la ligne d’en dessous peut le quitter. --plein : la hauteur où la pièce est assez grande. */
+@media (max-width: 719.98px) {
+  .p-arrondissement .scene__fixe:has(.chez) { min-height: max(100svh - var(--peche), min(var(--plein, 0px), 100svh + 30px)); }
+  .p-arrondissement .scene__fixe:has(.chez__bar + .chez__bar) { --plein: 850px; }
+  .p-arrondissement .scene__fixe:has(.chez) > .objet { min-height: 76px; }
+  .p-arrondissement .scene__fixe:has(.chez) .reste { --l: clamp(54px, 56cqh, 156px); }
+}
 @media (max-width: 719.98px) and (max-height: 830px) {
-  .p-arrondissement .scene__fixe > .objet { min-height: var(--piece, 158px); }
-  /* Avec ses bars, la pièce, le titre et les vides rétrécissent : le bouton tient dans l’écran */
-  .p-arrondissement .scene__fixe:has(.chez) { --piece: 146px; }
-  .p-arrondissement .scene__fixe:has(.chez__bar + .chez__bar) { --piece: 110px; --grand: 10.4svh; }
-  .p-arrondissement .scene__fixe:has(.chez__bar + .chez__bar):has(.chez__tous) { --piece: 102px; --grand: 9.4svh; }
+  .p-arrondissement .scene__fixe > .objet { min-height: 158px; }
+  .p-arrondissement .scene__fixe:has(.chez) { --plein: 700px; }
+  .p-arrondissement .scene__fixe:has(.chez__bar + .chez__bar) { --plein: 740px; --grand: 10.4svh; }
+  .p-arrondissement .scene__fixe:has(.chez__tous) { --grand: 8.8svh; }
   .p-arrondissement .titre__h { --haut: var(--grand, 12.4svh); }
   .p-arrondissement .scene__mots:has(.chez) { padding-top: 12px; }
   .p-arrondissement .scene__mots:has(.chez__tous) { gap: 5px; padding-top: 4px; }
-  .p-arrondissement .scene__fixe:has(.chez__bar + .chez__bar) .reste { --l: clamp(70px, 51cqh, 156px); }
+  .p-arrondissement .scene__mots:has(.chez__tous) > .prochain { margin-bottom: 0; }
+  .p-arrondissement .scene__mots:has(.chez__tous) .scene__bouton { margin-top: 2px; }
 }
 /* Ses bars, sur un papier (chez.css) : la largeur de l’écran au téléphone */
 .p-arrondissement .chez { justify-self: stretch; }

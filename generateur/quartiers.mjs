@@ -169,7 +169,9 @@ export const pagesDesArrondissements = ({ donnees, contenu, ville, debut = [], a
     const premier = prochains.find((m) => tableauPossible(m, { maintenant })) ?? null;
     // Ses bars, par leur nom : d’abord ceux qui passent les prochains matchs, puis les autres.
     const parLeurNom = [...new Set([...soirees.map((s) => s.bar), ...bars])].map((bar) => ({ bar }));
-    const lesBars = bars.length ? chezEux(parLeurNom, textes, { titre: remplir(plusieurs ? t.barsIciPluriel : t.barsIci, v), tous: remplir(t.tous, { arr, bars: '{bars}' }) }) : '';
+    // Leur nombre, et, quand c’est vrai de tous, qu’ils passent le match écrit au-dessus.
+    const tousLePassent = premier && bars.every((b) => soirees.some((s) => s.bar === b && s.match === premier));
+    const lesBars = bars.length ? chezEux(parLeurNom, textes, { titre: remplir(tousLePassent ? t.ilsLeDiffusent : plusieurs ? t.barsIciPluriel : t.barsIci, v), tous: remplir(t.tous, { arr, bars: '{bars}' }) }) : '';
     // Le temps qui reste, sur le sous-bock appuyé à la pièce. j7 : pour /decompte.js, une scène de match ; il l’imprime aussitôt, et dit
     // « Commencé » pendant le match.
     const lignePremier = premier ? `<p class="prochain">${aUnePage(premier) ? `<a href="${cheminDuMatch(premier)}">${e(nomCourt(premier))}</a>` : `<strong>${e(nomCourt(premier))}</strong>`} <span>${e(capitale(quand(premier).replace(/<\/?time[^>]*>/g, '').replace(' · ', ', ')))}, ${e(premier.competition)}</span></p>` : '';

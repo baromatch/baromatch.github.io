@@ -39,11 +39,11 @@ const lire = (html) => html.replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]+
 test('la page d’un match : au premier écran, les bars qui l’annoncent, par leur nom, et où ils sont ; plus la phrase générale', async () => {
   const p = pageDe(await construit(scenario({ coin: 'HOME' })), MATCH);
   const dit = lire(sceneDe(p.contenu));
-  expect(dit).toContain('Coup d’envoi dimanche 25 octobre à 20:45 Où le regarder La Cave des Gones Lyon 2e, ');
+  expect(dit).toContain('Coup d’envoi dimanche 25 octobre à 20:45 Ces bars le diffusent La Cave des Gones Lyon 2e, ');
   expect(dit).toContain('Le Zinc des Amis Métro 1 5 8 Bastille, 4 min à pied Avec les supporters du PSG Me prévenir');
   // Un bar de Lyon parmi eux : l’appli n’y a pas de date. À Paris seulement : où se gardera la place.
   expect(dit).toMatch(/On t’écrit quand l’appli ouvre dans ta ville\. Gratuite, en test sur iPhone et Android\.$/);
-  expect(lire(sceneDe(pageDe(await construit(scenario()), '/matchs/psg-barca-2026-10-24/').contenu))).toMatch(/Bientôt, tu garderas ta place dans l’appli\. On t’écrit quand elle ouvre\. C’est gratuit\.$/);
+  expect(lire(sceneDe(pageDe(await construit(scenario()), '/matchs/psg-barca-2026-10-24/').contenu))).toMatch(/Bientôt, tu garderas ta place dans l’appli\. On t’écrit quand l’appli ouvre\. C’est gratuit\.$/);
   expect(sceneDe(p.contenu)).toContain('<a href="/bar/le-zinc-des-amis-paris-11/">Le Zinc des Amis</a>');
   expect(dit).not.toMatch(/te trouve un bar|l’annoncent, à/);
   expect(p.contenu.match(/<a class="scene__bouton"/g)).toHaveLength(1);
@@ -60,15 +60,25 @@ test('la page d’un match : deux bars au plus au premier écran, puis un lien v
   expect(lire(seul)).toContain('À Paris, l’appli Baromatch te trouve un bar qui passe ton match et t’y garde une place.');
 });
 
+test('un seul bar passe le match : sa rue aussi, pour que l’ami à qui on envoie la page sache où aller ; sans station, une seule fois', async () => {
+  const dit = async (options) => {
+    const brut = scenario(options);
+    brut.matchNights = brut.matchNights.filter((n) => n.id !== 'n-comptoir-barca');
+    return lire(sceneDe(pageDe(await construit(brut), '/matchs/psg-barca-2026-10-24/').contenu));
+  };
+  expect(await dit({ coin: 'HOME' })).toContain('à 21:00 Ce bar le diffuse Le Zinc des Amis Métro 1 5 8 Bastille, 4 min à pied 12 Rue Oberkampf Avec les supporters du PSG Me prévenir');
+  expect(await dit({ transit: null })).toContain('à 21:00 Ce bar le diffuse Le Zinc des Amis Paris 11e, 12 Rue Oberkampf Me prévenir');
+});
+
 const ONZIEME = '/regarder-le-match/paris/11e/';
 const DU_ONZIEME = [['b-v1', 'La Lucarne', '31 Rue de Montreuil, 75011 Paris'], ['b-v2', 'Le Vestiaire', '4 Rue de la Roquette, 75011 Paris']];
 test('la page d’un arrondissement : au premier écran, ses bars par leur nom et où ils sont, celui du prochain match d’abord ; deux au plus, puis un lien vers tous', async () => {
   const scenes = await Promise.all([0, 1, 2].map(async (n) => sceneDe(pageDe(await construit(scenario({ enPlus: DU_ONZIEME.slice(0, n) }), avecEux), ONZIEME).contenu)));
   const ZINC = 'Le Zinc des Amis Métro 1 5 8 Bastille, 4 min à pied';
   const LUCARNE = 'La Lucarne Paris 11e, 31 Rue de Montreuil';
-  const SUITE = 'Me prévenir Bientôt, tu garderas ta place dans l’appli. On t’écrit quand elle ouvre. C’est gratuit.';
+  const SUITE = 'Me prévenir Bientôt, tu garderas ta place dans l’appli. On t’écrit quand l’appli ouvre. C’est gratuit.';
   // Le prochain match qu’ils passent, son jour, puis ses bars à la place de la phrase et du compte seul.
-  expect(lire(scenes[0])).toContain(`1 bar du 11e est sur Baromatch. ${ZINC} ${SUITE}`);
+  expect(lire(scenes[0])).toContain(`1 bar du 11e diffuse ce match. ${ZINC} 12 Rue Oberkampf ${SUITE}`);
   expect(lire(scenes[0])).toMatch(/PSG – Barça Samedi 24 octobre, 21:00, [^.]+ 1 bar du 11e/);
   expect(lire(scenes[1])).toContain(`2 bars du 11e sont sur Baromatch. ${ZINC} ${LUCARNE} ${SUITE}`);
   expect(lire(scenes[2])).toContain(`3 bars du 11e sont sur Baromatch. ${ZINC} ${LUCARNE} Les 3 bars du 11e ${SUITE}`);
@@ -78,6 +88,15 @@ test('la page d’un arrondissement : au premier écran, ses bars par leur nom e
     expect(scene).not.toMatch(/class="scene__(phrase|verite)"/);
     expect(scene.match(/<a class="scene__bouton"/g)).toHaveLength(1);
   }
+});
+
+test('la page d’un arrondissement : « diffusent ce match » seulement quand c’est vrai de tous ses bars', async () => {
+  const brut = scenario({ enPlus: DU_ONZIEME.slice(0, 1) });
+  const tete = async () => lire(sceneDe(pageDe(await construit(brut, avecEux), ONZIEME).contenu)).match(/(PSG – \S+) .* (\d bars? du 11e [^.]+\.)/).slice(1);
+  // PSG – Barça : le Zinc seul. Sans cette soirée, le prochain match du 11e est PSG – OL, que les deux passent.
+  expect(await tete()).toEqual(['PSG – Barça', '2 bars du 11e sont sur Baromatch.']);
+  brut.matchNights = brut.matchNights.filter((n) => !n.id.startsWith('n-zinc-barca'));
+  expect(await tete()).toEqual(['PSG – OL', '2 bars du 11e diffusent ce match.']);
 });
 
 test('la page d’un arrondissement : un bar sans soirée cette semaine est nommé quand même ; sans bar, la phrase et la vérité', async () => {
@@ -149,16 +168,18 @@ test('sans station confirmée, sans supporters : rien n’en est dit, nulle part
 
 test.describe('au navigateur', () => {
   let dossier; let serveur;
-  // Le pire des cas : sur PSG – Barça, deux bars qui reçoivent des supporters, l’un à une station longue ; sur PSG – OL, sept bars. Trois bars
-  // dans le 11e, deux dans le 10e, un dans le 5e.
-  const LONGUE = { ...METRO, station: 'Barbès - Rochechouart', lines: ['2', '4'], walkMinutes: 12 };
+  // Le pire des cas : sur PSG – Barça, deux bars qui reçoivent des supporters, l’un à la station au nom le plus long, qui prend deux lignes ;
+  // sur Le Havre – PSG, un seul, avec tout cela et sa rue ; sur PSG – OL, sept bars. Trois bars dans le 11e, deux dans le 10e, un dans le 5e.
+  const LONGUE = { ...METRO, station: 'La Motte Picquet - Grenelle', lines: ['6', '8', '10'], walkMinutes: 12 };
   const VOISINS = [['b-v3', 'Le Grand Comptoir des Tribunes', '4 Rue de la Roquette, 75011 Paris'], ['b-v4', 'La Tribune', '31 Rue de Montreuil, 75011 Paris'], ['b-v5', 'L’Avant-Centre', '9 Rue du Faubourg Saint-Denis, 75010 Paris']];
   const avecTous = { ...avecEux, publies: [...avecEux.publies, ...VOISINS.map(([id]) => id)] };
   const lePire = () => {
     const brut = scenario({ coin: 'HOME', enPlus: [...AUTRES, ...VOISINS] });
     const barca = brut.matchNights.find((n) => n.id === 'n-zinc-barca');
     brut.matchNights.push({ ...barca, id: 'n-pire', bar: { ...barca.bar, id: 'b-v1', name: AUTRES[0][1], address: AUTRES[0][2], transit: LONGUE }, offer: null, supportersCorner: 'AWAY' });
-    for (const n of brut.matchNights) if (['b-v1', 'b-v3', 'b-v5'].includes(n.bar.id)) n.bar.transit = LONGUE;
+    brut.matchNights = brut.matchNights.filter((n) => n.id !== 'n-comptoir-barca');
+    Object.assign(brut.matchNights.find((n) => n.id === 'n-comptoir-havre'), { supportersCorner: 'AWAY' });
+    for (const n of brut.matchNights) if (['b-v1', 'b-v3', 'b-v5', 'b-comptoir'].includes(n.bar.id)) n.bar = { ...n.bar, transit: LONGUE };
     return brut;
   };
   test.beforeAll(async () => {
@@ -172,11 +193,13 @@ test.describe('au navigateur', () => {
   test.afterAll(async () => { await serveur?.arreter?.(); rmSync(dossier, { recursive: true, force: true }); });
 
   test('le bouton entier dans l’écran, les barres du navigateur ouvertes ; rien ne dépasse, le texte à 200 % non plus', async ({ page }) => {
-    for (const chemin of [MATCH, '/matchs/psg-barca-2026-10-24/', ONZIEME, '/regarder-le-match/paris/10e/', '/regarder-le-match/paris/5e/']) for (const [width, height, texte = 100] of [[390, 844], [390, 664], [360, 640], [430, 740], [1366, 768], [320, 640], [320, 640, 200], [390, 844, 200]]) {
+    const PAGES = { [MATCH]: [2, 0], '/matchs/psg-barca-2026-10-24/': [2, 2], '/matchs/le-havre-psg-2026-10-30/': [1, 1], [ONZIEME]: [2, 0], '/regarder-le-match/paris/10e/': [2, 0], '/regarder-le-match/paris/5e/': [1, 0] };
+    for (const [chemin, [bars, supporters]] of Object.entries(PAGES)) for (const [width, height, texte = 100] of [[390, 844], [390, 664], [375, 635], [360, 640], [430, 740], [1366, 768], [320, 640], [320, 640, 200], [390, 844, 200]]) {
       await page.setViewportSize({ width, height });
       await page.goto(`${serveur.adresse}${chemin}`);
       if (texte !== 100) await page.evaluate((t) => { document.documentElement.style.fontSize = `${t}%`; }, texte);
-      const vu = await page.evaluate(() => ({ bas: document.querySelector('.scene__bouton').getBoundingClientRect().bottom, large: document.documentElement.scrollWidth, liens: [...document.querySelectorAll('.chez li a')].map((a) => a.closest('li').getBoundingClientRect().height) }));
+      const vu = await page.evaluate(() => ({ bas: document.querySelector('.scene__bouton').getBoundingClientRect().bottom, large: document.documentElement.scrollWidth, liens: [...document.querySelectorAll('.chez li a')].map((a) => a.closest('li').getBoundingClientRect().height), chez: [document.querySelectorAll('.chez__bar').length, document.querySelectorAll('.chez__qui').length] }));
+      expect(vu.chez, chemin).toEqual([bars, supporters]);
       if (texte === 100 && width > 320) expect(vu.bas, `${chemin}, ${width} × ${height}`).toBeLessThanOrEqual(height);
       expect(vu.large, `${width} × ${height}, ${texte} %`).toBeLessThanOrEqual(width);
       for (const h of vu.liens) expect(h).toBeGreaterThanOrEqual(44);

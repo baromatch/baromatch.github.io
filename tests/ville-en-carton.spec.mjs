@@ -88,7 +88,7 @@ test('la scène dit ce qui est vrai : aucun bar, ou combien ; et la même ligne 
   const verite = (html) => sceneDe(html).match(/<p class="(?:scene__verite|chez__titre)">([^<]*)<\/p>/)?.[1] ?? null;
   expect(verite(pageDe('sansBar', PARIS))).toBe('Aucun bar de Paris n’est encore sur Baromatch.');
   expect(verite(pageDe('avecBars', PARIS))).toBe('2 bars de Paris sont sur Baromatch.');
-  expect(verite(pageDe('avecBars', CHEMINS[10]))).toBe('1 bar du 11e est sur Baromatch.');
+  expect(verite(pageDe('avecBars', CHEMINS[10]))).toBe('1 bar du 11e diffuse ce match.');
   expect(verite(pageDe('avecBars', CHEMINS[11]))).toBe('Aucun bar du 12e n’est encore sur Baromatch.');
   expect(verite(pageDe('sansBar', '/regarder-le-match/'))).toBe('Aucun bar n’est encore sur Baromatch.');
   for (const chemin of [PARIS, CHEMINS[10], '/regarder-le-match/lyon/', '/regarder-le-match/']) {

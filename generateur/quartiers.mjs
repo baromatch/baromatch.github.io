@@ -3,10 +3,14 @@
 // - les bars publiés de l’arrondissement (bars-publies.json : chacun avec son accord écrit), chacun avec sa carte ;
 // - la semaine (les sept jours de Paris, comme /matchs/) : les soirées de ces bars, chacune avec son bar ; sans bar, le match de
 //   ce soir, puis les prochains des clubs de la ville, comme sur sa page ; et toujours le lien vers la semaine entière ;
-// - sans bar, la page le dit, sans rien inventer : aucun bar posé, aucun chiffre, la liste d’attente de l’appli et la ligne
-//   des patrons ;
+// - sans bar, la page le dit, sans rien inventer : aucun bar posé, aucun chiffre ; à la place où un bar aura son nom, ce qu’on demande au
+//   téléphone pour voir le match du soir, ou le prochain (au-telephone.mjs, les mots de « Ce soir »), et que Baromatch s’en chargera ; la
+//   liste d’attente de l’appli et la ligne des patrons ;
 // - la scène : la pièce de l’arrondissement soulevée du plan, son numéro découpé dedans (ville-en-carton.mjs), le prochain
 //   coup d’envoi avec le temps qui reste, et ses bars par leur nom, avec leur métro, comme sur la page d’un match (chezEux) ;
+// - le papier de la scène (ses bars, ou ce qu’on demande au téléphone) : la pièce prend la place qu’il lui laisse, une station au nom long sur
+//   deux lignes comprise. Le bouton tient dans l’écran, la ligne d’en dessous peut le quitter (arrondissement.css ; --plein : la hauteur où
+//   la pièce est assez grande) ;
 // - les vingt numéros, comme une page de calendrier : celui de la page entouré, ses vrais voisins à l’encre pleine, chacun vers
 //   sa page, avec son nombre de bars quand il en a ; puis une ligne vers chaque voisin qui a des bars.
 // L’index : à partir de BARS_POUR_L_INDEX bars publiés dans l’arrondissement (un seul bar, c’est sa fiche, pas un
@@ -22,9 +26,11 @@ import { DESCRIPTION_MAX, DESCRIPTION_MIN, TITRE_MAX } from './bornes.mjs';
 import { DOSSIER_GENERATEUR } from './contenu.mjs';
 import { DUREE_MATCH_MS, JOUR_MS } from './donnees.mjs';
 import { listeDAttente } from './attente.mjs';
-import { carteDuBar, chezEux, commentCaMarche, fil, quand, taPlace } from './gabarits.mjs';
+import { auTelephone } from './au-telephone.mjs';
+import { carteDuBar, chezEux, commentCaMarche, fil, quand, SCRIPT_DES_PLACES, taPlace } from './gabarits.mjs';
 import { heureDuJour, jourDeParis } from './heure.mjs';
 import { cheminDeLaVille, cheminDuMatch, filDAriane, listeDesBars, pageWeb } from './jsonld.mjs';
+import { dansLOrdre, enTete } from './ordre.mjs';
 import { feuille, lieux, rangDuMatch, rangs, resteSurCarton, scene, sommaire, titreEnLignes } from './scene.mjs';
 import { tableauPossible } from './tableau.mjs';
 import { accorder, capitale, echapper as e, enumerer } from './texte.mjs';
@@ -91,8 +97,8 @@ export const arrondissementsDe = ({ donnees, ville, t = TEXTES_QUARTIERS }) => (
 // Les arrondissements d’une ville, en grands numéros, comme une page de calendrier : chacun vers sa page, avec son nombre de bars
 // quand il en a. Sur la page de la ville (courant null), le plan de la scène mène déjà aux mêmes pages, au clavier aussi : les
 // numéros n’y ajoutent pas vingt arrêts de tabulation. Sur celle d’un arrondissement (courant), son numéro est entouré
-// (aria-current) et ses vrais voisins sont à l’encre pleine ; une phrase les nomme, et une ligne mène à chacun de ceux qui ont des
-// bars. null pour une ville sans pages d’arrondissement.
+// (aria-current ; en texte agrandi, l’anneau s’écarte du petit « e ») et ses vrais voisins sont à l’encre pleine ; une phrase les nomme, et une
+// ligne mène à chacun de ceux qui ont des bars. null pour une ville sans pages d’arrondissement.
 export const sectionDesArrondissements = ({ donnees, ville, courant = null, t = TEXTES_QUARTIERS }) => {
   const reglage = reglageDe(ville.cle, t);
   if (!reglage) return null;
@@ -135,15 +141,15 @@ export const pagesDesArrondissements = ({ donnees, contenu, ville, debut = [], a
   const midi = Date.parse(`${jourDeParis(maintenant)}T12:00:00Z`);
   const jours = new Set(Array.from({ length: JOURS }, (_, i) => new Date(midi + i * JOUR_MS).toISOString().slice(0, 10)));
   const dansLaSemaine = (m) => enCoursOuAVenir(m) && jours.has(jourDeParis(m.debut));
-  // Sans bar : le match de ce soir (dès 17 h ; aucun si un club de la ville joue aujourd’hui, il est déjà en tête), puis ses clubs.
+  // Sans bar : le match de ce soir (dès 17 h, le plus attendu ; aucun si un club de la ville joue aujourd’hui, il est déjà en tête), puis ses clubs.
   const [aVenir] = lesProchains(donnees.matchs, maintenant);
   const desClubs = prochainsDesClubs(aVenir, { ville, clubs: contenu.clubs, clubsAvecPage });
   const duJour = (m) => m.heureConfirmee && !m.statut && jourDeParis(m.debut) === jourDeParis(maintenant);
-  const ceSoir = desClubs.matchs.some(duJour) ? null : aVenir.find((m) => duJour(m) && heureDuJour(m.debut) >= 17) ?? null;
+  const ceSoir = desClubs.matchs.some(duJour) ? null : aVenir.filter((m) => duJour(m) && heureDuJour(m.debut) >= 17).toSorted(enTete)[0] ?? null;
   const aSuivre = desClubs.matchs.length ? [ceSoir, ...desClubs.matchs].filter(Boolean) : aVenir.slice(0, MATCHS_MAX);
   const titreASuivre = !desClubs.de.length ? t.titreSemaine : ceSoir ? remplir(t.titreCeSoirPuis, { clubs: desClubs.de.map((de) => sansDe(de).replace(/ /g, '\u00A0')).join(' et ') })
     : remplir(textes.ville.titreMatchsClubs, { de: desClubs.de.join(' et ') });
-  const parHeure = (a, b) => a.match.debut - b.match.debut || a.match.slug.localeCompare(b.match.slug) || a.bar.nom.localeCompare(b.bar.nom, 'fr');
+  const parHeure = (a, b) => dansLOrdre(a.match, b.match) || a.bar.nom.localeCompare(b.bar.nom, 'fr');
 
   return Array.from({ length: reglage.nombre }, (_, i) => i + 1).map((n) => {
     const arr = nomDeLArrondissement(n);
@@ -163,7 +169,8 @@ export const pagesDesArrondissements = ({ donnees, contenu, ville, debut = [], a
     const etapes = [...debut, { nom: ville.nom, chemin: cheminDeLaVille(ville) }, { nom: arr, chemin }];
     const adresse = (m) => cheminDeLArrondissement(ville.cle, m, t);
 
-    // Le prochain coup d’envoi, sur la scène : son match, son jour, et le temps qui reste (/decompte.js) ; la première ligne de la page.
+    // Le prochain coup d’envoi, sur la scène : son match, son jour, et le temps qui reste (/decompte.js) ; la première ligne de la page. Sans bar,
+    // c’est la phrase à dire qui le nomme ; son lien est la première ligne de la feuille.
     // Avec des bars, le prochain qu’ils annoncent, et aucun autre : la page ne laisse pas croire qu’ils en passent un qu’ils n’ont pas annoncé.
     const prochains = bars.length ? lesProchains(new Set(soirees.map((s) => s.match)), maintenant)[0] : aSuivre;
     const premier = prochains.find((m) => tableauPossible(m, { maintenant })) ?? null;
@@ -175,11 +182,13 @@ export const pagesDesArrondissements = ({ donnees, contenu, ville, debut = [], a
     // Le temps qui reste, sur le sous-bock appuyé à la pièce. j7 : pour /decompte.js, une scène de match ; il l’imprime aussitôt, et dit
     // « Commencé » pendant le match.
     const lignePremier = premier ? `<p class="prochain">${aUnePage(premier) ? `<a href="${cheminDuMatch(premier)}">${e(nomCourt(premier))}</a>` : `<strong>${e(nomCourt(premier))}</strong>`} <span>${e(capitale(quand(premier).replace(/<\/?time[^>]*>/g, '').replace(' · ', ', ')))}, ${e(premier.competition)}</span></p>` : '';
+    const aDire = !bars.length && premier ? auTelephone(premier, { textes, maintenant }) : '';
+    const pasEncore = bars.length ? '' : `${aDire && `${textes.ceSoir.scene.quelBar} `}${remplir(t.sansBar, v)}`;
     const enScene = scene({
       classe: `arrondissement${premier ? ' j7' : ''}`,
       dedans: `${titreEnLignes(lignesDuTitre(h1))}
 <div class="objet">${pieceEnMain(n, { adresse, bars: (m) => parNumero.get(m)?.length ?? 0, appuye: premier ? resteSurCarton(premier) : '' })}</div>
-${motsDeLaVille({ avant: lignePremier, phrase: textes.match.quoi, verite: bars.length ? '' : remplir(t.sansBar, v), lesBars, etat: bars.length && !ouverte ? taPlace(textes, bars) : '', marque, textes, sansBar: !bars.length })}`,
+${motsDeLaVille({ avant: aDire ? '' : lignePremier, phrase: textes.match.quoi, lesBars: lesBars || aDire, verite: pasEncore, promesse: aDire && t.bientot, etat: bars.length && !ouverte ? taPlace(textes, bars) : '', marque, textes, sansBar: !bars.length })}`,
     });
 
     // Ses bars, chacun son entrée ; sans bar, la page parle à qui en tient un (la scène a déjà dit qu’il n’y en a pas encore).
@@ -224,6 +233,8 @@ ${sommaire([['/ce-soir/', lienCeSoir], ['/matchs/', t.tousLesMatchs], [cheminDeL
         ...(bars.length ? [listeDesBars(remplir(t.titreBars, v), bars)] : []),
       ],
       piece: 'arrondissement', feuilles: FEUILLES_D_UN_ARRONDISSEMENT,
+      // places.js : après le coup d’envoi, la phrase à dire au téléphone ne demande plus « à 20:30 ».
+      scripts: enScene.includes(' data-jusqua="') ? [SCRIPT_DES_PLACES] : [],
       corps: `${enScene}
 ${feuille({
     pages: ouvrir(pages.map((p) => p.filter(Boolean).join('\n'))),

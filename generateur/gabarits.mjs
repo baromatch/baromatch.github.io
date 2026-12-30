@@ -278,9 +278,21 @@ ${guide ? `  <p class="regarder-premiers__guide">${e(t.enAttendant)} <a href="/t
 ` : ''}${surPlace ? '' : ligneDesBars}</section>`;
 };
 
-// Le fichier qui, sur « Ce soir », remplace la phrase des places une fois passée l’heure qu’elle porte (places.js).
+// places.js et decompte.js sont servis sur des pages au bord de leur budget de poids : ce qu’ils font est expliqué ici, pas dans le fichier.
+// places.js : ce qui n’est vrai qu’un temps, sur « Ce soir », la page d’un bar et celle d’un arrondissement sans bar. Ces mots portent l’heure
+// où ils cessent d’être vrais (data-jusqua) et ce qui les remplace alors (data-sinon). Un nombre de places : le passage qui l’a écrit, plus les
+// trois heures de vie de la page, puis la phrase sans nombre. Un match « Commencé » : trois heures après son coup d’envoi, « Joué ». Ce qu’on
+// demande à un bar au téléphone (au-telephone.mjs) : au coup d’envoi, « à 20:30 » devient « ce soir ». Une page restée en ligne plus
+// longtemps, parce qu’un passage n’a pas eu lieu, ne dit donc plus une chose d’il y a des heures. Des mots remplacent des mots, rien ne bouge
+// autour. Rien n’est lu ailleurs que dans la page, rien n’est envoyé, rien n’est gardé ; sans ce fichier, la page dit sa phrase telle
+// qu’écrite, avec son heure. Une page restée ouverte change à l’heure dite ; une page rouverte par « Précédent » ou revenue au premier plan
+// (onglet retrouvé, téléphone déverrouillé : un minuteur peut s’y être tu) est relue. Son minuteur n’attend pas plus de 2^31 - 1 ms
+// (24,8 jours) : au-delà, il sonnerait tout de suite, en boucle.
 export const SCRIPT_DES_PLACES = '<script src="/places.js" defer></script>';
-// Le fichier qui dit, sous l’heure du tableau, le temps qui reste avant le coup d’envoi (decompte.js) : sur toute page qui porte la ligne vide, et sur elles seules.
+// decompte.js : le temps qui reste avant le coup d’envoi, sur toute page qui porte sa ligne vide, et sur elles seules. Une phrase, ou des chiffres
+// (b, i) et leur phrase, dite une fois ; en anglais sur une page en anglais. Commencé, illisible, à plus de cent jours : pas de phrase, et les
+// chiffres redisent ce que la page disait. La scène d’un match (j7) prend le vrai jour (j0 à j14), et « eclipse » les deux heures du match, où
+// son sous-bock dit « Commencé à 20:45 ». Dans le mois d’un club, aujourd’hui (à Paris) est cerclé.
 export const SCRIPT_DU_DECOMPTE = '<script src="/decompte.js" defer></script>';
 export const LIGNE_DU_DECOMPTE_ECRITE = 'data-decompte="';
 

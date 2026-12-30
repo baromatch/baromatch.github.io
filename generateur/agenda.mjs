@@ -30,6 +30,7 @@ import { insigne, TAILLES } from './insigne.mjs';
 import { heureDeParis, jourDeParis, jourEnLettres } from './heure.mjs';
 import { echapperTexte, ecrireLeFichier, instantUtc, jourIcal, lendemain } from './ical.mjs';
 import { adresseDe, cheminDuMatch, filDAriane, pageWeb } from './jsonld.mjs';
+import { dansLOrdre } from './ordre.mjs';
 import { afficheDeLaPage } from './partage.mjs';
 import { chapitre, FEUILLE_COMMUNE, feuille, motsDeLaScene, scene, sommaire } from './scene.mjs';
 import { accorder, echapper as e, enumerer, nettoyer } from './texte.mjs';
@@ -137,7 +138,7 @@ export const fabriquerLaPageAgenda = ({ donnees, contenu, cadre, avecPresse = fa
   // puis les autres, par leur nom (21 décembre 2026 : l’ordre alphabétique mettait Angers et Auxerre en tête).
   const rang = (cle) => (LES_PLUS_SUIVIS.includes(cle) ? LES_PLUS_SUIVIS.indexOf(cle) : LES_PLUS_SUIVIS.length);
   const clubsDansLOrdre = [...resume.clubs].sort((a, b) => rang(a.cle) - rang(b.cle));
-  const deLigue1 = donnees.matchs.filter((m) => m.competition === LIGUE_1 && !m.statut && pasFini(m, maintenant)).sort((a, b) => a.debut - b.debut || a.slug.localeCompare(b.slug));
+  const deLigue1 = donnees.matchs.filter((m) => m.competition === LIGUE_1 && !m.statut && pasFini(m, maintenant)).sort(dansLOrdre);
   const prochain = deLigue1.find((m) => m.debut > maintenant) ?? null;
 
   const disque = (club) => insigne(club, { taille: TAILLES.liste, fond: FOND_DES_PAGES });
@@ -329,7 +330,7 @@ export const fabriquerLesAgendas = ({ donnees, pages, precedent = { pages: {} },
   // suivant, comme s’il venait d’être annoncé. Il s’oublie quand il sort des listes.
   const effaces = {};
   const idsVus = new Set(donnees.matchs.flatMap((m) => m.ids));
-  for (const match of [...donnees.matchs].sort((a, b) => a.debut - b.debut || a.slug.localeCompare(b.slug))) {
+  for (const match of [...donnees.matchs].sort(dansLOrdre)) {
     const dansUnAgenda = cles.has(match.domicile.cle) || cles.has(match.exterieur.cle);
     if (!dansUnAgenda && !avecFichier.has(match.slug)) continue;
     const uidAvant = match.ids.map((id) => uidParId.get(id)).find((uid) => uid && memoire[uid]);

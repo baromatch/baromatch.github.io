@@ -12,6 +12,7 @@ import { clubDuDisque, insigne, TAILLES } from './insigne.mjs';
 import { afficheDuMatch } from './deux-encres.mjs';
 import { datesDuTour, jourEnClair, lesToursAttendus } from './journee.mjs';
 import { adresseDe } from './jsonld.mjs';
+import { dansLOrdre } from './ordre.mjs';
 import { TEXTES as TEXTES_DU_PARTAGE } from './partage.mjs';
 import { encre, encreDuMatch, galet, rangs } from './scene.mjs';
 import { cheminDeLaCompetition, cheminDuClub, TEXTES_SUIVRE } from './suivre.mjs';
@@ -37,17 +38,6 @@ const nomCourt = (m) => `${m.domicile.court} – ${m.exterieur.court}`;
 const midiDe = (jour) => Date.parse(`${jour}T12:00:00Z`);
 const morceau = (instant, options) => new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', ...options }).format(instant);
 
-// ---------- L’ordre des matchs ----------
-
-// Le premier coup d’envoi d’abord ; à la même heure, un club de Paris (le site est celui de Paris), puis les clubs les plus
-// suivis en France (la liste de suivre.json, dans son ordre), puis l’ordre des adresses.
-const CLUBS_DE_PARIS = ['psg', 'paris-fc'];
-export const dansLOrdre = (suivre = TEXTES_SUIVRE) => {
-  const suivis = [...new Set([...CLUBS_DE_PARIS, ...Object.keys(suivre.clubs).filter((cle) => !cle.startsWith('_'))])];
-  const rang = (m) => Math.min(...[m.domicile, m.exterieur].map((club) => (suivis.includes(club.cle) ? suivis.indexOf(club.cle) : suivis.length)));
-  return (a, b) => a.debut - b.debut || rang(a) - rang(b) || a.slug.localeCompare(b.slug);
-};
-
 // ---------- La réponse ----------
 
 // Les tours prévus que la liste n’a pas encore (journee.mjs), de toutes les compétitions, le plus proche d’abord.
@@ -64,11 +54,6 @@ export const avecLesToursAttendus = (jours, matchs, maintenant) => {
 // compte, mais n’est pas nommé. matchs : ceux des sept jours qui se jouent ; tous : la liste entière, pour savoir quel tour manque ; jours : le premier et le dernier.
 const SUIVIS = [...Object.keys(TEXTES_SUIVRE.clubs).filter((cle) => !cle.startsWith('_')), ...TEXTES_SUIVRE.journee.dAbord];
 const rangsDe = (m) => [m.domicile.cle, m.exterieur.cle].map((cle) => SUIVIS.indexOf(cle)).filter((i) => i >= 0);
-// Le rang d’un match par son club le plus suivi (0 : le PSG) ; un match sans club suivi, après tous. francais : les seuls clubs français de la liste.
-export const rangDeSuivi = ({ francais = false } = {}) => {
-  const n = francais ? Object.keys(TEXTES_SUIVRE.clubs).filter((cle) => !cle.startsWith('_')).length : SUIVIS.length;
-  return (m) => Math.min(...rangsDe(m), n);
-};
 const lePlusAttendu = (matchs) => matchs.toSorted((a, b) => Math.min(...rangsDe(a), SUIVIS.length) - Math.min(...rangsDe(b), SUIVIS.length) || rangsDe(b).length - rangsDe(a).length || a.debut - b.debut)[0];
 const lesDeuxPlusAttendus = (matchs) => {
   const premier = lePlusAttendu(matchs);
@@ -130,7 +115,7 @@ const pile = ({ jour, matchs, attendu, adresse, nom, textes: t }) => {
 };
 
 // Des jours de Paris (« 2026-12-26 »), chacun avec ses matchs dans l’ordre ; sans liste de jours, ceux qui ont un match.
-export const parJour = (matchs, jours = [...new Set(matchs.map((m) => jourDeParis(m.debut)))].sort(), ordre = dansLOrdre()) => jours
+export const parJour = (matchs, jours = [...new Set(matchs.map((m) => jourDeParis(m.debut)))].sort(), ordre = dansLOrdre) => jours
   .map((jour) => ({ jour, matchs: matchs.filter((m) => jourDeParis(m.debut) === jour).sort(ordre) }));
 
 // Les sept piles. adresseDe(jour) : l’adresse de la pile ; auJour : le mot du premier jour (« ce soir », « aujourd’hui »).

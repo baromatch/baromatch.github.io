@@ -18,6 +18,7 @@ import { lignesDuBadge } from './badge.mjs';
 import { corpsDuBar, corpsDuBarParti, FEUILLE_DU_BAR } from './bar.mjs';
 import { listeDAttente } from './attente.mjs';
 import { appel, appelSurPlace, carteDuBar, commentCaMarche, corpsEnDeuxColonnes, enAttenteDesBars, fil, filDuSoir, insignesDeLEnTete, insignesDuMatch, ligneDeListe, ligneDeMatch, offre, page, quand, quoi, REPERE_DU_PARTAGE, statutDuMatch, atouts, SCRIPT_DES_PLACES } from './gabarits.mjs';
+import { dansLOrdre } from './ordre.mjs';
 import { afficheDeLaPage, datesEnLettres, TEXTES as TEXTES_DU_PARTAGE } from './partage.mjs';
 import { lireLEtatDeLAppli, TEXTES_DE_L_APPLI, texteSelonLEtat } from './appli.mjs';
 import { corpsDuMatch, FEUILLE_DU_MATCH } from './match.mjs';
@@ -120,7 +121,7 @@ export const grouperParLieu = (recus, barDe) => {
 };
 // Des soirées dans l’ordre de leur coup d’envoi, un match après l’autre ; pour un même match, dans l’ordre annoncé : la
 // ville, l’arrondissement, puis le nom du bar.
-const parHeureEtLieu = (a, b) => a.match.debut - b.match.debut || a.match.slug.localeCompare(b.match.slug)
+const parHeureEtLieu = (a, b) => dansLOrdre(a.match, b.match)
   || a.bar.ville.nom.localeCompare(b.bar.ville.nom, 'fr') || (a.bar.arrondissement?.numero ?? 0) - (b.bar.arrondissement?.numero ?? 0)
   || a.bar.nom.localeCompare(b.bar.nom, 'fr');
 

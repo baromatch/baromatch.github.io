@@ -157,19 +157,18 @@ Ce qui a changé depuis l’audit, et ce qui tient toujours :
 
 - **Chaque club des huit compétitions a sa page** (`/matchs/club/<club>/`), et plus seulement les huit clubs de la
   liste : 116 avec les listes du 15 décembre. **Le garde-fou S1 tient pour l’index** : seuls les huit clubs de la liste y
-  entrent sans bar (2 matchs à venir) ; les autres pages de club restent en noindex, même avec un bar, tant que le
-  propriétaire n’en décide pas autrement. Une page de club hors de la liste reste 120 jours après le dernier match du
-  club (la trêve d’été), en noindex, puis disparaît, comme la page d’un match passé (I8).
+  entrent sans bar (2 matchs à venir) ; les autres pages de club restent en noindex, même quand un bar passe un de leurs
+  matchs (depuis le 30 décembre, sauf s’il reçoit leurs supporters : l’ajout plus bas). Une page de club hors de la liste
+  reste 120 jours après le dernier match du club (la trêve d’été), en noindex, puis disparaît, comme la page d’un match
+  passé (I8).
 - **Chaque arrondissement de Paris a sa page** (`/regarder-le-match/paris/11e/`). Elle n’entre dans l’index qu’à partir
   de deux bars publiés dans l’arrondissement (un seul bar : sa fiche, pas un choix), et son titre ne dit « Bars foot »
   qu’avec un vrai bar. Avec des bars, elle ne montre que leurs soirées (la semaine entière est sur `/matchs/`) : le test
   des 60 % porte aussi sur deux arrondissements indexables, dans le pire cas (leurs bars annoncent les mêmes soirées).
 - **T1** : avec un vrai bar de Paris, le titre d’une page de club dit « Où regarder les matchs du PSG à Paris » ; avec
   des bars d’ailleurs seulement, « … dans un bar » ; sans bar, toujours « quand ».
-- **Toutes les pages de club dans Google ?** Décidé par le maestro adjoint, par délégation du propriétaire
-  (15 déc.) : pas maintenant. Une autre page de club n’entrera dans Google que par une PR à part, après le premier bar
-  publié, et seulement si elle montre un vrai bar publié qui diffuse un de ses matchs et au moins 2 matchs à venir ;
-  cette PR passe le test des 60 % au pire cas sur toutes les pages indexables.
+- **Toutes les pages de club dans Google ?** Non : la page d’un autre club s’ouvre quand un vrai bar publié reçoit ses
+  supporters, et pas avant (l’ajout du 30 décembre, plus bas, remplace la réponse du 15).
 - **Le plan du site** ne reçoit que les pages indexables, comme avant : aucune nouvelle page tant qu’aucun bar n’est
   publié. La prudence du passage (« jamais plus de la moitié des pages supprimées d’un coup ») ne compte pas ces pages
   dans son total, pour garder le même seuil sur les pages des matchs.
@@ -213,3 +212,23 @@ réponse est en mots, au premier écran d’un téléphone, avant tout défileme
   jamais été ouverte attend toujours ses 2 matchs.
 - **À faire** : avec les listes d’aujourd’hui, la Liga n’a plus de match après le 11 janvier, la Serie A après le 24, les coupes d’Europe après le
   28. Leurs pages restent ouvertes, mais presque vides : il leur faut les journées suivantes dans la liste, l’heure « à confirmer » s’il le faut.
+
+## Ajout du 30 décembre 2026 : un seul vrai bar suffit
+
+Le propriétaire, le 30 décembre 2026, à « Un seul vrai bar suffit pour ouvrir à Google les pages de ses matchs et de son
+club ? » : « Oui un seul bar suffit ». Il en fallait deux pour un match, et aucun bar n’ouvrait la page d’un club hors de
+la liste. Ce que son oui couvre, et rien de plus :
+
+- **La page en français de chaque match qu’il diffuse** (`SEUILS.barsParMatch`, dans `generateur/pages.mjs`).
+- **La page du club dont il reçoit les supporters** (`generateur/clubs.mjs`), avec au moins 2 matchs à venir, comme les
+  autres. Le club d’en face reste fermé.
+- **Encore fermés à un seul bar** : son arrondissement, et les pages en anglais de ses matchs (deux bars, comme avant).
+- **Dans les deux sens** : le bar parti, ou le match retiré, les pages se referment au passage d’après. Un match reporté
+  ou annulé sort du plan du site, et n’ouvre plus la page du club. Le jour où le bar vient et le jour où il s’en va sont
+  dans `tests/un-seul-bar.spec.mjs`.
+
+Deux matchs du même bar se ressemblaient trop : les pages ont donc été allégées avant d’ouvrir la règle (« Ta soirée,
+heure par heure » sur les seules pages sans bar, un formulaire plus court, les deux prochains matchs de chaque club au
+lieu de six). Et si deux pages de match partagent encore 60 % de leurs mots, une seule s’ouvre, celle du match le plus
+proche ; l’autre attend son tour (`generateur/jumelles.mjs`). Cela arrive quand la liste des matchs s’épuise, ou à un bar
+qui passe plusieurs matchs à la même heure. Le journal du passage le dit : « Page gardée hors de Google ».

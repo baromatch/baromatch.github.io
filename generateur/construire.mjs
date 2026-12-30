@@ -39,6 +39,9 @@ const SEUIL_DE_PRUDENCE = 10;
 // Au-delà de ce nombre de bars publiés (ou de matchs à venir déjà publiés), en perdre plus de la moitié d’un coup
 // arrête le passage : une liste tronquée ne fait pas basculer le site. En dessous (deux bars), rien ne bloque.
 const SEUIL_DES_LISTES = 4;
+// Plus une seule soirée : une panne, si au moins deux bars annonçaient le même match. Un bar seul a le droit de retirer sa seule soirée :
+// ses pages, ouvertes à Google par lui seul (pages.mjs, SEUILS), se referment alors au passage suivant et ne le nomment plus.
+const BARS_POUR_UNE_PANNE = 2;
 // Les sortes de pages hors du total de la prudence (ci-dessous) : les clubs (clubs.mjs) et les arrondissements
 // (quartiers.mjs).
 const HORS_DU_COMPTE = new Set(['club', 'arrondissement']);
@@ -49,7 +52,7 @@ export const verifierLesListes = ({ precedent, donnees, maintenant }) => {
   const entrees = Object.values(precedent.pages ?? {}).filter((p) => p.memoire);
   const barsConnus = entrees.filter((p) => p.type === 'bar' && p.memoire.id && !p.memoire.disparu).map((p) => p.memoire.id);
   const matchsConnus = entrees.filter((p) => p.type === 'match' && Date.parse(p.memoire.debut) > maintenant);
-  const avecSoirees = matchsConnus.some((p) => p.indexable);
+  const avecSoirees = matchsConnus.some((p) => new Set(p.bars).size >= BARS_POUR_UNE_PANNE);
   const barsRecus = new Set([...donnees.bars.map((b) => b.id), ...donnees.ecartes.map((b) => b.id)]);
   const idsDesMatchs = new Set(donnees.matchs.flatMap((m) => m.ids));
   const barsPerdus = barsConnus.filter((id) => !barsRecus.has(id));

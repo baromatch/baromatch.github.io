@@ -37,8 +37,13 @@ export const CONSERVATION_MS = 30 * JOUR_MS;
 // Les seuils d’indexation, contre les pages minces : en dessous, la page existe (lisible, utile au visiteur) mais
 // porte noindex et reste hors du plan du site. Les bars comptés sont les vrais bars publiés (bars-publies.json).
 export const SEUILS = {
-  // Une page de match : au moins 2 bars qui le diffusent (un seul bar, c’est une fiche, pas une page de choix).
-  barsParMatch: 2,
+  // Une page de match : un seul vrai bar qui le diffuse suffit (le propriétaire, le 30 décembre 2026 : « Oui un seul bar suffit » ; il en
+  // fallait deux). La question « où le voir ? » y a sa réponse entière : un bar, comment y aller, l’heure. La page du club dont ce bar reçoit
+  // les supporters s’ouvre avec elle (clubs.mjs). Le bar parti, ou le match retiré, elles se referment au passage d’après. De deux pages de
+  // match trop pareilles, une seule s’ouvre (jumelles.mjs).
+  barsParMatch: 1,
+  // La même page en anglais (anglais.mjs) en attend toujours deux : d’un match à l’autre du même bar, ses mots changent trop peu.
+  barsParMatchEnAnglais: 2,
   // Une page de ville : avec un guide écrit (villes.json), dès son premier bar ; sans guide, à partir de 3 bars.
   barsParVilleAvecGuide: 1,
   barsParVilleSansGuide: 3,
@@ -242,16 +247,23 @@ export const fabriquerLesPages = ({
         `${nom}, ${dateCourte(match.debut)} : où regarder le match — Baromatch`, `${nom}, ${dateCourte(match.debut)} : où regarder le match`,
         `${nom} : où regarder le match — Baromatch`, `${nom} : où regarder le match`)
       : titre(`${nom}, ${jourEnLettres(match.debut)} — Baromatch`, `${nom}, ${dateCourte(match.debut)} — Baromatch`, `${nom}, ${jourEnLettres(match.debut)}`, nom);
-    const desc = soirees.length
+    // Un seul bar : son nom et son quartier (« 1 bar le diffuse : les adresses » n’allait pas) ; à partir de deux, leur nombre.
+    const bar = soirees.length === 1 ? soirees[0].bar : null;
+    const desc = match.statut
+      // Reporté ou annulé, avec ou sans bar : ce qui lui arrive ; ni « encore », ni « un bar le diffuse ».
       ? description(
-        `${nom} (${match.competition}), ${quandCourt(match)}. ${accorder(soirees.length, 'bar')} le ${soirees.length > 1 ? 'diffusent' : 'diffuse'} sur Baromatch, à ${enumerer(villesDuMatch)} : les adresses et l’heure.`,
-        `${nom}, ${quandCourt(match)}. ${accorder(soirees.length, 'bar')} le ${soirees.length > 1 ? 'diffusent' : 'diffuse'} sur Baromatch : les adresses et l’heure.`,
+        `${nom} (${match.competition}), ${quandCourt(match)} : ${textes.match[match.statut].toLowerCase()}. Les prochains matchs des deux clubs, à l’heure de Paris.`,
+        `${nom}, ${quandCourt(match)} : ${textes.match[match.statut].toLowerCase()}. Les prochains matchs des deux clubs.`,
       )
-      : match.statut
-        // Reporté ou annulé, sans bar : le statut, pas « encore ».
+      : bar
         ? description(
-          `${nom} (${match.competition}), ${quandCourt(match)} : ${textes.match[match.statut].toLowerCase()}. Les prochains matchs des deux clubs, à l’heure de Paris.`,
-          `${nom}, ${quandCourt(match)} : ${textes.match[match.statut].toLowerCase()}. Les prochains matchs des deux clubs.`,
+          `${nom} (${match.competition}), ${quandCourt(match)}. ${bar.nom} le diffuse, à ${bar.quartier} : l’adresse et l’heure.`,
+          `${nom}, ${quandCourt(match)}. ${bar.nom} le diffuse, à ${bar.quartier} : l’adresse et l’heure.`,
+          `${nom}, ${quandCourt(match)}. 1 bar le diffuse sur Baromatch, à ${bar.quartier} : l’adresse et l’heure.`,
+        )
+        : soirees.length ? description(
+          `${nom} (${match.competition}), ${quandCourt(match)}. ${accorder(soirees.length, 'bar')} le diffusent sur Baromatch, à ${enumerer(villesDuMatch)} : les adresses et l’heure.`,
+          `${nom}, ${quandCourt(match)}. ${accorder(soirees.length, 'bar')} le diffusent sur Baromatch : les adresses et l’heure.`,
         )
         // Sans bar : d’abord ce que la page donne (le jour, l’heure, l’agenda, les prochains matchs), puis qu’aucun bar ne
         // l’annonce encore (21 décembre 2026 : l’aperçu d’un lien partagé commençait par le manque).
@@ -397,10 +409,11 @@ ${enPli(commentCaMarche(textes, marque))}
     ville.resume = ville.bars.length
       ? `${accorder(ville.bars.length, 'bar')} de ${nomVille} ${ville.bars.length > 1 ? 'diffusent' : 'diffuse'} le match sur Baromatch${quartiers.length ? ` (${enumerer(quartiers)})` : ''}.`
       : '';
+    const adresses = ville.bars.length > 1 ? 'les adresses' : 'l’adresse';
     const desc = ville.bars.length
       ? description(
-        `${ville.resume} ${ville.guide ? 'Les prochaines soirées, les adresses et le guide des soirs de match.' : 'Les prochaines soirées et les adresses.'}`,
-        `${accorder(ville.bars.length, 'bar')} de ${nomVille} ${ville.bars.length > 1 ? 'diffusent' : 'diffuse'} le match sur Baromatch : les prochaines soirées et les adresses.`,
+        `${ville.resume} ${ville.guide ? `Les prochaines soirées, ${adresses} et le guide des soirs de match.` : `Les prochaines soirées et ${adresses}.`}`,
+        `${accorder(ville.bars.length, 'bar')} de ${nomVille} ${ville.bars.length > 1 ? 'diffusent' : 'diffuse'} le match sur Baromatch : les prochaines soirées et ${adresses}.`,
       )
       : description(ville.guide.accroche, `Où regarder le match à ${nomVille} : le guide des soirs de match, et les bars de la ville dès qu’ils sont sur Baromatch.`);
     // La FAQ commence par une question vraie, faite des données : Baromatch est-il dans cette ville, et l’appli.

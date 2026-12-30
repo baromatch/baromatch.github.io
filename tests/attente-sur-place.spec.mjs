@@ -68,7 +68,10 @@ test('un match, « Ce soir », la semaine, un club, une compétition : un seul f
       const cle = `${nom} ${p.chemin}`;
       expect(p.contenu.match(/<form\b/g), cle).toHaveLength(1);
       expect(p.contenu, cle).toContain(`<form class="attente" id="attente" action="${ENVOI_DE_LA_LISTE}" method="POST">`);
-      expect(blocs(p.contenu), cle).toEqual(deParis);
+      // La page d’un match qu’un bar annonce a le formulaire court : son premier écran a déjà dit que l’appli n’est pas ouverte.
+      const courte = p.type === 'match' && p.barsNommes.length > 0;
+      if (courte) expect(texteVisible(`<body>${principal(p).split('id="titre-attente"')[0]}</body>`), cle).toMatch(/On t’écrit quand (?:elle|l’appli) ouvre/);
+      expect(blocs(p.contenu), cle).toEqual(courte ? [deParis[0], 'absent', deParis[2]] : deParis);
       for (const champ of champsCaches) expect(p.contenu.match(champ)?.[0], cle).toBe(ACCUEIL.match(champ)?.[0]);
       // Paris choisi d’avance, comme sur l’accueil : Baromatch y arrive d’abord.
       expect([...p.contenu.matchAll(/name="ville" value="(\w+)" checked/g)].map((m) => m[1]), cle).toEqual(['Paris']);
@@ -81,8 +84,8 @@ test('un match, « Ce soir », la semaine, un club, une compétition : un seul f
       // Avant d’envoyer, le fan sait que l’inscription part chez Formspree, et qu’il verra sa page.
       expect(texteVisible(`<body>${formulaire}</body>`), cle).toContain('L’inscription part chez Formspree, notre prestataire aux États-Unis, qui affiche ensuite sa propre page de confirmation.');
       expect(formulaire, cle).toContain('<button class="attente__bouton" type="submit" aria-describedby="attente-envoi">');
-      // Sous le bouton, dans l’ordre : ce qu’on fait de l’adresse, où en est l’appli, chez qui l’inscription part.
-      expect([...formulaire.split('</button>')[1].matchAll(/<p class="(attente__\w+)"/g)].map((m) => m[1]), cle).toEqual(['attente__note', 'attente__plateformes', 'attente__envoi']);
+      // Sous le bouton, dans l’ordre : ce qu’on fait de l’adresse, où en est l’appli (si la page ne l’a pas dit), chez qui l’inscription part.
+      expect([...formulaire.split('</button>')[1].matchAll(/<p class="(attente__\w+)"/g)].map((m) => m[1]), cle).toEqual(['attente__note', ...(courte ? [] : ['attente__plateformes']), 'attente__envoi']);
       expect(formulaire, cle).toContain('<p class="attente__envoi" id="attente-envoi">');
       // Le navigateur vérifie l’adresse : aucun script n’est là pour le faire.
       expect(formulaire, cle).toMatch(/<input class="attente__champ" id="attente-mail" name="email" type="email"[^>]* required>/);
@@ -136,6 +139,20 @@ test('sans bar publié, la liste du fan suit « Baromatch cherche ses premiers b
   const ceSoir = principal(sites.scenario.pages.find((p) => p.type === 'ce-soir'));
   expect(ceSoir).toMatch(/<section class="[^"]*\bregarder-attente" aria-labelledby="titre-attente">\n  <h2 id="titre-attente">Préviens-moi quand Baromatch arrive<\/h2>/);
   expect(ceSoir.indexOf('id="titre-attente"')).toBeLessThan(ceSoir.indexOf('id="titre-comment"'));
+});
+
+// Le formulaire court dit une fois ce que l’autre dit ville par ville (generateur/jumelles.mjs : c’est ce que deux matchs du même bar
+// répétaient le plus) ; un bar ailleurs qu’à Paris, et chaque ville reprend sa phrase.
+test('le formulaire de la page d’un match qu’un bar annonce : une phrase pour toutes les villes sans date, tant que les bars sont à Paris', async () => {
+  const parisSeul = await construireEnMemoire({ source: `scenario:${SCENARIO}`, maintenant: MAINTENANT_DU_SCENARIO, racine, contenu: { ...contenuDuScenario(), publies: ['b-comptoir'] } });
+  const phrases = (p) => [...p.contenu.matchAll(/<p class="attente__date[^"]*"[^>]*>([^<]*)<\/p>/g)].map((m) => m[1]);
+  const [avecBar, sansBar] = [true, false].map((oui) => parisSeul.pages.filter((p) => p.type === 'match' && p.partage && (p.barsNommes.length > 0) === oui));
+  expect([avecBar.length > 0, sansBar.length > 0]).toEqual([true, true]);
+  for (const p of avecBar) expect(phrases(p), p.chemin).toEqual(['Pas de date hors de Paris. On t’écrit seulement si Baromatch y arrive.']);
+  for (const p of sansBar) expect(phrases(p), p.chemin).toHaveLength(4);
+  // Le scénario a un bar à Lyon et un hors des villes de la liste : leurs phrases tombent, il reste Marseille et Lille.
+  const avecLyon = sites.scenario.pages.find((p) => p.chemin === '/matchs/psg-ol-2026-10-25/');
+  expect(phrases(avecLyon).map((x) => x.split('.')[0])).toEqual(['Pas de date pour Marseille', 'Pas de date pour Lille']);
 });
 
 // Le test des 60 % (tests/suivre.spec.mjs) tient pour les clubs et les compétitions, qui n’ont pas le formulaire. Quand
@@ -194,6 +211,24 @@ test.describe('dans le navigateur', () => {
   test.afterAll(async () => {
     await site?.serveur?.arreter();
     if (site) rmSync(site.dossier, { recursive: true, force: true });
+  });
+
+  test('la page d’un match qu’un bar annonce : une autre ville que Paris choisie, sa phrase s’affiche ; Paris, elle se cache', async ({ page }) => {
+    const { pages } = await construireEnMemoire({ source: `scenario:${SCENARIO}`, maintenant: MAINTENANT_DU_SCENARIO, racine, contenu: { ...contenuDuScenario(), publies: ['b-comptoir'] } });
+    const p = pages.find((x) => x.chemin === '/matchs/psg-barca-2026-10-24/');
+    // Les feuilles de style du site d’exemple, sous la page de ce match.
+    await page.route(`${site.serveur.adresse}${p.chemin}`, (route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body: p.contenu }));
+    await page.goto(`${site.serveur.adresse}${p.chemin}`);
+    const phrase = page.locator('#attente .attente__date');
+    await expect(phrase).toHaveCount(1);
+    await expect(phrase).toBeHidden();
+    for (const ville of ['Lyon', 'Lille', 'Autre']) {
+      await page.locator('#attente .attente__ville', { hasText: ville }).click();
+      await expect(phrase, ville).toBeVisible();
+      await expect(phrase, ville).toHaveText('Pas de date hors de Paris. On t’écrit seulement si Baromatch y arrive.');
+    }
+    await page.locator('#attente .attente__ville', { hasText: 'Paris' }).click();
+    await expect(phrase).toBeHidden();
   });
 
   for (const [chemin, ville] of [[MATCH, 'Lyon'], [CE_SOIR, 'Paris']]) {

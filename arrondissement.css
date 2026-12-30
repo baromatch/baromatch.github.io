@@ -29,18 +29,17 @@
 .halo { fill: #FFE7C2; stroke: #FFE3B8; stroke-width: 54; stroke-linejoin: round; opacity: 0.62; filter: blur(24px); }
 .tenue--allumee .place { fill: #FFF1D6; opacity: 1; }
 .tenue--allumee .portee { opacity: 0; }
-.tenue--allumee .l1 { stop-color: #7D6F5C; }
-.tenue--allumee .l2 { stop-color: #5E5243; }
-.tenue--allumee .fibres { opacity: 0.4; }
+.tenue--allumee .l1 { stop-color: #FFF6E3; }
+.tenue--allumee .l2 { stop-color: #F0DDBB; }
 .tenue--allumee .tranche use:nth-child(odd) { fill: #C9A477; }
 .tenue--allumee .tranche use:nth-child(even) { fill: #A8875F; }
 .tenue--allumee .tranche use:nth-child(1) { fill: #FFF3DC; }
 .tenue--allumee .tranche use:nth-child(2) { fill: #F4D9AE; }
 .tenue--allumee .tranche use:nth-child(3) { fill: #E5C594; }
 .tenue--allumee .rebord { fill: #C5B08F; }
-.tenue--allumee .paroi { fill: #E9C793; }
-.tenue--allumee .strate { fill: #F7DFB6; }
-.tenue--allumee .fond { fill: #FFF7E6; }
+.tenue--allumee .paroi { fill: #6B5335; }
+.tenue--allumee .strate { fill: #B08A58; }
+.tenue--allumee .fond { fill: #14151F; }
 .tenue .lueurs { fill: #EBD3A8; stroke: none; opacity: 0.72; filter: blur(2.5px); }
 .voisins .est-allume text { fill: #14151F; }
 /* La scène */
@@ -79,11 +78,30 @@
 .prochain a { position: relative; }
 .prochain a::after { content: ""; position: absolute; inset: -12px 0; }
 .prochain :is(a, strong) { display: block; margin-bottom: 3px; color: var(--blanc-nuit); font-size: 1.3125rem; font-weight: 800; font-stretch: 86%; line-height: 1.02; letter-spacing: -0.02em; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+/* Avec ses bars, la pièce prend la place que leur papier lui laisse, une station au nom long sur deux lignes comprise : le bouton tient dans
+   l’écran, la ligne d’en dessous peut le quitter. --plein : la hauteur où la pièce est assez grande. */
+@media (max-width: 719.98px) {
+  .p-arrondissement .scene__fixe:has(.chez) { min-height: max(100svh - var(--peche), min(var(--plein, 0px), 100svh + 30px)); }
+  .p-arrondissement .scene__fixe:has(.chez__bar + .chez__bar) { --plein: 850px; }
+  .p-arrondissement .scene__fixe:has(.chez) > .objet { min-height: 76px; }
+  .p-arrondissement .scene__fixe:has(.chez) .reste { --l: clamp(54px, 56cqh, 156px); }
+}
 @media (max-width: 719.98px) and (max-height: 830px) {
   .p-arrondissement .scene__fixe > .objet { min-height: 158px; }
+  .p-arrondissement .scene__fixe:has(.chez) { --plein: 700px; }
+  .p-arrondissement .scene__fixe:has(.chez__bar + .chez__bar) { --plein: 740px; --grand: 10.4svh; }
+  .p-arrondissement .scene__fixe:has(.chez__tous) { --grand: 8.8svh; }
+  .p-arrondissement .titre__h { --haut: var(--grand, 12.4svh); }
+  .p-arrondissement .scene__mots:has(.chez) { padding-top: 12px; }
+  .p-arrondissement .scene__mots:has(.chez__tous) { gap: 5px; padding-top: 4px; }
+  .p-arrondissement .scene__mots:has(.chez__tous) > .prochain { margin-bottom: 0; }
+  .p-arrondissement .scene__mots:has(.chez__tous) .scene__bouton { margin-top: 2px; }
 }
+/* Ses bars, sur un papier (chez.css) : la largeur de l’écran au téléphone */
+.p-arrondissement .chez { justify-self: stretch; }
 @media (min-width: 900px) {
   .p-arrondissement .scene__fixe > .objet { align-self: stretch; justify-self: stretch; }
+  .p-arrondissement .chez { justify-self: start; min-width: 21rem; }
 }
 /* Le mouvement : la caméra a plongé vers la pièce touchée (son centre sur le plan), la voici dans la main */
 @media (prefers-reduced-motion: no-preference) {

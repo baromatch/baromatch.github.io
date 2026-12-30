@@ -13,6 +13,7 @@ import { preparer } from './donnees.mjs';
 import { fabriquerLaFeuilleDuPatron } from './feuille-du-patron.mjs';
 import { fabriquerLaPagePourTonSite } from './pour-ton-site.mjs';
 import { lireLeCadre } from './cadre.mjs';
+import { fermerLesJumelles } from './jumelles.mjs';
 import { controlerLaPage } from './controle.mjs';
 import { lireLaMesure } from './mesure.mjs';
 import { fabriquerLesPages } from './pages.mjs';
@@ -73,6 +74,8 @@ export const construireEnMemoire = async ({
   const feuilleDuPatron = fabriquerLaFeuilleDuPatron({ donnees, contenu, cadre, avecPresse, qr });
   pages.push(...feuilleDuPatron.pages);
   avertissements.push(...feuilleDuPatron.avertissements);
+  // De deux pages de match trop pareilles, une seule s’ouvre à Google (jumelles.mjs) : avant le contrôle, qui lit la page telle qu’elle sera.
+  avertissements.push(...fermerLesJumelles(pages));
 
   const vocabulaire = chargerLeVocabulaire();
   const offres = donnees.soirees.map((s) => s.offre?.titre).filter(Boolean);

@@ -2,8 +2,8 @@
 // /matchs/club/<club>/, et pas seulement les huit clubs de la liste. Sur la copie enregistrée des listes publiques
 // (aucun bar publié : la réalité d’aujourd’hui) et sur le scénario inventé (de vrais bars) :
 // - une page pour chaque club d’un match à venir d’une compétition suivie, jamais pour une sélection nationale ;
-// - seul un club de la liste entre dans l’index (avec 2 matchs à venir) ; sans bar, la page dit « quand », avec un bar
-//   de Paris « où regarder … à Paris » ;
+// - seul un club de la liste entre dans l’index (avec 2 matchs à venir), et celui dont un vrai bar reçoit les supporters
+//   (tests/un-seul-bar.spec.mjs) ; sans bar, la page dit « quand », avec un bar de Paris « où regarder … à Paris » ;
 // - son nom (« d’Arsenal », « du Havre », « de l’Inter »), son insigne à ses couleurs (jamais une image d’écusson) ;
 // - la page d’un club reste quand il n’a plus de match (l’état la garde, 120 jours après son dernier match), en
 //   noindex, et le dit ;
@@ -164,15 +164,15 @@ test('aujourd’hui, sans aucun bar publié : les huit clubs de la liste dans l�
   expect(h1De(pageDe(capture, '/matchs/club/sturm-graz/'))).toBe('Le prochain match du SK Sturm Graz');
 });
 
-test('un club hors de la liste reste hors de l’index, même avec un vrai bar ; son titre dit alors où', () => {
-  // Le Havre : deux matchs à venir, diffusés par un bar de Paris (le 10e) et un bar de Rennes.
+test('un club hors de la liste reste hors de l’index quand un vrai bar passe ses matchs sans recevoir ses supporters ; son titre dit alors où', () => {
+  // Le Havre : deux matchs à venir, diffusés par un bar de Paris (le 10e) et un bar de Rennes ; aucun ne dit recevoir ses supporters.
   const havre = pageDe(scenario, '/matchs/club/le-havre/');
   expect(havre.indexable).toBe(false);
   expect(robotsDe(havre)).toBe('noindex');
   expect(havre.titre).toBe('Où regarder les matchs du Havre dans un bar à Paris');
   expect(havre.contenu).toContain('<a href="/bar/le-comptoir-du-canal-paris-10/">Le Comptoir du Canal</a>');
   expect(havre.contenu).toContain('<p class="regarder-carte__lieu">Paris 10e · 5 Quai de Valmy, 75010 Paris</p>');
-  // Avec un bar publié, aucune page de club hors de la liste n’est indexable.
+  // Aucun bar du scénario ne reçoit les supporters d’un club hors de la liste : aucune de leurs pages n’est indexable.
   expect(scenario.pages.filter((p) => p.type === 'club' && p.indexable).map((p) => p.cle).sort()).toEqual(['nice', 'ol', 'om', 'psg']);
   // Des bars d’ailleurs seulement : « dans un bar », jamais « à Paris ».
   expect(pageDe(scenario, '/matchs/club/nice/').titre).toBe('Où regarder les matchs de Nice dans un bar — Baromatch');

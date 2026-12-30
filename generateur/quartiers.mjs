@@ -5,12 +5,12 @@
 //   ce soir, puis les prochains des clubs de la ville, comme sur sa page ; et toujours le lien vers la semaine entière ;
 // - sans bar, la page le dit, sans rien inventer : aucun bar posé, aucun chiffre, la liste d’attente de l’appli et la ligne
 //   des patrons ;
-// - la scène : la pièce de l’arrondissement soulevée du plan, son numéro découpé dedans (ville-en-carton.mjs), et le prochain
-//   coup d’envoi avec le temps qui reste ;
+// - la scène : la pièce de l’arrondissement soulevée du plan, son numéro découpé dedans (ville-en-carton.mjs), le prochain
+//   coup d’envoi avec le temps qui reste, et ses bars par leur nom, avec leur métro, comme sur la page d’un match (chezEux) ;
 // - les vingt numéros, comme une page de calendrier : celui de la page entouré, ses vrais voisins à l’encre pleine, chacun vers
 //   sa page, avec son nombre de bars quand il en a ; puis une ligne vers chaque voisin qui a des bars.
 // L’index : à partir de BARS_POUR_L_INDEX bars publiés dans l’arrondissement (un seul bar, c’est sa fiche, pas un
-// choix : la même règle que la page d’un match). En dessous, la page existe, utile au visiteur, en noindex, hors du plan
+// choix ; la page d’un match, elle, s’ouvre dès le premier : SEUILS, pages.mjs). En dessous, la page existe, utile au visiteur, en noindex, hors du plan
 // du site : vingt pages qui ne diraient que « pas encore de bar » et la même semaine seraient presque identiques. Son
 // titre ne dit « Bars foot » qu’avec un vrai bar. Le passage qui publie le deuxième bar d’un arrondissement l’ouvre à
 // Google, sans rien changer à la main.
@@ -22,7 +22,7 @@ import { DESCRIPTION_MAX, DESCRIPTION_MIN, TITRE_MAX } from './bornes.mjs';
 import { DOSSIER_GENERATEUR } from './contenu.mjs';
 import { DUREE_MATCH_MS, JOUR_MS } from './donnees.mjs';
 import { listeDAttente } from './attente.mjs';
-import { carteDuBar, commentCaMarche, fil, quand } from './gabarits.mjs';
+import { carteDuBar, chezEux, commentCaMarche, fil, quand, taPlace } from './gabarits.mjs';
 import { heureDuJour, jourDeParis } from './heure.mjs';
 import { cheminDeLaVille, cheminDuMatch, filDAriane, listeDesBars, pageWeb } from './jsonld.mjs';
 import { feuille, lieux, rangDuMatch, rangs, resteSurCarton, scene, sommaire, titreEnLignes } from './scene.mjs';
@@ -167,6 +167,11 @@ export const pagesDesArrondissements = ({ donnees, contenu, ville, debut = [], a
     // Avec des bars, le prochain qu’ils annoncent, et aucun autre : la page ne laisse pas croire qu’ils en passent un qu’ils n’ont pas annoncé.
     const prochains = bars.length ? lesProchains(new Set(soirees.map((s) => s.match)), maintenant)[0] : aSuivre;
     const premier = prochains.find((m) => tableauPossible(m, { maintenant })) ?? null;
+    // Ses bars, par leur nom : d’abord ceux qui passent les prochains matchs, puis les autres.
+    const parLeurNom = [...new Set([...soirees.map((s) => s.bar), ...bars])].map((bar) => ({ bar }));
+    // Leur nombre, et, quand c’est vrai de tous, qu’ils passent le match écrit au-dessus.
+    const tousLePassent = premier && bars.every((b) => soirees.some((s) => s.bar === b && s.match === premier));
+    const lesBars = bars.length ? chezEux(parLeurNom, textes, { titre: remplir(tousLePassent ? t.ilsLeDiffusent : plusieurs ? t.barsIciPluriel : t.barsIci, v), tous: remplir(t.tous, { arr, bars: '{bars}' }) }) : '';
     // Le temps qui reste, sur le sous-bock appuyé à la pièce. j7 : pour /decompte.js, une scène de match ; il l’imprime aussitôt, et dit
     // « Commencé » pendant le match.
     const lignePremier = premier ? `<p class="prochain">${aUnePage(premier) ? `<a href="${cheminDuMatch(premier)}">${e(nomCourt(premier))}</a>` : `<strong>${e(nomCourt(premier))}</strong>`} <span>${e(capitale(quand(premier).replace(/<\/?time[^>]*>/g, '').replace(' · ', ', ')))}, ${e(premier.competition)}</span></p>` : '';
@@ -174,7 +179,7 @@ export const pagesDesArrondissements = ({ donnees, contenu, ville, debut = [], a
       classe: `arrondissement${premier ? ' j7' : ''}`,
       dedans: `${titreEnLignes(lignesDuTitre(h1))}
 <div class="objet">${pieceEnMain(n, { adresse, bars: (m) => parNumero.get(m)?.length ?? 0, appuye: premier ? resteSurCarton(premier) : '' })}</div>
-${motsDeLaVille({ avant: lignePremier, phrase: textes.match.quoi, verite: bars.length ? remplir(plusieurs ? t.barsIciPluriel : t.barsIci, v) : remplir(t.sansBar, v), marque, textes, sansBar: !bars.length })}`,
+${motsDeLaVille({ avant: lignePremier, phrase: textes.match.quoi, verite: bars.length ? '' : remplir(t.sansBar, v), lesBars, etat: bars.length && !ouverte ? taPlace(textes, bars) : '', marque, textes, sansBar: !bars.length })}`,
     });
 
     // Ses bars, chacun son entrée ; sans bar, la page parle à qui en tient un (la scène a déjà dit qu’il n’y en a pas encore).

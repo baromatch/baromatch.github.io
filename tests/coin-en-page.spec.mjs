@@ -216,6 +216,14 @@ test.describe('la liste des horaires reste à sa page', () => {
     expect(liens(page(await sansBar(), FR).contenu)).toContain(LISTE_FR);
   });
 
+  test('en français, dès le premier vrai bar, sa ligne mène à celle-ci : c’est là que le bar a son nom au premier écran', async () => {
+    const saLigne = (p) => liens(p.contenu.match(/<a [^>]*>[^<]*(?:bar annonce|bars annoncent) au moins un[^<]*<\/a>/)?.[0] ?? '');
+    expect(saLigne(page(await unBar(), LISTE_FR))).toEqual([FR]);
+    expect(liens(page(await sansBar(), LISTE_FR).contenu), 'fermée à Google, elle attend son premier bar').not.toContain(FR);
+    // Un bar d’une autre ville n’est pas sur la page de Paris : la ligne descend jusqu’à lui.
+    expect(saLigne(page(await siteDu('lyon', [['lyon', 'Fulham', 'Arsenal']]), LISTE_FR))).toEqual(['#titre-bars']);
+  });
+
   test('les deux pages d’une langue ne se répètent pas : moins de soixante pour cent en commun, sans bar comme avec', async () => {
     for (const site of [await sansBar(), await troisBars()]) {
       for (const [langue, chemin, liste] of LANGUES) expect(ressemblance(...[chemin, liste].map((c) => suitesDeCinqMots(page(site, c).contenu))), langue).toBeLessThan(RESSEMBLANCE_MAX);

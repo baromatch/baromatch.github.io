@@ -8,6 +8,7 @@ import { fabriquerLaPageAgenda } from './agenda.mjs';
 import { CHEMIN_DE_LA_FEUILLE_DU_PATRON, fabriquerLesAffiches, feuilleDuPatronEcrite, lienVersLAffiche, lienVersLAfficheDeLaSemaine } from './affiche.mjs';
 import { fabriquerLesPagesAnglaises, lierLesLangues } from './anglais.mjs';
 import { fabriquerCeSoir, placesEnMots } from './ce-soir.mjs';
+import { fabriquerLeCoin } from './coin-en-page.mjs';
 import { chargerLeContenu, RACINE } from './contenu.mjs';
 import { preparer } from './donnees.mjs';
 import { fabriquerLaFeuilleDuPatron } from './feuille-du-patron.mjs';
@@ -62,6 +63,8 @@ export const construireEnMemoire = async ({
   // (clubs.mjs, et ceux que l’état garde : anciens) et chaque compétition de la liste (suivre.mjs), leurs matchs à venir
   // et les vrais bars qui les diffusent.
   pages.push(...fabriquerLesPagesSuivies({ donnees, contenu, cadre, avecPresse, pages, anciens, images }));
+  // « La Premier League dans un bar à Paris » (sa version anglaise : anglais.mjs).
+  pages.push(fabriquerLeCoin({ donnees, contenu, cadre, avecPresse, pages, anciens, images }));
   // « Ton club dans ton agenda » (/agenda/) : la page ; ses fichiers d’agenda s’écrivent à côté (construire.mjs).
   pages.push(fabriquerLaPageAgenda({ donnees, contenu, cadre, avecPresse, images }));
   // Les affiches à imprimer (affiche.mjs), seulement avec l’encodeur des QR codes (qr.mjs) : sinon, aucune.

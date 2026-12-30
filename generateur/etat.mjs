@@ -42,7 +42,7 @@ export const empreinte = (texte) => createHash('sha256').update(texte).digest().
 // qu’un jour (« Rien au programme. », « Horaires relevés le lundi 28 décembre 2026. », la question à poser au comptoir : scene.mjs, SANS_EXTRAIT ;
 // un tel bloc n’en contient jamais un autre de la même balise, tests/programme-en-mots.spec.mjs). Google ne se sert de cette date que si elle est
 // toujours juste, et les autres moteurs ne sont prévenus que d’un vrai changement.
-const DU_JOUR = /<(span|div)[^>]* data-nosnippet>[\s\S]*?<\/\1>/g;
+const DU_JOUR = /<(section|span|div)[^>]* data-nosnippet>[\s\S]*?<\/\1>/g;
 const ceQuElleDit = (html) => `${html.match(/<title>[^<]*/)?.[0]} ${html.match(/<meta name="description" content="[^"]*/)?.[0]} ${html.slice(html.indexOf('<main'), html.indexOf('</main>')).replace(DU_JOUR, ' ')
   .replace(/<(script|svg)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ')}`.replace(/\s+/g, ' ');
 export const empreinteDeLaPage = (html) => empreinte(ceQuElleDit(html));

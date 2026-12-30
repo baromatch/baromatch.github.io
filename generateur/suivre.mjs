@@ -22,6 +22,7 @@ import { DESCRIPTION_MAX, DESCRIPTION_MIN, TITRE_MAX } from './bornes.mjs';
 import { adresseACopier, CHEMIN_AGENDA, cheminDuCalendrier, clubsDeLigue1, TEXTES as TEXTES_AGENDA, webcalDe } from './agenda.mjs';
 import { DOSSIER_GENERATEUR } from './contenu.mjs';
 import { conseilsAuComptoir } from './au-comptoir.mjs';
+import { CHEMINS_DU_COIN } from './coin.mjs';
 import { morceauxDUneCompetition, nAQueLesFrancais } from './competition.mjs';
 import { afficheDuMatch } from './deux-encres.mjs';
 import { cartonDeLaCompetition, etalDeLaCompetition, lumiereDuClub, lumiereDuMatch, pileDuClub } from './disque.mjs';
@@ -468,10 +469,13 @@ ${feuille({
       : description(...la.descriptions, ...(la.enAttente ? [la.enAttente.description] : []), remplir(t.descriptionCompetitionSansMatch, { nom: competition.nom }));
     // Sous le programme, combien de bars annoncent un de ces matchs : ceux de l’écran, et eux seuls.
     const sousLeProgramme = (message) => {
-      const bars = barsDe(la.aLEcran).length;
+      const lesBars = barsDe(la.aLEcran);
+      const bars = lesBars.length;
+      // Les bars de Paris qui passent la Premier League ont leur page (coin-en-page.mjs) : ils y ont leur nom au premier écran.
+      const versEux = competition.cle === 'premier-league' && lesBars.every((s) => s.bar.ville.cle === 'paris') ? CHEMINS_DU_COIN.fr : '#titre-bars';
       return sousLaReponse({
         envoi: lienWhatsApp(message(adresseDe(chemin)), t.journee.envoyer),
-        fait: bars ? `<a href="#titre-bars">${e(remplir(bars > 1 ? t.journee.annoncent : t.journee.annonce, { bars: accorder(bars, 'bar') }))}</a>` : la.versLAide,
+        fait: bars ? `<a href="${versEux}">${e(remplir(bars > 1 ? t.journee.annoncent : t.journee.annonce, { bars: accorder(bars, 'bar') }))}</a>` : la.versLAide,
       });
     };
     // Avec un vrai bar, le titre dit « où » ; sinon, ce qu’on a tapé.

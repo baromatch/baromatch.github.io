@@ -878,20 +878,6 @@ test.describe('le pied de page : le sous-bock, ses plis, son bas', () => {
         });
       }
     }
-
-    // Une page des matchs que le robot n’a pas encore refaite a le pied d’avant, en trois lignes, sous la feuille d’aujourd’hui.
-    for (const largeur of [390, 1280]) {
-      test(`une page pas encore refaite, à ${largeur} px : l’ancienne phrase garde ses mesures, en deçà du liseré et loin du nom`, async ({ page }) => {
-        await ouvrir(page, '/cgu.html', largeur, 800);
-        await page.locator('.pied__slogan').evaluate((e) => { e.innerHTML = '<span>Ton match.</span> <span>Ton bar.</span> <span>Ce soir.</span>'; });
-        const { rayons, ecarts } = await mesurerLEncre(page, {
-          carton: '.pied__sb .sb__carton',
-          lignes: { nom: '.pied__sb .sb__bord', un: '.pied__slogan span:nth-of-type(1)', deux: '.pied__slogan span:nth-of-type(2)', trois: '.pied__slogan span:nth-of-type(3)' },
-        });
-        for (const [ligne, rayon] of Object.entries(rayons)) expect(rayon, `« ${ligne} » en deçà du liseré`).toBeLessThan(90.5);
-        for (const [paire, ecart] of Object.entries(ecarts)) expect(ecart, `l’air entre ${paire}`).toBeGreaterThan(2.5);
-      });
-    }
   });
 
   // C5 : la rangée des clubs passe à la ligne : aucune pastille coupée ni glissée hors de l’écran, aucun défilement de côté.

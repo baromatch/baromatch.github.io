@@ -15,6 +15,7 @@ import { SCRIPT_DU_PARTAGE } from './partage.mjs';
 import { SCRIPT_DE_L_IMPRESSION } from './affiche.mjs';
 import { SCRIPT_DE_LA_COPIE } from './pour-ton-site.mjs';
 import { controlerLePlan } from './plan.mjs';
+import { SCRIPT_DU_COIN } from './coin.mjs';
 
 const ENTITES = { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' ', '#39': '\'' };
 const decoder = (texte) => texte.replace(/&(amp|lt|gt|quot|nbsp|#39);/g, (_, nom) => ENTITES[nom]);
@@ -57,6 +58,7 @@ export const controlerLaPage = (p, { motsDesBars = [], mesure = mesureDuSite() }
   exiger(robots.length === 1 && (p.indexable ? !/noindex/.test(robots[0]) : robots[0] === 'noindex'), `robots « ${robots.join()} » pour une page ${p.indexable ? 'indexable' : 'non indexable'}`);
   exiger(tous(html, /<meta http-equiv="Content-Security-Policy" content="([^"]*)">/g).join() === politiqueDesPages(mesure), 'politique de sécurité');
   const permis = [SCRIPT_DU_PARTAGE, ['ce-soir', 'bar'].includes(p.type) && SCRIPT_DES_PLACES, ['affiche', 'affiche-bar', 'affiche-patron'].includes(p.type) && SCRIPT_DE_L_IMPRESSION, p.type === 'pour-ton-site' && SCRIPT_DE_LA_COPIE, html.includes(LIGNE_DU_DECOMPTE_ECRITE) && SCRIPT_DU_DECOMPTE, baliseDeLaMesure(mesure)].filter(Boolean);
+  if (p.type === 'coin') permis.push(SCRIPT_DU_COIN); // la phrase dite par le téléphone, sur la seule page du coin de la rue
   exiger(html.includes(LIGNE_DU_DECOMPTE_ECRITE) === html.includes(SCRIPT_DU_DECOMPTE), 'la ligne du décompte et son script vont ensemble');
   exiger([...html.matchAll(/<script\b([^>]*)>/g)].every((m) => m[1] === ' type="application/ld+json"' || permis.includes(`<script${m[1]}></script>`)), 'un script autre que les données structurées, le partage, les places, le décompte ou la mesure d’audience');
   const balises = html.split('<script src="/mesure.js"').length - 1;

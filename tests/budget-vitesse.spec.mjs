@@ -15,13 +15,13 @@
 // avec la mesure comme l’Action le ferait, et le scénario inventé construit par-dessus).
 // Les seuils sont un peu au-dessus des mesures du 19 octobre 2026 (en Ko, juste au-dessus de PAGES). Une page qui
 // grossit exprès (une nouvelle section, une image) relève son seuil ici, dans le même commit, en le disant.
-import { test, expect } from '@playwright/test';
+import { chromium, test, expect } from '@playwright/test';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { racine } from './outils/environnement.mjs';
+import { CHROMIUM, racine } from './outils/environnement.mjs';
 import { demarrerServeur } from './outils/serveur.mjs';
 import { construireLeSiteDExemple } from './outils/site-genere.mjs';
 
@@ -360,6 +360,11 @@ const portLibre = () => new Promise((resoudre) => {
 const mesurer = async (browser, adresse) => {
   const contexte = await browser.newContext({ viewport: { width: 412, height: 823 }, deviceScaleFactor: 1.75, isMobile: true, hasTouch: true });
   const onglet = await contexte.newPage();
+  // Une image « paresseuse » part d’autant plus tôt que Chrome croit la connexion lente : à 1 250 px sous l’écran en 4G, à 2 500 en 3G, et à 3 000
+  // tant qu’il ne la connaît pas, à la première page d’un navigateur qui démarre. La photo de la ville (12 Ko) d’une page de match comptait donc
+  // une fois sur plusieurs. La 4G, dite avant d’ouvrir la page (1 ms : rien n’est ralenti), et ce sont toujours les mêmes images.
+  const reseau = await contexte.newCDPSession(onglet);
+  await reseau.send('Network.emulateNetworkConditions', { offline: false, latency: 1, downloadThroughput: -1, uploadThroughput: -1, connectionType: 'cellular4g' });
   const lectures = [];
   const ratees = [];
   // Ce qui part après l’événement « load » (la scène 3D de l’accueil) est rangé à part : son budget est le sien.
@@ -481,6 +486,22 @@ for (const [rang, { nom, marque, plus }] of MESURES.entries()) {
       expect(scriptsBloquants).toEqual([]);
     });
   }
+}
+
+// La page de match porte la photo de la ville à quelque 1 500 px sous l’écran : trop loin pour un téléphone en 4G, assez près pour un Chrome qui
+// se croit en 3G ou qui ne connaît pas encore sa connexion. La mesure ne dépend ni de l’un ni de l’autre.
+for (const [croit, type] of [['ne connaît pas encore sa connexion', 'Unknown'], ['se croit en 3G', '3G']]) {
+  test(`un navigateur qui ${croit} : la page de match se mesure pareil`, async () => {
+    const navigateur = await chromium.launch({ executablePath: CHROMIUM, args: [`--force-effective-connection-type=${type}`] });
+    try {
+      const { ressources } = await mesurer(navigateur, `${sites[1].reelle.serveur.adresse}/matchs/coventry-city-brentford-2026-12-30/`);
+      const images = ressources.filter((r) => r.type === 'image').map((r) => new URL(r.adresse).pathname);
+      expect(images.length).toBeGreaterThan(0);
+      expect(images).not.toContain('/img/carton/ville.avif');
+    } finally {
+      await navigateur.close();
+    }
+  });
 }
 
 // La scène 3D de l’accueil ne se demande jamais avec « Réduire les animations », en économie de données ni sans WebGL

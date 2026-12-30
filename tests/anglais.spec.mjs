@@ -449,12 +449,13 @@ test.describe('d’autres jours', () => {
     expect(pageDe(site, '/en/champions-league/').contenu).toContain('For now, Baromatch follows the French clubs only.');
   });
 
-  test('un vrai bar de Paris montre le seul match de Premier League : la page le dit, et dit « where to watch » ; un seul match, elle attend le second', async () => {
+  test('un vrai bar de Paris montre le seul match de Premier League : la page le dit, et dit « where to watch » ; un seul match, elle attend le second ; en français, un bar suffit', async () => {
     const site = await construireEnMemoire({ source: avecUnMatchDePremierLeague(['b-zinc']), maintenant: VENDREDI, racine, contenu });
     expect(pageDe(site, '/en/premier-league/').indexable).toBe(false);
     const en = pageDe(site, '/en/matches/arsenal-chelsea-2026-10-24/');
     const fr = pageDe(site, '/matchs/arsenal-chelsea-2026-10-24/');
-    expect([en.indexable, fr.indexable]).toEqual([false, false]);
+    // En français, un seul bar ouvre la page (tests/un-seul-bar.spec.mjs) ; la page en anglais en attend deux, et rien ne relie une page ouverte à une fermée.
+    expect([en.indexable, fr.indexable]).toEqual([false, true]);
     expect([hreflangs(en), hreflangs(fr)]).toEqual([[], []]);
     expect(sceneDe(en)).toContain('<time datetime="2026-10-24T16:00:00+02:00">Kick-off Saturday 24 October at 4:00 pm</time>');
     expect(en.contenu).toContain('That’s 3:00 pm in the UK.');

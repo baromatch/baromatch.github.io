@@ -228,7 +228,7 @@ const avecLesBars = (match, { marque, textes, soirees, groupes, compteDesBars, v
   return `<section class="regarder-section sur-deux-pages" aria-labelledby="titre-bars">
 ${pageDeLaFeuille(`<div class="chap">
 <h2 id="titre-bars">${e(textes.match.titreBars)}</h2>
-<p class="regarder-compte">${compteDesBars}</p>${allumes.length ? `\n${laVille(langue, { allumes, legende: textes.premiersBars.planAllume })}` : ''}
+<p class="regarder-compte">${compteDesBars}</p>${allumes.length ? `\n${laVille(langue, { allumes, legende: (new Set(allumes).size === 1 && textes.premiersBars.planAllumeUn) || textes.premiersBars.planAllume })}` : ''}
 </div>`)}
 ${surLesDeuxPages(`<div class="chap les-bars">\n${villes}${apresLesBars}${marque.appli?.ouverte ? `\n<p class="regarder-note">${e(textes.places)}</p>` : ''}\n</div>`)}
 ${lignesDuPatron(textes, { ceMatch: !match.statut, langue })}
@@ -240,15 +240,27 @@ ${lignesDuPatron(textes, { ceMatch: !match.statut, langue })}
 // Les matchs qui ont leur page : leur petite affiche, qui y mène. Les suivants, plus loin : une ligne du programme, sans lien.
 const AFFICHES_MAX = 4;
 const LIGNES_MAX = 6;
+// Quand un bar l’annonce, les deux prochains de chaque club, pas six : la même liste sur toutes les pages d’un club en faisait des
+// jumelles (jumelles.mjs), et celui qui a trouvé son bar n’a pas besoin du mois entier. Le reste est dans l’agenda du club.
+// Deux qui se jouent : un match reporté ou annulé d’ici là se dit aussi, sans prendre leur place.
+const PROCHAINS_PAR_CLUB = 2;
+const lesProchainsDeChacun = (match, prochains) => {
+  const gardes = [match.domicile, match.exterieur].flatMap((club) => {
+    const siens = prochains.filter((m) => [m.domicile.cle, m.exterieur.cle].includes(club.cle));
+    const dernier = siens.filter((m) => !m.statut)[PROCHAINS_PAR_CLUB - 1];
+    return dernier ? siens.slice(0, siens.indexOf(dernier) + 1) : siens;
+  });
+  return prochains.filter((m) => gardes.includes(m)).slice(0, LIGNES_MAX);
+};
 // clubsSuivis : les clubs qui ont leur agenda ; sans eux (la page en anglais : l’agenda est en français), pas de ligne d’agenda.
-const prochainsMatchs = (match, { prochains, aUnePage, statutDuMatch, clubsSuivis, textes, voix }) => {
+const prochainsMatchs = (match, { prochains, aUnePage, statutDuMatch, clubsSuivis, textes, voix, soirees }) => {
   const t = textes.match;
   const { langue } = voix;
   const suivis = [match.domicile, match.exterieur].filter((c) => clubsSuivis?.has(c.cle));
   const clubs = !clubsSuivis ? '' : suivis.length
     ? `<span>${e(TEXTES_AGENDA.match.suis)}</span> ${suivis.map((c) => `<a href="${CHEMIN_AGENDA}#${ancreDuClub(c.cle)}">${insigne(c, { taille: TAILLES.liste, fond: 'light' })}${e(c.court)}</a>`).join(' ')}`
     : `<a href="${CHEMIN_AGENDA}">${e(TEXTES_AGENDA.lien)}</a>`;
-  const montres = prochains.slice(0, LIGNES_MAX);
+  const montres = soirees.length && langue === 'fr' ? lesProchainsDeChacun(match, prochains) : prochains.slice(0, LIGNES_MAX);
   const affiches = montres.filter((m) => aUnePage(m) && !m.statut).slice(0, AFFICHES_MAX);
   const reste = montres.filter((m) => !affiches.includes(m));
   const mur = affiches.length ? `<ul class="mur">
@@ -291,7 +303,7 @@ ${sommaire([...liens, semaine])}`, recu.liste ? `<div class="chap">\n${recu.list
   const prochains = prochainsMatchs(match, contexte);
   // Des bars l’annoncent : la page parle d’eux ; ce que fait l’appli un soir de match reste sur les pages qui n’en ont pas encore.
   const corps = soirees.length
-    ? [premiere, avecLesBars(match, contexte), ...(match.statut || langue !== 'fr' ? [soiree] : []), pageDeLaFeuille(`<div class="chap">\n${recu.liste ?? appelSurPlace(marque, textes, { bars: contexte.donnees.bars, id: 'appli' })}\n</div>`), pageDeLaFeuille(prochains), renvois]
+    ? [premiere, avecLesBars(match, contexte), ...(match.statut || langue !== 'fr' ? [soiree] : []), pageDeLaFeuille(`<div class="chap">\n${recu.liste ?? appelSurPlace(marque, textes, { bars: contexte.donnees.bars, id: 'appli', courte: true })}\n</div>`), pageDeLaFeuille(prochains), renvois]
     : [premiere, sansBar(match, contexte), soiree, surLesDeuxPages(prochains), renvois];
   return `${sceneDeLAffiche(match, contexte)}\n${feuille({ fil, corps: corps.join('\n') })}`;
 };

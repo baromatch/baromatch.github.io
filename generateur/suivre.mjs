@@ -9,7 +9,7 @@
 // L’index : une page avec au moins 2 matchs à venir au programme (ni reportés ni annulés, dansLIndex) est
 // indexable, même sans vrai bar, pour une compétition et pour un club de la liste, comme l’affiche de la semaine : elle
 // répond à une vraie question (quand joue ce club, à quelle heure, et où le voir) avec des données vraies, et elle le
-// dit quand aucun bar ne diffuse encore ses matchs. Un autre club reste hors de l’index (clubs.mjs).
+// dit quand aucun bar ne diffuse encore ses matchs. Un autre club n’y entre que si un vrai bar reçoit ses supporters (clubs.mjs).
 // Son titre dit « où » seulement si elle montre au moins un vrai bar publié (« Où regarder les matchs du PSG à Paris »
 // avec un bar de Paris, « … dans un bar » avec des bars d’ailleurs seulement) ; sans bar, « quand » (« Matchs du PSG :
 // quand les regarder »). Les liens vers elle suivent la même règle (« Les matchs du PSG et où les voir », ou « Les
@@ -342,8 +342,8 @@ ${soirees.map((s) => carte(s, de)).join('\n')}
     const [commences, suivants] = [matchs.filter(commence), matchs.filter((m) => !commence(m))];
     const joues = matchs.filter((m) => !m.statut);
     const soirees = barsDe(matchs);
-    // Seul un club de la liste entre dans l’index (clubs.mjs) : avec ses matchs, même sans bar.
-    const indexable = club.suivi && dansLIndex({ joues, dejaOuverte: anciens.ouvertes?.has(chemin), dernierMatch: club.dernierMatch, maintenant });
+    // Dans l’index (clubs.mjs) : un club de la liste, avec ses matchs, même sans bar ; un autre, tant qu’un vrai bar reçoit ses supporters.
+    const indexable = (club.suivi || club.recu) && dansLIndex({ joues, dejaOuverte: anciens.ouvertes?.has(chemin), dernierMatch: club.dernierMatch, maintenant });
     // « à Paris » seulement avec un vrai bar de Paris ; des bars d’ailleurs seulement : « dans un bar ».
     const aParis = soirees.some((s) => s.bar.ville.cle === 'paris');
     // Le titre dit ce qu’on cherche et ce que la page donne : « Où regarder les matchs du PSG dans un bar à Paris » avec un vrai

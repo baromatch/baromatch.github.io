@@ -573,7 +573,7 @@ test.describe('les pages', () => {
     expect(controlerLaPage(perime).join()).toContain('un guide de ville qui dépend du moment : « premiers bars »');
     expect(paris.titre).toBe('Bars foot à Paris : où regarder le match — Baromatch');
     // Une ville sans guide (Rennes) a sa page, faite de ses vraies données ; indexable à partir de 3 vrais bars.
-    expect(SEUILS).toEqual({ barsParMatch: 2, barsParMatchEnAnglais: 2, barsParVilleAvecGuide: 1, barsParVilleSansGuide: 3, joursSansSoireePourUnBar: 60, barsPourLaSemaine: 1, matchsPourLaSemaine: 3 });
+    expect(SEUILS).toEqual({ barsParMatch: 1, barsParMatchEnAnglais: 2, barsParVilleAvecGuide: 1, barsParVilleSansGuide: 3, joursSansSoireePourUnBar: 60, barsPourLaSemaine: 1, matchsPourLaSemaine: 3 });
     const rennes = pageDe('/regarder-le-match/rennes/');
     expect(rennes.indexable).toBe(false);
     expect(rennes.contenu).toContain('1 bar de Rennes diffuse le match sur Baromatch.');
@@ -595,8 +595,11 @@ test.describe('les pages', () => {
     const oublie = await coin(61);
     expect(oublie.indexable).toBe(false);
     expect(oublie.memoire.derniereSoiree).toBe(new Date(VENDREDI - 61 * 86_400_000).toISOString());
-    // Brest – Nice n’a qu’un bar : sa page existe, en noindex.
-    expect(trois.pages.find((p) => p.chemin === '/matchs/brest-nice-2026-10-23/').indexable).toBe(false);
+    // Brest – Nice n’a qu’un bar : il suffit (le propriétaire, le 30 décembre 2026 ; tests/un-seul-bar.spec.mjs). Sans lui, noindex.
+    const brestNice = (site) => site.pages.find((p) => p.chemin === '/matchs/brest-nice-2026-10-23/');
+    expect(brestNice(trois).indexable).toBe(true);
+    const sansLui = await construireEnMemoire({ brut, maintenant: VENDREDI, racine, contenu: { ...contenu, publies: PUBLIES_DU_SCENARIO.filter((id) => !brestNice(trois).barsNommes.includes(id)) } });
+    expect(brestNice(sansLui).indexable).toBe(false);
   });
 
   test('une ville sans bar : noindex, et la page le dit', () => {
@@ -649,7 +652,8 @@ test.describe('les pages', () => {
     expect(titreDe(match)).toBe(insecables('PSG – OL : où regarder le match'));
     expect(match.titre).toBe('PSG – OL, 25 octobre : où regarder le match — Baromatch');
     expect(match.contenu).toContain(`https://wa.me/?text=${encodeURIComponent(`On le regarde où\u00a0? PSG – OL, dimanche 25 octobre à 20:45. https://baromatch.fr${match.chemin}`)}`);
-    expect(pageDe('/matchs/brest-nice-2026-10-23/').indexable).toBe(false);
+    // Un seul bar suffit pour ouvrir la page d’un match à Google (tests/un-seul-bar.spec.mjs).
+    expect(pageDe('/matchs/brest-nice-2026-10-23/').indexable).toBe(true);
     // Le maillage : les villes et les décomptes mènent à la page de la ville.
     expect(match.contenu).toContain('<h3 class="regarder-ville"><a href="/regarder-le-match/lyon/">Lyon</a></h3>');
     expect(match.contenu).toContain('<p class="regarder-compte"><a href="/regarder-le-match/lyon/">1 bar à Lyon</a>, <a href="/regarder-le-match/paris/">1 bar à Paris</a></p>');

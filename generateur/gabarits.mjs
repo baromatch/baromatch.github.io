@@ -28,6 +28,9 @@ export const IMAGE_ALT = 'Une table de bois sous une lampe : « Ton match passe 
 
 // ---------- Tête, en-tête, pied ----------
 
+// Ce que la page dit à Google : ouverte, avec ses images en grand, ou fermée (jumelles.mjs la ferme après coup).
+export const ligneDesRobots = (indexable) => `<meta name="robots" content="${indexable ? 'max-image-preview:large' : 'noindex'}">`;
+
 // image : l’image de partage de la page ({ adresse, alt }), sinon l’image générale du site.
 // feuilles : les feuilles de style propres à la page, après celles de toutes les pages (affiche.css pour les affiches).
 // langue : « fr », ou « en » pour une page en anglais (anglais.mjs).
@@ -43,7 +46,7 @@ const tete = ({ titre, description, chemin, indexable, jsonld, image, partage, s
 <meta http-equiv="Content-Security-Policy" content="${politiqueDesPages(mesure)}">
 <title>${e(titre)}</title>
 <meta name="description" content="${e(description)}">
-<meta name="robots" content="${indexable ? 'max-image-preview:large' : 'noindex'}">
+${ligneDesRobots(indexable)}
 <link rel="canonical" href="${adresseDe(chemin)}">
 <meta name="theme-color" content="${carton ? COULEUR_DU_CARTON : '#FAF7F1'}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -229,10 +232,10 @@ export const appel = (marque, textes, { note = true, sansBar = false, fermee = t
 // la liste d’attente sur place (le formulaire des pages de ville, Paris choisi d’avance : attente.mjs), au lieu d’un
 // lien vers celle de l’accueil ; une fois l’appli ouverte, les magasins (appel, avec ses options). bars : les bars
 // publiés (une ville qui n’en a aucun a sa phrase « pas de date »). niveau : 3 dans la section qui l’appelle (sous un
-// h3), 2 en section à lui (sous un h2). Une seule fois par page.
-export const appelSurPlace = (marque, textes, { bars, niveau = 3, ...options }) => (marque.appli?.ouverte
+// h3), 2 en section à lui (sous un h2). courte : sans les lignes que la page a déjà dites (attente.mjs). Une seule fois par page.
+export const appelSurPlace = (marque, textes, { bars, niveau = 3, courte = false, ...options }) => (marque.appli?.ouverte
   ? appel(marque, textes, options)
-  : listeDAttenteDeParis({ textes, clesAvecBars: new Set(bars.map((b) => b.ville.cle)), ouverte: false, niveau }));
+  : listeDAttenteDeParis({ textes, clesAvecBars: new Set(bars.map((b) => b.ville.cle)), ouverte: false, niveau, courte }));
 
 // Tant que l’appli n’est pas ouverte, au futur (« Quand l’appli ouvre, tu pourras… ») : rien n’est promis aujourd’hui.
 export const commentCaMarche = (textes, marque) => {

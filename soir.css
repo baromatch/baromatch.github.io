@@ -285,5 +285,5 @@
 .rien { display: block; }
 /* Le plus petit téléphone : le bouton d’abord, entier sans défiler. */
 @media (max-width: 359.98px) { .scene__phrase:has(.rien) { order: 1; } }
-/* La note tient sur une ligne avec la vraie police : avec celle de secours aussi, et rien ne bouge quand la vraie arrive (tests/police.spec.mjs) */
-@media (min-width: 72.5em) { .p-soir .scene .scene__mots > .regarder-note { white-space: nowrap; } }
+/* La note tient sur une ligne avec la vraie police : 90 px de plus à droite, et celle de secours aussi. Le texte agrandi n’a pas cette place (tests/police.spec.mjs) */
+@media (min-width: 1160px) { .p-soir .scene .scene__mots > .regarder-note { margin-right: calc(-1 * clamp(0px, (100% - 26rem) * 999, 90px)); } }

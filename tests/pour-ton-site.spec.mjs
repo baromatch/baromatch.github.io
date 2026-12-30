@@ -2,9 +2,9 @@
 // chez nous. Deux façons : un texte à copier, un lien.
 // - Le texte est à lui : du texte seul, sans balise ni lien tout fait (Google tient pour artificiels les liens qu’on fait poser par les autres),
 //   avec la date où il a été préparé ; notre adresse y est écrite en lettres, il la garde ou non.
-// - Rien n’y charge quoi que ce soit chez l’autre : la page ne parle d’aucun cadre tant qu’il n’existe pas.
-// - Les deux façons sont au premier écran, et la première phrase dit ce qui les sépare : le texte ne bouge plus, le lien reste à jour. Le lien
-//   attendait un écran et demi plus bas : aucune des vingt-quatre personnes interrogées ne le voyait (30 décembre 2026).
+// - Rien n’y charge quoi que ce soit chez l’autre, et la page ne promet pas ce qui n’existe pas.
+// - Les deux façons sont au premier écran, et la première phrase dit ce qui les sépare : le texte ne bouge plus, le lien reste à jour.
+// - Huit matchs au plus : quand il y en a d’autres, la page le dit, et le texte collé aussi, à celui qui le lira sans avoir vu la page.
 // - Collé dans un article, le texte garde ses jours en gras et ses paragraphes, sans aucun style à nous ; ailleurs, c’est du texte seul.
 // - Sans script, ou si le navigateur refuse la copie, le texte et l’adresse se prennent à la main ; aucun bouton mort.
 import { test, expect } from '@playwright/test';
@@ -65,6 +65,15 @@ test.describe('la page, telle que le générateur l’écrit', () => {
       '',
       'Programme préparé par Baromatch le vendredi 23 octobre. Tous les matchs de la semaine : baromatch.fr/matchs',
     ].join('\n'));
+  });
+
+  test('quand il n’y a que huit matchs sur tous ceux du week-end, le texte collé le dit lui-même, du même nombre que la page', async () => {
+    const p = laPage(await batir({ source: `capture:${CAPTURE}`, maintenant: MAINTENANT_DE_LA_CAPTURE }));
+    const [, total] = simple(texteVisible(p.contenu)).match(/On a choisi 8 matchs sur les (\d+) du week-end/);
+    expect(Number(total)).toBeGreaterThan(8);
+    const lignes = simple(leTexte(p)).split('\n');
+    expect(lignes.filter((l) => l.includes(' · '))).toHaveLength(8);
+    expect(lignes.at(-1)).toMatch(new RegExp(`^Un choix parmi les ${total} matchs du week-end, préparé par Baromatch le \\S+ \\d+ \\S+\\. Tous les matchs de la semaine : baromatch\\.fr/matchs$`));
   });
 
   test('une ligne étroite ne coupe ni « à l’heure », ni le nom d’une compétition, et ne commence pas par un tiret', async () => {

@@ -1,11 +1,10 @@
 // « Les matchs du week-end, sur ton site » (/matchs/pour-ton-site/) : ce que quelqu’un qui tient un site prend chez nous, d’un toucher.
-// Les deux gestes sont au premier écran, et la première phrase dit ce qui les sépare : le texte collé ne bouge plus, le lien reste à jour (le lien
-// attendait un écran et demi plus bas : aucune des vingt-quatre personnes interrogées ne le voyait, 30 décembre 2026). Une façon par ligne :
+// Les deux gestes sont au premier écran, et la première phrase dit ce qui les sépare : le texte collé ne bouge plus, le lien reste à jour.
+// Une façon par ligne :
 //   1. le texte, à copier : sur la table, sous la lampe, comme l’affiche de la semaine (affiche-table.css). Du texte seul : une fois collé, il est
 //      à lui, rien ne se charge depuis chez nous et rien ne bouge. Notre adresse y est en lettres, jamais en lien tout fait : Google tient pour
 //      artificiels les liens qu’on fait poser par les autres ;
-//   2. un lien vers la semaine : l’adresse nue, les mots autour sont les siens ;
-//   3. la place du cadre qui se met à jour seul. Il n’existe pas : la page n’en dit rien.
+//   2. un lien vers la semaine : l’adresse nue, les mots autour sont les siens.
 // Quels matchs : week-end.mjs ; les mots : contenu/week-end.json. Le seul script est celui de la page Presse (presse.js) : ses boutons
 // n’apparaissent que si le navigateur sait copier ; sans lui, un toucher prend le texte entier.
 import { CHEMIN_DE_L_AFFICHE, FEUILLE_DE_LA_TABLE, FEUILLE_DE_STYLE, MATCHS_POUR_L_INDEX, TEXTES_DES_AFFICHES } from './affiche.mjs';
@@ -25,13 +24,14 @@ const remplir = (texte, valeurs) => texte.replace(/\{(\w+)\}/g, (_, cle) => vale
 // Le bouton qui copie l’élément de cet identifiant (presse.js), caché tant que le navigateur n’a pas dit qu’il sait copier.
 const copier = (id, mot, classe) => `<button type="button" class="${classe}" data-copie="${id}" hidden>${e(mot)}</button>`;
 
+const unChoix = (weekEnd) => weekEnd.total > weekEnd.matchs.length;
 // Le texte, ligne à ligne, dans un seul élément : ce qui se lit est ce qui se copie, gras compris (presse.js).
 export const texteACopier = (weekEnd, maintenant) => {
   const ligne = (m) => e(remplir(M.match, { heure: m.heureConfirmee ? heureDeParis(m.debut) : M.aConfirmer, match: `${m.domicile.court}${auBoutDeLaLigne(' – ')}${m.exterieur.court}`, competition: m.competition.replaceAll(' ', '\u00A0') }));
   return [
     `<b>${dUnBloc(e(M.titre))}</b>`,
     ...weekEnd.jours.map(({ matchs }) => [`<b>${e(capitale(jourEnLettres(matchs[0].debut)))}</b>`, ...matchs.map(ligne)].join('\n')),
-    e(remplir(M.prepare, { jour: jourEnLettres(maintenant) })),
+    dUnBloc(e(remplir(unChoix(weekEnd) ? M.choisi : M.prepare, { total: weekEnd.total, jour: jourEnLettres(maintenant) }))),
   ].join('\n\n');
 };
 
@@ -57,14 +57,13 @@ ${feuille({
     fil: fil(etapes),
     pages: [
       weekEnd && dUnBloc(chapitre({
-        id: 'titre-avant', titre: T.titreAvant, classe: 'chap--ouvre', intro: weekEnd.total > weekEnd.matchs.length ? remplir(T.choix, { montres: weekEnd.matchs.length, total: weekEnd.total }) : '',
+        id: 'titre-avant', titre: T.titreAvant, classe: 'chap--ouvre', intro: unChoix(weekEnd) ? remplir(T.choix, { montres: weekEnd.matchs.length, total: weekEnd.total }) : '',
         corps: `<ol class="regarder-etapes">\n${T.etapes.map((etape) => `<li><span>${e(etape)}</span></li>`).join('\n')}\n</ol>`,
       })),
       [chapitre({
         id: 'titre-lien', titre: T.titreLien, intro: T.lienIntro,
         corps: `<p class="a-copier a-copier--adresse" id="adresse">${adresseDe('/matchs/')}</p>\n${copier('adresse', T.copierLeLien, 'bouton-encre')}`,
       }),
-      // 3. Le cadre viendra ici.
       chapitre({
         id: 'titre-qui', titre: T.titreQui, intro: remplir(T.qui, { etat: marque.appli?.ouverte ? '' : T.fermee }).replace(/ {2,}/g, ' '),
         corps: `<p>${e(T.contact)} <a href="mailto:${e(marque.contact)}">${e(marque.contact)}</a></p>${affiche ? `\n${sommaire([[CHEMIN_DE_L_AFFICHE, TEXTES_DES_AFFICHES.ouverte.titre]])}` : ''}`,

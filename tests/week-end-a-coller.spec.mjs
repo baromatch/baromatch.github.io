@@ -50,6 +50,20 @@ test('huit matchs au plus, les plus suivis d’abord, dans l’ordre des heures 
   expect(w.matchs.map((m) => m.debut)).toEqual(w.matchs.map((m) => m.debut).toSorted((a, b) => a - b));
 });
 
+test('le match du PSG, de l’OM ou de l’OL y est toujours, même un week-end de huit grandes affiches', () => {
+  const grands = TEXTES_DU_WEEK_END.suivis.filter((cle) => !['psg', 'om', 'ol'].includes(cle));
+  const affiches = Array.from({ length: HUIT }, (_, i) => match(`2027-01-02 ${12 + i}:00`, `${grands[2 * i]} - ${grands[2 * i + 1]}`));
+  const w = leWeekEnd([...affiches, match('2027-01-01 20:45', 'Petit - psg'), match('2027-01-02 17:00', 'ol - Moyen'), match('2027-01-03 15:00', 'om - Autre')], paris('2026-12-30 13:00'));
+  expect(noms(w)).toEqual(expect.arrayContaining(['petit-psg', 'ol-moyen', 'om-autre']));
+  expect([w.matchs.length, w.total]).toEqual([HUIT, HUIT + 3]);
+});
+
+test('la page nomme les clubs que la règle garde d’office, et aucun autre', () => {
+  const clubs = JSON.parse(readFileSync(path.join(racine, 'generateur/contenu/clubs.json'), 'utf8'));
+  const nommes = Object.keys(clubs).filter((cle) => new RegExp(`(?<!\\p{L})${clubs[cle].court}(?!\\p{L})`, 'u').test(TEXTES_DU_WEEK_END.page.choix));
+  expect(nommes.toSorted()).toEqual(TEXTES_DU_WEEK_END.toujours.toSorted());
+});
+
 test('chaque club suivi existe dans clubs.json, une seule fois', () => {
   const clubs = JSON.parse(readFileSync(path.join(racine, 'generateur/contenu/clubs.json'), 'utf8'));
   expect(TEXTES_DU_WEEK_END.suivis.filter((cle) => !clubs[cle])).toEqual([]);

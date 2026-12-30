@@ -260,23 +260,14 @@ export const fabriquerCeSoir = ({ donnees, contenu, cadre, avecPresse = false, p
   // Deux noms courts ne se séparent pas ; plus longs, ils passent à la ligne après le tiret, jamais avant.
   const bienCoupe = (texte, m) => e(texte).replace(e(nomCourt(m)), (deux) => (deux.length < 22 ? `<span class="paire">${deux}</span>` : deux.split(' – ').map((nom) => nom.replaceAll(' ', '\u00a0')).join('\u00a0– '))).replace(/ à (\d)/, ' à\u00a0$1').replace(' son\u00a0?', '\u00a0son\u00a0?');
   const barsDe = (m) => new Set(m.soirees.map((x) => x.bar.id)).size;
-  const leBarDe = (m) => [...m.soirees].sort((a, b) => (b.bar.ville.cle === 'paris') - (a.bar.ville.cle === 'paris') || parLieu(a, b))[0]?.bar;
-  // « 3 écrans, avec le son » : ce que le bar dit de lui, et ce qu’on lui demanderait au téléphone.
-  const ecransEtSon = ({ atouts: { screens: n, sound } }) => {
-    const ecrans = Number.isInteger(n) && n > 0 ? remplir(n > 1 ? textes.atouts.screensPluriel : textes.atouts.screens, { n }) : '';
-    return capitale([ecrans, sound === true ? s.avecLeSon : ''].filter(Boolean).join(', '));
-  };
   const papier = (m) => {
-    const bar = leBarDe(m);
-    if (bar) {
+    const [x] = [...m.soirees].sort((a, b) => (b.bar.ville.cle === 'paris') - (a.bar.ville.cle === 'paris') || parLieu(a, b));
+    if (x) {
       const n = barsDe(m);
-      const faits = ecransEtSon(bar);
-      // Un long nom s’écrit plus petit, et laisse la place des écrans quand l’affiche est basse (soir.css).
-      const longueur = bar.nom.length > 26 ? ' papier--long papier--tres-long' : bar.nom.length > 17 || bar.adresse.length > 32 ? ' papier--long' : '';
       const passe = n > 1 ? remplir(s.desBars, { n }) : s.unBar;
       // Toute la ligne se remplace d’un coup : un mot ajouté devant pousserait les autres.
       const [desQue, dit] = puis(m, passe, `${s.commenceSeul}. ${passe}`);
-      return `<a class="papier papier--bar${longueur}" href="${cheminDuBar(bar)}#${ancreDeLaSoiree(m)}"><small${desQue}>${e(dit)}</small> <b>${e(bar.nom)}</b> <span>${e(bar.adresse).replace(/(\d{5}) (?=\S+$)/, '$1\u00a0')}</span>${faits ? ` <span class="papier__faits">${e(faits)}</span>` : ''}</a>`;
+      return `<a class="papier papier--bar" href="${cheminDuBar(x.bar)}#${ancreDeLaSoiree(m)}"><small${desQue}>${e(dit)}</small> <b>${e(x.bar.nom)}</b> <span>${e(x.bar.adresse).replace(/(\d{5}) (?=\S+$)/, '$1\u00a0')}</span></a>`;
     }
     const demande = (quand) => remplir(s.demande, { match: nomCourt(m), quand });
     const [[jusqueLa, appelle], [ensuite, phrase]] = [puis(m, s.appelle, remplir(s.appelleEnCours, { heure: heureDeParis(m.debut) })), puis(m, demande(quandLeDire(m)), demande(''))];
@@ -288,7 +279,7 @@ export const fabriquerCeSoir = ({ donnees, contenu, cadre, avecPresse = false, p
   const aToucherUn = (m) => {
     const n = numeros.get(m);
     const club = (c, cote) => `<span class="choix__club">${pastille(c, { id: `p${n}${cote}` })}<span>${e(c.court)}</span></span>`;
-    return `<li><input class="m${n}${avecBars.length && !avecBars.includes(m) ? ' sans-bar' : ''}" type="radio" name="match" id="match-${n}"${m === ouvert ? ' checked' : ''}><label for="match-${n}"><span class="choix__noms">${club(m.domicile, 'a')}<span class="choix__tiret"> – </span>${club(m.exterieur, 'b')}</span>${barsDe(m) ? ` <small class="choix__bars">${accorder(barsDe(m), 'bar')}</small>` : ''}</label>
+    return `<li><input class="m${n}" type="radio" name="match" id="match-${n}"${m === ouvert ? ' checked' : ''}><label for="match-${n}"><span class="choix__noms">${club(m.domicile, 'a')}<span class="choix__tiret"> – </span>${club(m.exterieur, 'b')}</span>${barsDe(m) ? ` <small class="choix__bars">${accorder(barsDe(m), 'bar')}</small>` : ''}</label>
 ${vue(m)}</li>`;
   };
   const jourBref = (m) => { const [jour, n] = jourEnLettres(m.debut).split(' '); return `${capitale(jour.slice(0, 3))}. ${n}`; };
@@ -300,11 +291,8 @@ ${vue(m)}</li>`;
   const idDesAutres = avecBars.length ? 'titre-autres' : 'titre-matchs';
   const ouSontLesAutres = !aRegarder.length ? 'titre-prochains' : autres.length ? idDesAutres : 'titre-bars';
   const versLesAutres = reste ? `\n<li class="choix__autres"><a href="#${ouSontLesAutres}">${e(reste > 1 ? remplir(s.autres, { n: reste }) : s.autre)}</a></li>` : '';
-  // Alors, sous le jour, la suite : le prochain coup d’envoi de la semaine, sa petite affiche et sa page. Rien s’il n’y en a pas.
-  const suivant = entame && !fini ? prochains.find((m) => m.heureConfirmee && m.debut - maintenant < SEMAINE_MS) ?? null : null;
-  const lienDuSuivant = suivant ? `<a class="scene__suivant" href="${cheminDuMatch(suivant)}"><span class="scene__mini" aria-hidden="true">${afficheDuMatch(suivant, { niveau: 'span', jours: 0, classe: 'belle--petite' })}</span> <span>${joues.length > 1 ? `<span${SANS_EXTRAIT}${jusquA(Math.max(...joues.map(finDuMatch)), s.toutEstJoue)}>${e(s.toutACommence)}</span> ` : ''}${e(s.suivant)} <b>${quelJour(suivant)} à ${heureDeParis(suivant.debut)}, ${e(nomCourt(suivant))}</b></span></a>` : '';
-  const lesMatchs = !ouvert ? '' : sujet.length === 1 ? `<div class="choix page choix--seul${ouvert.soirees.length ? ' choix--bars' : ''}${lienDuSuivant ? ' choix--puis' : ''}">\n${vue(ouvert)}\n</div>`
-    : `<div class="choix page rangees-${rangees(aToucher)} ${reste || aToucher.length > 7 ? 'choix--court' : `matchs-${aToucher.length}`}${aRegarder.length ? '' : ' choix--suite'}${lienDuSuivant ? ' choix--puis' : avecBars.length ? ' choix--bars' : ''}" role="radiogroup" aria-labelledby="touche">
+  const lesMatchs = !ouvert ? '' : sujet.length === 1 ? `<div class="choix page choix--seul">\n${vue(ouvert)}\n</div>`
+    : `<div class="choix page rangees-${rangees(aToucher)} ${reste || aToucher.length > 7 ? 'choix--court' : `matchs-${aToucher.length}`}${aRegarder.length ? '' : ' choix--suite'}${avecBars.length ? ' choix--bars' : ''}" role="radiogroup" aria-labelledby="touche">
 <p class="choix__touche" id="touche">${e(s.touche)}</p>
 ${paquets.map((paquet, i) => `<div class="choix__heure" role="group" aria-labelledby="heure-${i + 1}"><p class="choix__quand" id="heure-${i + 1}">${tetePaquet(paquet[0])}</p>
 <ul>
@@ -314,7 +302,7 @@ ${paquet.map(aToucherUn).join('\n')}${i === paquets.length - 1 ? versLesAutres :
   const lumieres = paquets.flat().map((m) => lumiere(m.domicile, m.exterieur, { id: `l${numeros.get(m)}` }).replace('class="scene__ecrans"', `class="scene__ecrans l${numeros.get(m)}${m === ouvert ? ' l0' : ''}"`)).join('\n');
   // Ce que la page sait des bars, tout de suite : combien passent un match ce soir ; ou aucun, dit simplement.
   const phraseDesBars = () => {
-    if (avecBars.length) return remplir(nombreDeBars > 1 ? s.barsPluriel : s.bars, { moment: capitale(moment.moment), bars: compteParVille(soirees), match: avecBars.length > 1 ? remplir(s.deCesMatchs, { n: avecBars.length }) : nomCourt(avecBars[0]) });
+    if (avecBars.length) return remplir(nombreDeBars > 1 ? s.barsPluriel : s.bars, { moment: capitale(moment.moment), bars: compteParVille(soirees), match: avecBars.length > 1 ? s.unDeCesMatchs : nomCourt(avecBars[0]) });
     if (sansAucunBar) return `${s.quelBar} ${s.aucunIci}`;
     if (joues.length && !fini) return `${s.quelBar} ${moment.sansBar}`;
     const annonces = aVenirAvecBars.flatMap((m) => m.soirees);
@@ -328,6 +316,9 @@ ${paquet.map(aToucherUn).join('\n')}${i === paquets.length - 1 ? versLesAutres :
   const suivies = [...CHAMPIONNATS, 'Ligue des champions'].filter((nom) => nom in TEXTES_SUIVRE.competitions && donnees.matchs.some((m) => m.competition === nom && m.debut > maintenant)).map((nom) => TEXTES_SUIVRE.competitions[nom].dit ?? nom);
   // Un nom de championnat ne se coupe jamais en deux ; ce qui suit a sa rangée (soir.css).
   const rienEn = ceSoir.length || !sansAucunBar || suivies.length < 2 ? '' : `<span class="rien"${SANS_EXTRAIT}>${e(remplir(s.rienEn, { competitions: suivies.map((nom) => nom.replaceAll(' ', '\u00a0')).join(', ') }))}</span> `;
+  // Alors, sous le jour, la suite : le prochain coup d’envoi de la semaine, sa petite affiche et sa page. Rien s’il n’y en a pas.
+  const suivant = entame && !fini ? prochains.find((m) => m.heureConfirmee && m.debut - maintenant < SEMAINE_MS) ?? null : null;
+  const lienDuSuivant = suivant ? `<a class="scene__suivant" href="${cheminDuMatch(suivant)}"><span class="scene__mini" aria-hidden="true">${afficheDuMatch(suivant, { niveau: 'span', jours: 0, classe: 'belle--petite' })}</span> <span>${joues.length > 1 ? `<span${SANS_EXTRAIT}${jusquA(Math.max(...joues.map(finDuMatch)), s.toutEstJoue)}>${e(s.toutACommence)}</span> ` : ''}${e(s.suivant)} <b>${quelJour(suivant)} à ${heureDeParis(suivant.debut)}, ${e(nomCourt(suivant))}</b></span></a>` : '';
   // Le jour, en entier, puis la soirée (« Mercredi 30 décembre : 7 matchs, à 20:30 et à 21:15. ») ; un soir sans match, ou tout joué, le
   // prochain. La suite passe à la ligne d’un bloc : aucun signe ne reste en bout de ligne.
   const quandDuSoir = () => {
@@ -340,47 +331,26 @@ ${paquet.map(aToucherUn).join('\n')}${i === paquets.length - 1 ? versLesAutres :
   };
   const titres = deJour ? s.duJour : s;
   const lignesDuTitre = !ceSoir.length ? s.titreRien : avecBars.length ? titres.titreBars : ceSoir.length === 1 ? titres.titreUn : titres.titre;
-  // Les mots du bas : ce que la page sait des bars, un bouton, et l’envoi aux autres. Tout a commencé : le prochain coup d’envoi prend la
-  // place de cette phrase, et le bouton reste entier.
-  const mots = (de) => motsDeLaScene(de).replace('<p class="scene__phrase">', (debut) => `${debut}${lienDuSuivant && joues.length > 1 ? '' : etatDuSoir}${rienEn}`).replace('<p class="scene__phrase"></p>\n', '');
-  const pourTous = {
-    phrase: rienEn ? s.ailleurs : lienDuSuivant ? '' : phraseDesBars(),
-    ...(avecBars.length ? { bouton: nombreDeBars > 1 ? s.voirLesBars : s.voirLeBar, cible: '#titre-bars' } : { bouton: marque.appli?.ouverte ? '' : textes.match.prevenir }),
-    apres: versWhatsApp({ titre: question || titreDuSoir, chemin }),
-  };
-  // Un vrai bar passe le match touché : ce qu’on envoie aux autres est ce match, son heure, ce bar et sa rue, avec la page du match. Un bloc
-  // par match au bar et un pour les autres, l’un sur l’autre ; soir.css montre celui du match touché, sans script.
-  const ancreDesBars = (m) => (avecBars.length > 1 && numeros.has(m) ? `bars-${numeros.get(m)}` : '');
-  const duMatch = (m) => {
-    const [bar, n] = [leBarDe(m), barsDe(m)];
-    const quand = `${duJour(m) ? moment.moment : jourCourt(m)}${m.heureConfirmee ? ` à ${heureDeParis(m.debut)}` : ''}`;
-    return {
-      phrase: lienDuSuivant ? '' : n > 1 ? s.envoieLesBars : s.envoieLeBar,
-      bouton: n > 1 ? s.voirLesBars : s.voirLeBar,
-      cible: `#${ancreDesBars(m) || 'titre-bars'}`,
-      apres: versWhatsApp({ titre: remplir(n > 1 ? s.messageDesBars : s.messageDuBar, { match: nomCourt(m), quand, n, bar: bar.nom, adresse: bar.adresse }), chemin: aUnePage(m) ? cheminDuMatch(m) : chemin }),
-    };
-  };
-  const envoi = (classe, de) => mots(de).replace('class="scene__mots page"', `class="envoi ${classe}"`);
-  const aEnvoyer = paquets.flat().filter((m) => avecBars.includes(m));
-  const envois = !aEnvoyer.length ? '' : `<div class="envois">
-${[...aEnvoyer.map((m) => envoi(`s${numeros.get(m)}${m === ouvert ? ' s0' : ''}`, duMatch(m))), ...(aEnvoyer.length < aToucher.length ? [envoi('envoi--sans', pourTous)] : [])].join('\n')}
-</div>`;
-  const note = `<p class="regarder-note">${e(envois ? s.gratuit : etatDeLAppli(marque, textes))}</p>`;
   const laScene = scene({
     classe: 'soir',
     lum: lumieres,
     dedans: `${titreEnLignes(lignesDuTitre, { duJour: !ceSoir.length })}
 <p class="scene__quand page">${quandDuSoir()}</p>
 ${lesMatchs}
-${envois ? `<div class="scene__mots page">\n${lienDuSuivant ? `${lienDuSuivant}\n` : ''}${envois}\n${note}\n</div>` : mots({ ...pourTous, avant: lienDuSuivant, apres: `${pourTous.apres}\n${note}` })}`,
+${motsDeLaScene({
+    avant: lienDuSuivant,
+    phrase: rienEn ? s.ailleurs : lienDuSuivant && sansAucunBar ? '' : phraseDesBars(),
+    ...(avecBars.length ? { bouton: nombreDeBars > 1 ? s.voirLesBars : s.voirLeBar, cible: '#titre-bars' } : { bouton: marque.appli?.ouverte ? '' : textes.match.prevenir }),
+    apres: `${versWhatsApp({ titre: question || titreDuSoir, chemin })}
+<p class="regarder-note">${e(etatDeLAppli(marque, textes))}</p>`,
+  }).replace('<p class="scene__phrase">', (debut) => `${debut}${lienDuSuivant && joues.length > 1 ? '' : etatDuSoir}${rienEn}`).replace('<p class="scene__phrase"></p>\n', '')}`,
   });
 
   // ---------- La feuille : les matchs de ce soir, et leurs bars ----------
   const heureEcrite = (m) => (m.heureConfirmee ? `<time datetime="${debutDe(m)}">${heureDeParis(m.debut)}</time>` : e(textes.match.aConfirmer));
   // Les bars d’un match : le seul bout de nuit de la feuille, éclairé par eux.
   const blocDuMatch = (m) => `<div class="regarder-soir">
-<h3 class="regarder-soir__match"${ancreDesBars(m) ? ` id="${ancreDesBars(m)}"` : ''}>${aUnePage(m) ? `<a href="${cheminDuMatch(m)}">${e(nomCourt(m))}</a>` : e(nomCourt(m))}</h3>
+<h3 class="regarder-soir__match">${aUnePage(m) ? `<a href="${cheminDuMatch(m)}">${e(nomCourt(m))}</a>` : e(nomCourt(m))}</h3>
 <p class="regarder-soir__quand">${[commence(m) ? `<span${jusquA(finDuMatch(m), duJour(m) ? s.joueA : s.joueHier)}>${e(capitale(depuis(m)))}</span> ${heureEcrite(m)}` : heureEcrite(m), e(m.competition), e(compteParVille(m.soirees))].join(' · ')}</p>
 ${lieux(grouperParLieu(m.soirees, (x) => x.bar).flatMap(({ quartiers }) => quartiers), (x, niveau) => carteDuBar(x.bar, textes, { soiree: x, niveau, places: placesDe(x), rue: Boolean(x.bar.arrondissement) }))}
 </div>`;

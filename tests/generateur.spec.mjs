@@ -1612,7 +1612,7 @@ test.describe('d’un passage à l’autre', () => {
       // Samedi 24, 20 h : ce soir, le Zinc montre PSG – Barça.
       ['2026-10-24T18:00:00Z', () => {
         expect(ceSoir()).toContain('<h2 id="titre-bars">Ce soir, dans un bar</h2>');
-        expect(dit(sceneDe({ contenu: ceSoir() }))).toMatch(/1 match, à 21:00\. PSG – Barça ?, 21:00, Ligue des champions Un bar le passe : Le Zinc des Amis 12 Rue Oberkampf, 75011 Paris/);
+        expect(dit(sceneDe({ contenu: ceSoir() }))).toContain('Ce soir, 1 bar à Paris passe PSG – Barça.');
         expect(ceSoir()).not.toContain('id="titre-soirs"');
       }],
       // Lundi 26, mercredi 28, vendredi 30 : plus aucune soirée annoncée. Rien n’est promis.

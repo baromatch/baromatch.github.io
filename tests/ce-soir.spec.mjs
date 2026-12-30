@@ -135,10 +135,9 @@ test('un soir avec un vrai bar publié : indexable, le match, le bar ; le jour e
   expect(affichesDe(p)).toEqual([{ adresse: '/matchs/brest-nice-2026-10-23/', dit: 'Brest – Nice, 20:45, Ligue 1', colle: null, contre: 'Un bar le passe : La Cave des Gones 8 Rue Mercière, 69002 Lyon', bar: '/bar/la-cave-des-gones-lyon-2/#soiree-brest-nice-2026-10-23', ouvert: true }]);
   expect(texteVisible(sceneDe(p))).not.toContain('Vous passez');
   expect(quandDe(p)).toBe('Vendredi 23 octobre : 1 match, à 20:45.');
-  // Le papier dit le bar et sa rue ; les mots du bas, ce qu’on envoie aux autres.
-  expect(phraseDe(p)).toBe('Envoie aux autres le match, l’heure, le bar et sa rue.');
+  expect(phraseDe(p)).toBe('Aujourd’hui, 1 bar à Lyon passe Brest – Nice.');
   expect(boutonDe(p)).toEqual(['Voir le bar', '#titre-bars']);
-  expect(lu(sceneDe(p))).toContain('Baromatch est gratuit, sans inscription.');
+  expect(lu(sceneDe(p))).toContain('On t’écrit quand l’appli ouvre dans ta ville. Gratuite, en test sur iPhone et Android.');
   // Avant 17 h, « Aujourd’hui » ; le match, son heure, sa compétition, ses bars par ville, puis le bar : son arrondissement, son nom, sa rue.
   const bars = sectionDe(p, 'titre-bars');
   expect(bars).toMatch(/^id="titre-bars">Aujourd’hui, dans un bar<\/h2>/);
@@ -534,7 +533,7 @@ test('« Les matchs du jour » dès qu’un match du jour est avant 17 h ; « de
   sansErreur(avecBar);
   expect(titreDeLaScene(avecBar)).toBe('Où regarder le match aujourd’hui');
   expect(titreDe(avecBar)).toBe(`${OU_REGARDER} — Baromatch`);
-  expect(phraseDe(avecBar)).toBe('Envoie aux autres le match, l’heure, le bar et sa rue.');
+  expect(phraseDe(avecBar)).toBe('Aujourd’hui, 1 bar à Lyon passe Brest – Nice.');
 });
 
 // Le plan de Paris, en carton : il aide à choisir quand les bars du soir sont dans plusieurs arrondissements ; jamais éteint ici.
@@ -570,7 +569,7 @@ test('un match joué n’a plus ses bars, et la page montre la suite ; il est «
   expect(sectionDe(encore, 'titre-bars')).toMatch(/^id="titre-bars">Ce soir, dans un bar<\/h2>/);
   expect(sectionDe(encore, 'titre-bars')).toContain('<span data-jusqua="2026-10-23T21:00:00.000Z" data-sinon="Joué à">Commencé à</span> <time datetime="2026-10-23T20:45:00+02:00">20:45</time> · Ligue 1');
   expect(affichesDe(encore)).toEqual([{ adresse: '/matchs/brest-nice-2026-10-23/', dit: 'Brest – Nice, 20:45, Ligue 1', colle: 'Commencé', contre: 'Commencé. Un bar le passe : La Cave des Gones 8 Rue Mercière, 69002 Lyon', bar: '/bar/la-cave-des-gones-lyon-2/#soiree-brest-nice-2026-10-23', ouvert: true }]);
-  expect(phraseDe(encore)).toBe('Le match de ce soir a commencé.');
+  expect(phraseDe(encore)).toBe('Le match de ce soir a commencé. Ce soir, 1 bar à Lyon passe Brest – Nice.');
   // Un match commencé se regarde encore : ses bars d’abord ; la suite est dite sous le jour, puis sur la feuille.
   expect(suivantDe(encore)).toEqual(['Prochain coup d’envoi : demain à 21:00, PSG – Barça', '/matchs/psg-barca-2026-10-24/']);
   expect(encore.contenu.indexOf('id="titre-bars"')).toBeLessThan(encore.contenu.indexOf('id="titre-prochains"'));
@@ -586,8 +585,8 @@ test('un match joué n’a plus ses bars, et la page montre la suite ; il est «
   expect(heuresDe(fini)).toEqual(['Sam. 24 21:00', 'Dim. 25 14:00', 'Dim. 25 20:45']);
   expect(affichesDe(fini).map((x) => [x.dit, x.colle, x.contre, x.bar, x.ouvert])).toEqual([
     ['PSG – Barça, samedi 24 octobre, 21:00, Ligue des champions', null, '2 bars le passent, dont : Le Comptoir du Canal 5 Quai de Valmy, 75010 Paris', '/bar/le-comptoir-du-canal-paris-10/#soiree-psg-barca-2026-10-24', true],
-    ['Le Havre – Auxerre, dimanche 25 octobre, 14:00, Ligue 1', null, 'Un bar le passe : Le Café des Sports 3 Place Sainte-Anne, 35000 Rennes Avec le son', '/bar/le-cafe-des-sports-rennes/#soiree-le-havre-auxerre-2026-10-25', false],
-    ['PSG – OL, dimanche 25 octobre, 20:45, Ligue 1', null, '2 bars le passent, dont : Le Zinc des Amis 12 Rue Oberkampf, 75011 Paris 3 écrans, avec le son', '/bar/le-zinc-des-amis-paris-11/#soiree-psg-ol-2026-10-25', false],
+    ['Le Havre – Auxerre, dimanche 25 octobre, 14:00, Ligue 1', null, 'Un bar le passe : Le Café des Sports 3 Place Sainte-Anne, 35000 Rennes', '/bar/le-cafe-des-sports-rennes/#soiree-le-havre-auxerre-2026-10-25', false],
+    ['PSG – OL, dimanche 25 octobre, 20:45, Ligue 1', null, '2 bars le passent, dont : Le Zinc des Amis 12 Rue Oberkampf, 75011 Paris', '/bar/le-zinc-des-amis-paris-11/#soiree-psg-ol-2026-10-25', false],
   ]);
   expect(phraseDe(fini)).toBe('Le match de ce soir est joué. 2 bars à Paris, 1 bar à Lyon et 1 bar à Rennes annoncent déjà un prochain match.');
   expect([titreDe(fini), fini.description]).toEqual([QUEL_MATCH, contenu.textes.ceSoir.descriptionAuBar]);

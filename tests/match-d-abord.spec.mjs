@@ -55,7 +55,7 @@ const CAS = {
   matchNights: ['un', 'deux'].map((id) => ({ id: `c-nuit-${id}`, status: 'OPEN', bar: { id: `c-bar-${id}` }, match: { id: 'c-bars' }, offer: null })),
 };
 const ETATS = [
-  { nom: 'des bars l’annoncent', chemin: '/matchs/psg-om-2026-12-27/', quand: 'Coup d’envoi dimanche 27 décembre à 20:45', phrase: null, verite: null, etat: 'Bientôt, tu garderas ta place dans l’appli. On t’écrit quand elle ouvre. C’est gratuit.', bars: ['Le Vestiaire', 'La Lucarne'] },
+  { nom: 'des bars l’annoncent', chemin: '/matchs/psg-om-2026-12-27/', quand: 'Coup d’envoi dimanche 27 décembre à 20:45', phrase: null, verite: null, etat: 'Bientôt, tu garderas ta place dans l’appli. On t’écrit quand l’appli ouvre. C’est gratuit.', bars: ['Le Vestiaire', 'La Lucarne'] },
   { nom: 'deux noms sur deux lignes, l’après-midi', chemin: '/matchs/brighton-hove-albion-nottingham-forest-2026-12-26/', quand: 'Coup d’envoi samedi 26 décembre à 13:30' },
   { nom: 'deux noms très longs', chemin: '/matchs/borussia-monchengladbach-real-racing-club-de-santander-2026-12-30/', quand: 'Coup d’envoi mercredi 30 décembre à 20:00' },
   { nom: 'deux clubs en blanc', chemin: '/matchs/real-madrid-juventus-2027-01-02/', quand: 'Coup d’envoi samedi 2 janvier à 21:00' },

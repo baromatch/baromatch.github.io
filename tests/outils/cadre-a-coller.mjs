@@ -38,6 +38,8 @@ export const fautesDeLaLigne = (ligne) => {
   if (liens.length !== 1) return [...fautes, `${liens.length} lien à côté du cadre, il en faut un`];
   const [, attributs, texte] = liens[0];
   if (!attributs.includes(`href="${NOTRE_SITE}`)) fautes.push('le lien ne mène pas à baromatch.fr');
+  // Google tient pour artificiels les liens posés par un module, et demande nofollow (« A reminder about widget links », 8 septembre 2016).
+  if (!/\brel="[^"]*\bnofollow\b/.test(attributs)) fautes.push('le lien du module n’est pas en nofollow');
   if (texte.trim() !== 'Baromatch') fautes.push(`le lien ne porte pas notre seul nom : « ${texte} »`);
   if (/display:\s*none|visibility:\s*hidden|\bhidden\b/i.test(ligne)) fautes.push('quelque chose de caché');
   return fautes;

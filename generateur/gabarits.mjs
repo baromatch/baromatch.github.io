@@ -97,6 +97,8 @@ const avecLePartage = (page, { partage, titre, chemin, textesDuPartage }) => {
 // regarder-tete.css, que seules les pages qui portent cette tête chargent (match, « Ce soir », club, arrondissement) :
 // « La semaine » et les compétitions gardent leur poids (21 décembre 2026).
 export const FEUILLE_DE_LA_TETE = '/regarder-tete.css';
+// La pièce d’un arrondissement (ville-en-carton.mjs), quand la page d’un bar la montre.
+const FEUILLE_DE_LA_PIERRE = '/arrondissement.css';
 // piece : le nom de la page mise en scène (« match », « club »… : <body class="carton p-match">) ; elle charge carton.css et
 // programme.css (les mêmes éléments, sur le papier) à la place de regarder.css : aucune règle n’est écrite deux fois. Son
 // contenu tient toute la largeur (la scène et la feuille portent leurs marges). Une page qui porte une affiche de match
@@ -115,7 +117,7 @@ export const page = ({ cadre, marque, avecPresse, titre, description, chemin, in
   const carton = piece ? `carton p-${piece}` : '';
   const scripts = [...(ceuxDeLaPage ?? []), ...(corps.includes(LIGNE_DU_DECOMPTE_ECRITE) ? [SCRIPT_DU_DECOMPTE] : [])];
   const affiches = / class="belle[" ]/.test(corps);
-  const feuilles = [...(carton ? FEUILLES_DU_CARTON : [FEUILLE_SANS_SCENE]), ...(affiches ? [FEUILLE_DES_ENCRES] : []), ...(/ class="regarder-quoi[" ]/.test(corps) ? [FEUILLE_DE_LA_TETE] : []), ...(propres ?? [])];
+  const feuilles = [...(carton ? FEUILLES_DU_CARTON : [FEUILLE_SANS_SCENE]), ...(affiches ? [FEUILLE_DES_ENCRES] : []), ...(/ class="regarder-quoi[" ]/.test(corps) ? [FEUILLE_DE_LA_TETE] : []), ...(piece === 'bar' && corps.includes('class="tenue ') ? [FEUILLE_DE_LA_PIERRE] : []), ...(propres ?? [])];
   const avecSonPartage = allegerLesTraces(avecLePartage(`${affiches ? `${plancheDesTrames(corps)}\n` : ''}${corps}`, { partage, titre, chemin, textesDuPartage }));
   const contenu = feuilles.includes('/affiche.css') ? avecSonPartage : partagerLesDessins(avecSonPartage);
   const action = pageDuGenerateurAvecLAction(chemin, marque);

@@ -1,69 +1,29 @@
-// La page d’un bar publié (/bar/<slug>/), mise en scène (scene.mjs) : la devanture d’un bar en carton, la nuit, SON nom
-// imprimé sur l’enseigne, son prochain match en affiche dans la vitrine ; puis, sur le papier, ses soirées (le jour d’abord,
-// l’heure en grand), son adresse, ce qu’il dit de lui, « Partager », et le bloc du patron. La devanture n’est jamais un dessin
-// du vrai bar : c’est la même pour tous. La page ne dit rien que le bar n’ait dit. Un bar parti : la même devanture éteinte,
-// l’enseigne nue. Ce fichier écrit le corps ; pages.mjs dit quand et avec quelles données (titres, index, robots).
-import { couperEnDeux, largeurDAffiche } from './ajuster.mjs';
+// La page d’un bar publié (/bar/<slug>/), mise en scène (scene.mjs) : comment y aller, puis ce qu’il passe. Son nom ; la pièce de
+// son arrondissement, découpée dans le carton (ville-en-carton.mjs) ; à côté, la station qu’il a confirmée, ses lignes, la marche et
+// la rue ; puis, sur un papier, ses trois prochains matchs (le jour, le match, l’heure en grand) et un seul bouton ambre. Sans
+// station confirmée, le nom du quartier prend sa place. La feuille dit le reste : les soirées suivantes, les offres, les places,
+// l’adresse et la source du métro, ce que le bar dit de lui, « Partager », et le bloc du patron. La page ne dit rien que le bar n’ait
+// dit. Un bar parti : une devanture éteinte, sans son nom. Ce fichier écrit le corps ; pages.mjs dit quand et avec quelles données.
+import { readFileSync } from 'node:fs';
+import { classesDeLaLigne, couperEnDeux, largeurDAffiche } from './ajuster.mjs';
 import { APPLI_FERMEE, MAGASINS, texteSelonLEtat, TEXTES_DE_L_APPLI } from './appli.mjs';
-import { afficheDuMatch } from './deux-encres.mjs';
+import { deDuNom } from './clubs.mjs';
 import { appel, atouts, offre, REPERE_DU_PARTAGE } from './gabarits.mjs';
 import { heureDeParis, jourEnLettres } from './heure.mjs';
 import { paireDInsignes } from './insigne.mjs';
 import { ancreDeLaSoiree, cheminDeLaVille, cheminDuMatch, debutDe } from './jsonld.mjs';
 import { chapitre, feuille, scene, titreEnLignes } from './scene.mjs';
 import { capitale, echapper as e } from './texte.mjs';
+import { NOMBRE, pieceEnMain } from './ville-en-carton.mjs';
 
 export const FEUILLE_DU_BAR = '/bar.css';
 
 const remplir = (texte, valeurs) => texte.replace(/\{(\w+)\}/g, (_, cle) => valeurs[cle] ?? '');
 
-// ---------- L’enseigne ----------
-
-// Le bandeau de la devanture, dans les unités de la photo (1200 × 1020) : son milieu, la largeur où les lettres tiennent, et le
-// corps le plus grand, sur une ligne puis sur deux (les deux lignes à un demi-interligne du milieu).
-const ENSEIGNE = { x: 587.2, y: 169.5, large: 900, une: 104, deux: 62, interligne: 60 };
-const arrondi = (n) => Math.round(n * 10) / 10;
-// Le nom tient toujours : sur une ligne tant qu’il y reste gros, sinon sur deux. Sa largeur se calcule avec les avances de la
-// police (ajuster.mjs) ; quand c’est elle qui décide du corps, textLength la tient même avec la police de repli.
-export const lignesDeLEnseigne = (nom) => {
-  const corps = (lignes, max) => Math.min(max, ENSEIGNE.large / Math.max(...lignes.map(largeurDAffiche)));
-  let lignes = [nom];
-  let taille = corps(lignes, ENSEIGNE.une);
-  const deux = couperEnDeux(nom);
-  if (taille < 72 && deux.length === 2 && corps(deux, ENSEIGNE.deux) > taille) {
-    lignes = deux;
-    taille = corps(deux, ENSEIGNE.deux);
-  }
-  return { lignes, taille: arrondi(taille) };
-};
-const enseigne = (nom) => {
-  const { lignes, taille } = lignesDeLEnseigne(nom);
-  const texte = lignes.map((l, i) => {
-    const serre = largeurDAffiche(l) * taille > ENSEIGNE.large - 2 ? ` textLength="${ENSEIGNE.large}" lengthAdjust="spacingAndGlyphs"` : '';
-    const y = (i - (lignes.length - 1) / 2) * ENSEIGNE.interligne;
-    return `<text y="${arrondi(y)}" dy=".35em" font-size="${taille}"${serre}>${e(l)}</text>`;
-  }).join('');
-  return `<svg class="devanture__enseigne" viewBox="0 0 1200 1020" preserveAspectRatio="xMidYMin slice" aria-hidden="true" focusable="false"><g transform="matrix(1 -.0081 0 1 ${ENSEIGNE.x} ${ENSEIGNE.y})">${texte}</g></svg>`;
-};
-
-// La photo de la devanture, allumée ou éteinte. Décorative : son nom est le titre de la page.
-// Au téléphone, la devanture allumée se charge en 800 px (7 Ko au lieu de 15) : la page reste sous 160 Kio.
-const tailles = (ext) => `srcset="/img/carton/devanture-800.${ext} 800w, /img/carton/devanture.${ext} 1200w" sizes="(min-width: 900px) 58vw, 108vw"`;
-const photo = (fichier) => {
-  const allumee = fichier === 'devanture';
-  return `<picture aria-hidden="true"><source type="image/avif" ${allumee ? tailles('avif') : `srcset="/img/carton/${fichier}.avif"`}><img src="/img/carton/${fichier}.webp"${allumee ? ` ${tailles('webp')}` : ''} width="1200" height="1020" fetchpriority="high" alt=""></picture>`;
-};
-
 // ---------- La scène ----------
 
 // Le nom en titre d’affiche : une ligne, ou deux quand le nom est long. Sa plus grande taille est dans bar.css.
 const titre = (nom) => titreEnLignes(largeurDAffiche(nom) > 6.4 ? couperEnDeux(nom) : [nom], { classe: 'bar__nom' });
-
-// L’affiche du prochain match, scotchée dans la vitrine : un lien vers sa page quand il en a une.
-const affiche = (match, avecPage) => {
-  const dessin = afficheDuMatch(match, { niveau: 'span', jours: null, classe: 'belle--petite' });
-  return avecPage ? `\n<a class="devanture__affiche j7" href="${cheminDuMatch(match)}">${dessin}</a>` : `\n<div class="devanture__affiche j7">${dessin}</div>`;
-};
 
 // « On t’écrit quand l’appli ouvre dans ta ville. Gratuite, en test sur iPhone et Android. » : la ligne de l’accueil (appli.json), selon marque.json.
 const ETAT_DE_L_APPLI = TEXTES_DE_L_APPLI.phrases.find((p) => p.nom === 'l’accueil : l’état, sous l’action');
@@ -86,37 +46,78 @@ const bouton = (marque, textes, { avecSoiree }) => {
   return `<a class="scene__bouton" href="${e(magasins.length === 1 ? magasins[0] : '#garder')}">${e(avecSoiree ? textes.appel.ouverte.texte : textes.appel.ouverte.texteSansBar)}</a>`;
 };
 
-// Le match qu’on annonce en tête : la première soirée qui se joue (ni reportée ni annulée).
-const laProchaine = (soirees) => soirees.find((s) => !s.match.statut) ?? null;
+// Combien de matchs au premier écran ; les suivants sont sur la feuille.
+const EN_TETE = 3;
+const enListe = (l) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} et ${l.at(-1)}` : l[0] ?? '');
+const nomDuMatch = (match) => `${match.domicile.court} – ${match.exterieur.court}`;
+const lien = (match, aUnePage, texte) => (aUnePage(match) ? `<a href="${cheminDuMatch(match)}">${e(texte)}</a>` : e(texte));
 
-const quandDeLaScene = (soirees, textes) => {
-  const prochaine = laProchaine(soirees);
-  if (!prochaine) {
-    // Toutes reportées ou annulées : la page dit quel match, et ce qui lui arrive.
-    const premiere = soirees[0]?.match;
-    const dit = premiere ? `${premiere.domicile.court} – ${premiere.exterieur.court} : ${textes.match[premiere.statut].toLowerCase()}.` : textes.bar.sansSoiree;
-    return `<p class="scene__quand">${e(dit)}</p>`;
-  }
-  const { match } = prochaine;
-  const quand = `${capitale(jourEnLettres(match.debut))} · ${match.heureConfirmee ? heureDeParis(match.debut) : textes.match.aConfirmer}`;
-  return `<p class="scene__quand"><small>${e(textes.bar.prochaine)}</small> <time datetime="${debutDe(match)}">${e(quand)}</time></p>`;
+// La pièce de l’arrondissement, sur une page de bar : un dessin, sans les liens de ses voisins (ils sont sur la page du quartier).
+const pierre = ({ ville, arrondissement }) => {
+  const n = ville.cle === 'paris' ? arrondissement?.numero : null;
+  if (!Number.isInteger(n) || n < 1 || n > NOMBRE) return '';
+  return `<div class="bar__pierre">${pieceEnMain(n, { adresse: () => '' }).replace(/<a href=""[^>]*>/g, '<g>').replaceAll('</a>', '</g>')}</div>\n`;
+};
+// Les lignes que le site sait colorer (bar.css) ; une autre s’écrit sans couleur.
+const LIGNES = new Set(['1', '2', '3', '3bis', '4', '5', '6', '7', '7bis', '8', '9', '10', '11', '12', '13', '14']);
+const ligneDeMetro = (l) => `<li${LIGNES.has(l) ? ` class="metro metro--${l}"` : ' class="metro"'}>${/^\d+bis$/.test(l) ? `${l.slice(0, -3)}<small>bis</small>` : e(l)}</li>`;
+// Un nom d’endroit en grand, à la largeur de sa colonne : une ligne, ou deux quand il est long. Le trait d’union d’une station
+// (« Barbès - Rochechouart ») reste au bout de la première.
+const enGrand = (nom) => (largeurDAffiche(nom) > 5 ? couperEnDeux(nom.replace(/ - /g, '\u00a0- ')) : [nom]).map((l) => `<span class="${classesDeLaLigne(l)}">${e(l)}</span>`).join(' ');
+// Comment y aller : la station que le bar a confirmée, ses lignes, la marche, la rue. Sans elle, son quartier et la rue.
+const leChemin = (bar, textes) => {
+  const { metro } = bar;
+  const t = textes.bar;
+  const station = metro && `<b class="bar__ou"><span class="visuellement-cache">${e(t.metro)} </span>${enGrand(metro.station)}</b>
+${metro.lignes.length ? `<ul class="metros" aria-label="${e(metro.lignes.length > 1 ? t.lignes : t.ligne)}">${metro.lignes.map(ligneDeMetro).join('')}</ul>\n` : ''}<span>${e(remplir(t.marche, { minutes: metro.minutes }))}</span>`;
+  const dessin = pierre(bar);
+  return `<div class="bar__chemin page${dessin ? '' : ' bar__chemin--nu'}">
+${dessin}<div class="bar__mots">${station || `<b class="bar__ou">${enGrand(bar.quartier)}</b>`}
+<span class="bar__rue">${e(bar.rue)}</span></div>
+</div>`;
 };
 
-const laScene = (bar, soirees, { textes, marque, aUnePage }) => {
-  const prochaine = laProchaine(soirees);
+// « Avec les supporters du Barça » : la forme de clubs.json, sinon la règle du français ; une sélection garde son nom seul.
+const CLUBS = JSON.parse(readFileSync(new URL('./contenu/clubs.json', import.meta.url), 'utf8'));
+const leursSupporters = ({ cle, court, slug }, t) => (/^nt-/.test(slug ?? '')
+  ? remplir(t.coteSupporters, { nom: court })
+  : remplir(t.avecSupporters, { de: CLUBS[cle]?.de ?? deDuNom(court) }));
+
+// Un match du programme : le jour et la compétition, le match, son heure en grand. avecQui : ses supporters, quand ils ne sont pas les
+// mêmes tous les soirs (sinon, le bas du papier le dit une fois).
+const laLigne = (s, { textes, aUnePage, ancre, avecQui }) => {
+  const { match } = s;
+  const heure = match.statut ? textes.match[`${match.statut}Court`] : match.heureConfirmee ? heureDeParis(match.debut) : textes.match.aConfirmer;
+  return `<li${ancre ? ` id="${ancreDeLaSoiree(match)}"` : ''}><time datetime="${debutDe(match)}"><span class="prog__jour">${e(capitale(jourEnLettres(match.debut)))} <span class="prog__comp">${e(match.competition)}</span></span> <span class="prog__heure${match.heureConfirmee && !match.statut ? '' : ' prog__heure--mots'}">${e(heure)}</span></time>
+${paireDInsignes(match.domicile, match.exterieur, { fond: 'light' })}<b class="prog__match">${lien(match, aUnePage, nomDuMatch(match))}</b>${avecQui && s.supporters ? `
+<span class="prog__qui">${e(leursSupporters(s.supporters, textes.bar))}</span>` : ''}</li>`;
+};
+
+// enBas : la feuille redit ces soirées (elles ont une offre ou des places) ; elle porte alors leurs ancres.
+const laScene = (bar, soirees, { textes, marque, aUnePage, enBas }) => {
+  const enTete = soirees.slice(0, EN_TETE);
+  const recus = new Set(enTete.map((s) => s.supporters?.court));
+  const toujours = recus.size === 1 && enTete[0].supporters ? `<span>${e(leursSupporters(enTete[0].supporters, textes.bar))}.</span>` : '';
+  const prevues = enTete.filter((s) => !s.match.statut).length;
+  const confirme = prevues === enTete.length ? e(prevues > 1 ? textes.bar.confirmes : textes.bar.confirme) : '';
+  const suite = soirees.length > EN_TETE ? `<a href="#titre-soirees">${e(textes.bar.laSuite)}</a>` : '';
+  const programme = enTete.length
+    ? `<div class="prog">
+<ul>
+${enTete.map((s) => laLigne(s, { textes, aUnePage, ancre: !enBas, avecQui: !toujours })).join('\n')}
+</ul>${toujours || confirme || suite ? `\n<p class="prog__dit">${[toujours, confirme, suite].filter(Boolean).join(' ')}</p>` : ''}
+</div>`
+    : `<p class="scene__quand">${e(textes.bar.sansSoiree)}</p>`;
   return scene({
     classe: 'bar',
     dedans: `<div class="bar__tete">
-<p class="bar__ou page">${e(bar.quartier)}</p>
 ${titre(bar.nom)}
 </div>
-<div class="devanture">${photo('devanture')}${enseigne(bar.nom)}${prochaine ? affiche(prochaine.match, aUnePage(prochaine.match)) : ''}
-</div>
+${leChemin(bar, textes)}
 <div class="scene__mots page">
-${quandDeLaScene(soirees, textes)}
-${bouton(marque, textes, { avecSoiree: Boolean(prochaine) })}
+${programme}
+${bouton(marque, textes, { avecSoiree: Boolean(soirees.some((s) => !s.match.statut)) })}
 <p class="scene__etat">${etatDeLAppli(marque)}</p>
-<p class="scene__phrase">${e(textes.match.quoi)}</p>
 </div>`,
   });
 };
@@ -126,14 +127,13 @@ ${bouton(marque, textes, { avecSoiree: Boolean(prochaine) })}
 // Une soirée : le jour, puis l’heure en grand, le match, sa compétition, ses places (l’appli ouverte), son offre.
 const laSoiree = (s, { textes, aUnePage, placesDe }) => {
   const { match } = s;
-  const nom = `${match.domicile.court} – ${match.exterieur.court}`;
   const heure = match.heureConfirmee ? heureDeParis(match.debut) : textes.match.aConfirmer;
   const places = placesDe(s);
   const statut = match.statut ? ` · <strong>${e(textes.match[match.statut])}</strong>` : '';
   return [
     `<li class="regarder-carte soiree" id="${ancreDeLaSoiree(match)}">`,
     `<p class="soiree__quand"><time datetime="${debutDe(match)}"><span class="soiree__jour">${e(capitale(jourEnLettres(match.debut)))}</span> <span class="soiree__heure${match.heureConfirmee ? '' : ' soiree__heure--mots'}">${e(heure)}</span></time></p>`,
-    `<h3 class="regarder-carte__nom">${paireDInsignes(match.domicile, match.exterieur, { fond: 'light' })}${aUnePage(match) ? `<a href="${cheminDuMatch(match)}">${e(nom)}</a>` : e(nom)}</h3>`,
+    `<h3 class="regarder-carte__nom">${paireDInsignes(match.domicile, match.exterieur, { fond: 'light' })}${lien(match, aUnePage, nomDuMatch(match))}</h3>`,
     `<p class="regarder-carte__lieu">${e(match.competition)}${statut}</p>`,
     places && `<p class="regarder-carte__places"${places.jusqua ? ` data-jusqua="${e(places.jusqua)}" data-sinon="${e(places.sinon)}"` : ''}>${e(places.phrase)}</p>`,
     offre(s.offre, textes),
@@ -147,28 +147,43 @@ const adresseDuBar = (bar) => {
   return `<address class="adresse">${suite ? `<b>${e(bar.rue)}</b><span class="visuellement-cache">, </span><span>${e(suite)}</span>` : `<b>${e(bar.adresse)}</b>`}</address>`;
 };
 
+// Le métro en une phrase, et sous elle la source que la licence de ces données demande.
+const metroDuBar = ({ metro }, t) => (metro ? `
+<p class="adresse__metro">${e(remplir(metro.lignes.length > 1 ? t.yAllerLignes : metro.lignes.length ? t.yAllerLigne : t.yAller, { station: metro.station, minutes: metro.minutes, lignes: enListe(metro.lignes) }))}</p>${metro.source ? `
+<p class="regarder-note adresse__source">${e(metro.source)}</p>` : ''}` : '');
+
 // places : la phrase des places d’une soirée (pages.mjs ; rien, l’appli fermée) ; lienArrondissement, patron : du HTML.
 export const corpsDuBar = (bar, {
   soirees, textes, marque, fil, aUnePage, placesDe, lienArrondissement = '', patron = '',
 }) => {
   const ouverte = Boolean(marque.appli?.ouverte);
-  const lesSoirees = soirees.length
-    ? `<ul class="regarder-cartes soirees">\n${soirees.map((s) => laSoiree(s, { textes, aUnePage, placesDe })).join('\n')}\n</ul>${ouverte ? `\n<p class="regarder-note">${e(textes.places)}</p>` : ''}`
-    : `<p class="chap__intro">${e(textes.bar.sansSoiree)}</p>`;
+  // La feuille ne redit les matchs du premier écran que s’ils ont plus à dire (une offre, des places) ; sinon, elle dit les suivants.
+  const enBas = soirees.some((s) => s.offre || placesDe(s));
+  const aDire = enBas ? soirees : soirees.slice(EN_TETE);
+  const lesSoirees = aDire.length
+    ? `<ul class="regarder-cartes soirees">\n${aDire.map((s) => laSoiree(s, { textes, aUnePage, placesDe })).join('\n')}\n</ul>${ouverte ? `\n<p class="regarder-note">${e(textes.places)}</p>` : ''}`
+    : '';
   // L’appli ouverte : les deux magasins, là où le bouton du haut mène.
   const garder = ouverte ? `\n<div id="garder">\n${appel(marque, textes, { sansBar: !soirees.length })}\n</div>` : '';
+  const suite = `${garder}${lienArrondissement ? `\n<ul class="sommaire">\n<li>${lienArrondissement}</li>\n</ul>` : ''}`;
   const ce = atouts(bar, textes);
-  return `${laScene(bar, soirees, { textes, marque, aUnePage })}
+  const adresse = (apres = '') => chapitre({ id: 'titre-adresse', classe: 'chap--ouvre', titre: textes.bar.titreAdresse, corps: `${adresseDuBar(bar)}${metroDuBar(bar, textes.bar)}${apres}` });
+  const surPlace = ce ? chapitre({ id: 'titre-atouts', titre: textes.bar.titreAtouts, corps: ce }) : '';
+  const fin = `${REPERE_DU_PARTAGE}\n${patron}`;
+  return `${laScene(bar, soirees, { textes, marque, aUnePage, enBas })}
 ${feuille({
     fil,
-    pages: [
-      chapitre({ id: 'titre-soirees', classe: 'chap--ouvre', titre: textes.bar.titreSoirees, corps: `${lesSoirees}${garder}${lienArrondissement ? `\n<ul class="sommaire">\n<li>${lienArrondissement}</li>\n</ul>` : ''}` }),
-      `${chapitre({ id: 'titre-adresse', classe: 'chap--ouvre', titre: textes.bar.titreAdresse, corps: adresseDuBar(bar) })}
-${ce ? `${chapitre({ id: 'titre-atouts', titre: textes.bar.titreAtouts, corps: ce })}\n` : ''}${REPERE_DU_PARTAGE}
-${patron}`,
-    ],
+    pages: lesSoirees
+      ? [
+        chapitre({ id: 'titre-soirees', classe: 'chap--ouvre', titre: enBas ? textes.bar.titreSoirees : textes.bar.titreSuite, corps: `${lesSoirees}${suite}` }),
+        [adresse(), surPlace, fin].filter(Boolean).join('\n'),
+      ]
+      : [[adresse(suite), surPlace].filter(Boolean).join('\n'), fin],
   })}`;
 };
+
+// La devanture éteinte d’un bar parti. Décorative : le titre dit tout.
+const DEVANTURE_ETEINTE = '<picture aria-hidden="true"><source type="image/avif" srcset="/img/carton/devanture-nuit.avif"><img src="/img/carton/devanture-nuit.webp" width="1200" height="1020" fetchpriority="high" alt=""></picture>';
 
 // Un bar qui n’est plus publié : rien de lui. La devanture éteinte, la phrase, et sa ville.
 export const corpsDuBarParti = (ville, { textes, fil }) => {
@@ -179,7 +194,7 @@ export const corpsDuBarParti = (ville, { textes, fil }) => {
     dedans: `<div class="bar__tete">
 ${titreEnLignes(couperEnDeux(textes.bar.parti), { classe: 'bar__nom' })}
 </div>
-<div class="devanture">${photo('devanture-nuit')}</div>`,
+<div class="devanture">${DEVANTURE_ETEINTE}</div>`,
   })}
 ${feuille({
     fil,

@@ -11,6 +11,7 @@ import { readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { CAS, servirLAccueil } from './outils/accueils-fixes.mjs';
 import { mesurerLEncre } from './outils/encre-du-carton.mjs';
+import { agrandir } from './outils/mesures-du-jour.mjs';
 import { racine } from './outils/environnement.mjs';
 import { mesurerAuPixel } from './outils/pixels-peints.mjs';
 
@@ -175,9 +176,11 @@ test.describe('le sous-bock du soir', () => {
 
   test.describe('la phrase sur le sous-bock de la marque', () => {
     test.use({ deviceScaleFactor: 3 });
-    for (const [largeur, hauteur] of [[320, 568], [390, 664], [390, 844], [1280, 800]]) {
-      test(`à ${largeur} × ${hauteur} : aucune lettre n’en touche une autre ni le liseré, et la dernière ligne se lit`, async ({ page }) => {
+    for (const [largeur, hauteur, pourcent] of [[320, 568, 100], [390, 664, 100], [390, 844, 100], [1280, 800, 100], [320, 568, 200], [390, 844, 200]]) {
+      test(`à ${largeur} × ${hauteur}, texte à ${pourcent} % : aucune lettre n’en touche une autre ni le liseré, et la dernière ligne se lit`, async ({ page }) => {
         await ouvrir(page, TROIS, { largeur, hauteur, instant: TROIS.maintenant + 3 * 86_400_000 });
+        await agrandir(page, pourcent);
+        await page.waitForFunction((grand) => document.documentElement.classList.contains('grand') === grand, pourcent > 100);
         const { rayons, ecarts } = await mesurerLEncre(page, {
           carton: '.galet--marque .encre',
           lignes: { nom: '.galet--marque .sb__bord', un: '.galet--marque .sb__mot >> nth=0', deux: '.galet--marque .sb__mot >> nth=1', trois: '.galet--marque .sb__mot >> nth=2', bord: '.galet--marque .sb__place' },
@@ -192,6 +195,29 @@ test.describe('le sous-bock du soir', () => {
       });
     }
   });
+
+  // Le texte agrandi rapetisse « Ici. » : le carton, lui, garde de quoi se lire, et reste le point du « i » sans toucher la question.
+  for (const [largeur, hauteur] of [[320, 568], [360, 740], [390, 844], [430, 932]]) {
+    test(`texte à 200 %, ${largeur} × ${hauteur} : le sous-bock reste le point du « i », du bois sous lui, la question entière au-dessus`, async ({ page }) => {
+      await ouvrir(page, TROIS, { largeur, hauteur });
+      await agrandir(page, 200);
+      await page.waitForFunction(() => document.documentElement.classList.contains('grand'));
+      const carton = await rond(page);
+      const lu = await page.evaluate(() => {
+        const e = document.querySelector('.ici__reponse'); const f = parseFloat(getComputedStyle(e).fontSize); const r = e.getBoundingClientRect();
+        const plage = document.createRange(); plage.selectNodeContents(document.querySelector('.ici__question'));
+        return { f, hampe: r.left + 0.839 * f, sommet: r.bottom - 0.528 * f, question: [...plage.getClientRects()].map((l) => ({ droite: l.right, bas: l.bottom })) };
+      });
+      expect(Math.abs(carton.milieu - lu.hampe)).toBeLessThanOrEqual(0.02 * lu.f);
+      expect((lu.sommet - carton.bas) / lu.f, 'le ruban de bois').toBeGreaterThanOrEqual(0.06);
+      expect((lu.sommet - carton.bas) / lu.f).toBeLessThanOrEqual(0.12);
+      const boite = await page.locator('.ici__objet').boundingBox();
+      expect(boite.x + boite.width, 'le carton et le bord de sa photo dans l’écran').toBeLessThanOrEqual(largeur);
+      // Le coin d’une ligne de la question, au plus près du rond : il en reste à l’écart.
+      const rayon = carton.d / 2; const y = carton.haut + rayon;
+      for (const { droite, bas } of lu.question) expect(Math.hypot(Math.max(0, carton.milieu - droite), Math.max(0, y - bas)), 'la question ne touche pas le carton').toBeGreaterThan(rayon);
+    });
+  }
 
   test('il tombe une fois, pousse celui de la marque, puis ne bouge plus seul ; « Réduire les animations » : il est posé d’emblée', async ({ page }) => {
     await ouvrir(page, TROIS, { reduit: false });

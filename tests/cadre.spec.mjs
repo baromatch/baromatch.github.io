@@ -839,7 +839,7 @@ test.describe('le pied de page : le sous-bock, ses plis, son bas', () => {
   test.describe('la phrase, imprimée sur le carton', () => {
     test.use({ deviceScaleFactor: 3 });
     for (const [chemin, langue] of [['/cgu.html', 'en français'], ['/en/for-bars/', 'en anglais']]) {
-      for (const largeur of [360, 390, 430, 1280]) {
+      for (const largeur of [320, 360, 390, 430, 1280]) {
         test(`${langue}, à ${largeur} px, texte à 100 et 200 % : chaque ligne entière et lisible, aucune lettre n’en touche une autre ni le liseré`, async ({ page }) => {
           await ouvrir(page, chemin, largeur, 800);
           // Un lecteur d’écran la lit d’une traite, la ligne du bord comprise : ni image annoncée, ni ligne sautée.
@@ -877,6 +877,20 @@ test.describe('le pied de page : le sous-bock, ses plis, son bas', () => {
           }
         });
       }
+    }
+
+    // Une page des matchs que le robot n’a pas encore refaite a le pied d’avant, en trois lignes, sous la feuille d’aujourd’hui.
+    for (const largeur of [390, 1280]) {
+      test(`une page pas encore refaite, à ${largeur} px : l’ancienne phrase garde ses mesures, en deçà du liseré et loin du nom`, async ({ page }) => {
+        await ouvrir(page, '/cgu.html', largeur, 800);
+        await page.locator('.pied__slogan').evaluate((e) => { e.innerHTML = '<span>Ton match.</span> <span>Ton bar.</span> <span>Ce soir.</span>'; });
+        const { rayons, ecarts } = await mesurerLEncre(page, {
+          carton: '.pied__sb .sb__carton',
+          lignes: { nom: '.pied__sb .sb__bord', un: '.pied__slogan span:nth-of-type(1)', deux: '.pied__slogan span:nth-of-type(2)', trois: '.pied__slogan span:nth-of-type(3)' },
+        });
+        for (const [ligne, rayon] of Object.entries(rayons)) expect(rayon, `« ${ligne} » en deçà du liseré`).toBeLessThan(90.5);
+        for (const [paire, ecart] of Object.entries(ecarts)) expect(ecart, `l’air entre ${paire}`).toBeGreaterThan(2.5);
+      });
     }
   });
 

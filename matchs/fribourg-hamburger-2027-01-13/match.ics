@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxqw6g0s000e5q2twe9tem4l@baromatch.fr
+DTSTAMP:20261230T195453Z
+SEQUENCE:0
+DTSTART:20270113T193000Z
+DTEND:20270113T213000Z
+SUMMARY:Fribourg – Hambourg
+DESCRIPTION:Bundesliga · SC Freiburg – Hamburger SV\nCoup d’envoi merc
+ redi 13 janvier à 20:30\, heure de Paris.\nLa page du match : https://ba
+ romatch.fr/matchs/fribourg-hamburger-2027-01-13/
+URL:https://baromatch.fr/matchs/fribourg-hamburger-2027-01-13/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

@@ -48,7 +48,8 @@ export const lignesDuBadge = ({ bar, soiree, marque, textes, parti = false }) =>
   const minuscule = (texte) => texte.replace(/^./, (l) => l.toLocaleLowerCase('fr-FR'));
   const apercu = (...morceaux) => t.apercu.replace('{texte}', minuscule(morceaux.join(', ')));
   if (parti) {
-    return { haut: [{ texte: marque.slogan }], bas: [{ texte: 'baromatch.fr', couleur: AMBRE }], titre: `${marque.nom} : ${marque.slogan}`, apercu: apercu(marque.slogan, 'baromatch.fr') };
+    // La phrase sur deux lignes, comme sur le sous-bock (marque.json) : sur une seule, ses lettres tomberaient à 11 px.
+    return { haut: [{ texte: marque.sousBock.slice(0, -1).join(' ') }], bas: [{ texte: `${marque.sousBock.at(-1)} ` }, { texte: 'baromatch.fr', couleur: AMBRE }], titre: `${marque.nom} : ${marque.slogan}`, apercu: apercu(`${marque.slogan} baromatch.fr`) };
   }
   const fin = ouverte ? `${t.reserve} ${t.marque}` : t.marque;
   if (!soiree) {

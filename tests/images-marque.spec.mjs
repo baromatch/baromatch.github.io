@@ -140,9 +140,9 @@ test.describe('le logo, un seul dessin partout', () => {
     expect((await lu()).couleurs).toEqual([NUIT, NUIT]);
   });
 
-  // Un lien envoyé avant le 23 décembre 2026 garde l’adresse de son image : elle montre le nouveau dessin.
+  // Un lien envoyé avant le dernier changement de dessin garde l’adresse de son image : elle montre le nouveau.
   test('les anciennes adresses des images de partage servent la même image que la nouvelle', () => {
-    for (const [nouvelle, anciennes] of [['og-image-2026-12-23', ['og-image']], ['og-bars-2026-12-23', ['og-bars-2026-10', 'og-bars-2026-12']], ['og-for-bars-2026-12-23', ['og-for-bars-2026-12']]]) {
+    for (const [nouvelle, anciennes] of [['og-image-2026-12-30', ['og-image', 'og-image-2026-12-23']], ['og-bars-2026-12-23', ['og-bars-2026-10', 'og-bars-2026-12']], ['og-for-bars-2026-12-23', ['og-for-bars-2026-12']]]) {
       for (const ancienne of anciennes) expect(readFileSync(duDepot('img', `${ancienne}.jpg`)).equals(readFileSync(duDepot('img', `${nouvelle}.jpg`))), ancienne).toBe(true);
     }
   });

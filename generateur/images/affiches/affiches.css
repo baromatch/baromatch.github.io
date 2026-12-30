@@ -13,6 +13,12 @@ body { position: relative; width: 1200px; height: 630px; overflow: hidden; backg
 .encre { position: absolute; mix-blend-mode: multiply; transform: rotate(-7deg); }
 .encre text { font-family: Bricolage; fill: #0A0B10; font-weight: 800; }
 .encre circle { fill: none; stroke: #0A0B10; }
+/* La phrase du sous-bock, comme sur l’accueil (accueil-nuit.css) : trois lignes en grand, la dernière le long du bord. */
+.encre .phrase text { font-size: 38.5px; font-stretch: 88%; font-variation-settings: "opsz" 96; letter-spacing: -0.022em; text-anchor: middle; }
+.encre .phrase .bord { font-size: 23.5px; letter-spacing: 0.01em; }
+/* La photo de presse du sous-bock (presse-sous-bock.html) : 1500 × 1000, l’encre un rien plus douce sur le carton. */
+.presse { width: 1500px; height: 1000px; }
+.presse .encre text { fill: #16171F; }
 /* « Pour les bars » (bars.html, et for-bars.html en anglais) : la devanture allumée de la page, son enseigne, et le titre en grand à
    gauche, assez gros pour se lire en vignette de 120 px. */
 .bars .devanture { position: absolute; left: 436px; top: -14px; width: 800px; height: 680px; }

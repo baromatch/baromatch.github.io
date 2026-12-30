@@ -173,7 +173,7 @@ export const fabriquerLesPages = ({
   const prochainsDe = (match) => donnees.matchs
     .filter((m) => m.slug !== match.slug && m.debut > Math.max(match.debut, maintenant - DUREE_MATCH_MS)
       && [m.domicile.cle, m.exterieur.cle].some((cle) => cle === match.domicile.cle || cle === match.exterieur.cle))
-    .sort((a, b) => a.debut - b.debut);
+    .sort(dansLOrdre);
 
   // Les pages des deux clubs (chacun qui en a une : clubs.mjs) et de la compétition d’un match (suivre.mjs) : « Les
   // matchs du PSG et où les voir » si la page du PSG montre un vrai bar, sinon « Les matchs du PSG ».

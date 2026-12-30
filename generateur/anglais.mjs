@@ -277,7 +277,7 @@ ${apres}`;
     const quand = quandALAnglaise(match, t);
     const clubs = [match.domicile.cle, match.exterieur.cle];
     const prochains = tous.filter((m) => m.slug !== match.slug && m.debut > Math.max(match.debut, maintenant - DUREE_MATCH_MS) && enCoursOuAVenir(m)
-      && [m.domicile.cle, m.exterieur.cle].some((cle) => clubs.includes(cle))).sort((a, b) => a.debut - b.debut);
+      && [m.domicile.cle, m.exterieur.cle].some((cle) => clubs.includes(cle))).sort(parDebut);
     const soirees = vivant && !passe ? match.soirees.filter(deParis) : [];
     const bars = soirees.map((s) => s.bar).sort(parLieu);
     const ailleurs = vivant && match.soirees.length > soirees.length

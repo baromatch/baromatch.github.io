@@ -67,9 +67,9 @@ test('aujourd’hui, sans aucun bar publié : chaque page le dit, invite, reste 
     expect(p.indexable, chemin).toBe(false);
     expect(robotsDe(p), chemin).toBe('noindex');
     expect(p.titre, chemin).toBe(`Où regarder le match dans le ${arr} — Baromatch`);
-    // Le fait, sur la scène, à côté du bouton ; le bouton mène à la liste d’attente, qui est sur la page.
+    // Quel bar appeler, puis le fait, sur la scène, à côté du bouton ; le bouton mène à la liste d’attente, qui est sur la page.
     const scene = p.contenu.split('<section class="scene')[1].split('</section>')[0];
-    expect(scene, chemin).toContain(`<p class="scene__verite">Aucun bar du ${arr} n’est encore sur Baromatch.</p>`);
+    expect(scene, chemin).toContain(insecables(`<p class="scene__verite">Quel bar ? Cherche « bar sportif » sur la carte de ton téléphone. Aucun bar du ${arr} n’est encore sur Baromatch.</p>`));
     expect(scene, chemin).toContain('<a class="scene__bouton" href="#attente">Me prévenir</a>');
     expect(p.contenu.match(/<form class="attente" id="attente" action="https:\/\/formspree\.io\/f\/mqpeedoj" method="POST">/g), chemin).toHaveLength(1);
     expect(p.contenu, chemin).toContain(insecables(`<h2 id="titre-bars">Tu tiens un bar dans le ${arr} ?</h2>`));
@@ -102,7 +102,8 @@ test('sans bar : le match de ce soir, puis les cinq prochains du PSG et du Paris
         const [, bloc] = pageDe(site, chemin).contenu.split(/id="titre-(?:semaine|soirees)">/);
         return { titre: enClair(bloc.split('</h2>')[0]), matchs: [...bloc.split('</section>')[0].matchAll(/regarder-matchs__nom">([^<]+)</g)].map(([, m]) => enClair(m)) };
       },
-      compte: (chemin) => pageDe(site, chemin).contenu.match(/<p class="prochain"><a [^>]+>([^<]+)</)[1],
+      // La phrase à dire au téléphone, sur le papier de la scène : elle nomme le match que le sous-bock compte.
+      demande: (chemin) => enClair(pageDe(site, chemin).contenu.match(/<div class="papier">[\s\S]*?<p[^>]*>([\s\S]*?)<\/p>/)[1]),
       lien: (chemin) => pageDe(site, chemin).contenu.match(/<a href="\/ce-soir\/">([^<]*de ce soir)<\/a>/)?.[1],
     };
   };
@@ -113,7 +114,7 @@ test('sans bar : le match de ce soir, puis les cinq prochains du PSG et du Paris
     const { titre, matchs } = unSoir.liste(chemin);
     expect(titre, chemin).toBe('Ce soir, puis le PSG et le Paris FC');
     expect(matchs[0], chemin).toBe('Inter – Lazio');
-    expect(unSoir.compte(chemin), `${chemin} : la scène compte la première ligne`).toBe(matchs[0]);
+    expect(unSoir.demande(chemin), `${chemin} : la phrase à dire nomme la première ligne`).toBe('« Vous passez Inter – Lazio à 21:00, avec le son ? »');
     expect(matchs.slice(1), chemin).toHaveLength(5);
     expect(matchs.slice(1).filter((m) => !aEux(m)), chemin).toEqual([]);
   }
@@ -123,7 +124,7 @@ test('sans bar : le match de ce soir, puis les cinq prochains du PSG et du Paris
   const sansMatch = await auMatinDu('2026-12-24');
   expect(sansMatch.liste(CHEMINS[10]).titre).toBe('Les prochains matchs du PSG et du Paris FC');
   expect(sansMatch.liste(CHEMINS[10])).toEqual(sansMatch.liste(PARIS));
-  expect(sansMatch.compte(CHEMINS[10])).toBe(sansMatch.liste(CHEMINS[10]).matchs[0]);
+  expect(sansMatch.demande(CHEMINS[10])).toMatch(new RegExp(`^« Vous passez ${sansMatch.liste(CHEMINS[10]).matchs[0]} \\p{L}+ \\d+ à \\d\\d:\\d\\d, avec le son \\? »$`, 'u'));
 
   // Les deux clubs jouent ce jour-là : ils sont déjà en tête, aucun match ne se répète.
   const leurJour = await auMatinDu('2027-01-03');

@@ -190,10 +190,47 @@ test('une page ouverte avant le coup d’envoi et lue après : « Commencé » v
   await onglet.evaluate(() => document.fonts.ready);
   const deSonHeure = (club) => onglet.locator('.choix__heure', { hasText: club }).locator('.choix__quand');
   await expect(deSonHeure('Fulham')).toHaveText('20:30 Commencé');
-  await expect(onglet.locator('.choix li', { hasText: 'Fulham' }).locator('.papier')).toContainText('« Vous passez Fulham – Arsenal, avec le son ? »');
+  await expect(onglet.locator('.choix li', { hasText: 'Fulham' }).locator('.papier')).toContainText('« Vous passez Fulham – Arsenal ce soir, avec le son ? »');
   await expect(onglet.locator(`${VUE} .affiche__pastille`)).toHaveText('Commencé');
   await expect(deSonHeure('Liverpool')).toHaveText('21:15');
 });
+
+// Le coup d’envoi passe sur une page ouverte, ou sur une page écrite avant lui : des mots en remplacent d’autres (places.js). Le reste, et le
+// papier autour, ne bougent pas d’un point, à chaque match touché, du petit téléphone à l’ordinateur, le texte de 100 à 200 %.
+const ouSont = (onglet) => onglet.evaluate(() => [...document.querySelectorAll('.choix label')].flatMap((etiquette) => {
+  etiquette.click();
+  const vue = etiquette.parentElement.querySelector('.vue');
+  return [...document.querySelectorAll('.choix__quand time, .choix label, .scene__mots, .feuille'), ...vue.querySelectorAll('.affiche, .papier, .papier p, .papier b, .papier__faits')]
+    .map((x) => { const { top, height } = x.getBoundingClientRect(); return `${etiquette.htmlFor}, ${x.className || x.tagName}${x.matches('label, time') ? ` « ${x.textContent} »` : ''} : de ${Math.round(top + scrollY)} à ${Math.round(top + height + scrollY)}`; });
+}));
+const DEUX_AU_BAR = path.join(tmpdir(), `soir-a-deux-${process.pid}.json`);
+for (const [soir, avant, apres, options] of [
+  ['sept matchs, aucun bar', SEPT, '2026-12-30T20:20:00Z', {}],
+  ['deux matchs, un bar ou trois', '2026-10-23T17:20:00Z', '2026-10-23T19:00:00Z', { source: `scenario:${DEUX_AU_BAR}`, contenu: avecBars }],
+]) {
+  test(`${soir} : quand l’heure du match passe, des mots changent et rien ne bouge`, async ({ page: onglet }) => {
+    test.setTimeout(120_000);
+    const brut = JSON.parse(readFileSync(path.join(racine, 'tests', 'donnees', 'scenario.json'), 'utf8'));
+    const [ceSoir, demain] = [brut.matches.find((m) => m.id === 'm-ce-soir'), brut.matches.find((m) => m.id === 'm-psg-barca-fr')];
+    writeFileSync(DEUX_AU_BAR, JSON.stringify({ ...brut, matches: brut.matches.map((m) => (m.id.startsWith('m-psg-barca') ? { ...m, startAt: ceSoir.startAt } : m)) }));
+    expect(demain.startAt).not.toBe(ceSoir.startAt);
+    const { page } = await construire(avant, options);
+    rmSync(DEUX_AU_BAR, { force: true });
+    await onglet.emulateMedia({ reducedMotion: 'reduce' });
+    for (const [width, height] of [[320, 568], [360, 640], [390, 664], [768, 1024], [1024, 768], [1280, 800]]) {
+      for (const texte of [100, 150, 200]) {
+        await montrer(onglet, page, avant, { width, height });
+        await onglet.evaluate((t) => { document.documentElement.style.fontSize = `${t}%`; return document.fonts.ready; }, texte);
+        const places = await ouSont(onglet);
+        await expect(onglet.locator('.choix__etat').first()).toBeEmpty();
+        await onglet.clock.setFixedTime(new Date(apres));
+        await onglet.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+        await expect(onglet.locator('.choix__etat').first()).toHaveText('Commencé');
+        expect(await ouSont(onglet), `${width} × ${height}, texte à ${texte} %`).toEqual(places);
+      }
+    }
+  });
+}
 
 // Ce que l’autocollant couvre (deux noms, l’heure, le papier), et ce que l’affiche cache du papier glissé sous elle.
 const couverts = (onglet) => onglet.evaluate(() => {

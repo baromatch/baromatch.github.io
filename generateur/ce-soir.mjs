@@ -250,30 +250,39 @@ export const fabriquerCeSoir = ({ donnees, contenu, cadre, avecPresse = false, p
 
   // Avant son coup d’envoi, puis après, même sur une page qu’aucun passage n’a refaite (places.js).
   const puis = (m, avant, apres) => (commence(m) ? ['', apres] : m.heureConfirmee ? [jusquA(m.debut, apres), avant] : ['', avant]);
+  // Les mots qu’il remplacera, et la place des plus longs des deux (soir.css, .place) : rien ne bouge autour.
+  const change = (m, avant, apres, { place = true } = {}) => {
+    const [quand, dit] = puis(m, avant, apres);
+    if (!quand) return e(dit);
+    const mots = `<span${quand}>${e(dit)}</span>`;
+    return place ? `<span class="place" data-avant="${e(avant)}" data-apres="${e(apres)}">${mots}</span>` : mots;
+  };
   const affiche = (m) => {
     const colle = commence(m) ? pastilleDe(m) : m.heureConfirmee && duJour(m) ? `<span${jusquA(m.debut, s.commenceSeul)}></span>` : '';
     const dessin = `${afficheDuMatch(m, { niveau: 'span', jours: 0, classe: 'belle--petite', suite: ditAussi(m) })}${colle ? ` <span class="affiche__pastille">${colle}</span>` : ''}`;
     return `<div class="affiche">${aUnePage(m) ? `<a href="${cheminDuMatch(m)}">${dessin}</a>` : dessin}</div>`;
   };
   // Contre l’affiche : un vrai bar qui passe ce match, son nom et sa rue ; sinon, ce qu’on demande à un bar au téléphone.
-  const quandLeDire = (m) => ` ${[duJour(m) ? (m.heureConfirmee ? '' : moment.moment) : jourCourt(m).replaceAll(' ', '\u00a0'), m.heureConfirmee ? `à ${heureDeParis(m.debut)}` : ''].filter(Boolean).join(' ')}`;
+  const quandLeDire = (m) => ` ${[duJour(m) ? (m.heureConfirmee ? '' : moment.moment) : jourCourt(m).replaceAll(' ', '\u00a0'), m.heureConfirmee ? `à\u00a0${heureDeParis(m.debut)}` : ''].filter(Boolean).join(' ')}`;
   // Deux noms courts ne se séparent pas ; plus longs, ils passent à la ligne après le tiret, jamais avant.
-  const bienCoupe = (texte, m) => e(texte).replace(e(nomCourt(m)), (deux) => (deux.length < 22 ? `<span class="paire">${deux}</span>` : deux.split(' – ').map((nom) => nom.replaceAll(' ', '\u00a0')).join('\u00a0– '))).replace(/ à (\d)/, ' à\u00a0$1').replace(' son\u00a0?', '\u00a0son\u00a0?');
+  const bienCoupe = (texte, m) => e(texte).replace(e(nomCourt(m)), (deux) => (deux.length < 22 ? `<span class="paire">${deux}</span>` : deux.split(' – ').map((nom) => nom.replaceAll(' ', '\u00a0')).join('\u00a0– '))).replace(' son\u00a0?', '\u00a0son\u00a0?');
   const barsDe = (m) => new Set(m.soirees.map((x) => x.bar.id)).size;
   const papier = (m) => {
     const [x] = [...m.soirees].sort((a, b) => (b.bar.ville.cle === 'paris') - (a.bar.ville.cle === 'paris') || parLieu(a, b));
     if (x) {
       const n = barsDe(m);
-      const passe = n > 1 ? remplir(s.desBars, { n }) : s.unBar;
       // Toute la ligne se remplace d’un coup : un mot ajouté devant pousserait les autres.
-      const [desQue, dit] = puis(m, passe, `${s.commenceSeul}. ${passe}`);
-      return `<a class="papier papier--bar" href="${cheminDuBar(x.bar)}#${ancreDeLaSoiree(m)}"><small${desQue}>${e(dit)}</small> <b>${e(x.bar.nom)}</b> <span>${e(x.bar.adresse).replace(/(\d{5}) (?=\S+$)/, '$1\u00a0')}</span></a>`;
+      const passe = change(m, ...(n > 1 ? [s.desBars, s.desBarsEnCours] : [s.unBar, s.unBarEnCours]).map((dit) => remplir(dit, { n })));
+      return `<a class="papier papier--bar" href="${cheminDuBar(x.bar)}#${ancreDeLaSoiree(m)}"><small>${passe}</small> <b>${e(x.bar.nom)}</b> <span>${e(x.bar.adresse).replace(/(\d{5}) (?=\S+$)/, '$1\u00a0')}</span></a>`;
     }
-    const demande = (quand) => remplir(s.demande, { match: nomCourt(m), quand });
-    const [[jusqueLa, appelle], [ensuite, phrase]] = [puis(m, s.appelle, remplir(s.appelleEnCours, { heure: heureDeParis(m.debut) })), puis(m, demande(quandLeDire(m)), demande(''))];
+    // « à 21:00 », puis « ce soir », aussi long : la phrase ne se recoupe pas. L’après-midi, l’heure s’en va, sans rien à sa place.
+    const phrase = (quand) => remplir(s.demande, { match: nomCourt(m), quand });
+    const [avant, leSoirMeme] = [quandLeDire(m), duJour(m) && heureDuJour(m.debut) >= 17];
+    const quand = leSoirMeme ? ` ${change(m, `${avant.trim()},`, `${t.soir.moment},`)}` : change(m, `${avant},`, ',', { place: false });
     // Une longue phrase s’écrit plus petit : elle tient contre l’affiche (soir.css).
-    const taille = phrase.length > 72 ? ' class="tres-long"' : phrase.length > 57 ? ' class="long"' : '';
-    return `<div class="papier"><small${jusqueLa}>${e(appelle)}</small><p${taille}${ensuite}>${bienCoupe(phrase, m)}</p></div>`;
+    const longueur = phrase(avant).length;
+    const taille = longueur > 72 ? ' class="tres-long"' : longueur > 57 ? ' class="long"' : '';
+    return `<div class="papier"><small>${change(m, s.appelle, s.appelleEnCours)}</small><p${taille}>${bienCoupe(phrase('{quand}'), m).replace('{quand},', () => quand)}</p></div>`;
   };
   const vue = (m) => `<div class="vue">\n${affiche(m)}\n${papier(m)}\n</div>`;
   const aToucherUn = (m) => {

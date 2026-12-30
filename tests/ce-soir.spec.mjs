@@ -358,7 +358,7 @@ test('la copie des listes publiques, un samedi soir : le bar de démo n’est ja
   const affiches = affichesDe(p);
   const lignes = rangsDe(sectionDe(p, 'titre-matchs'));
   expect(heuresDe(p)).toEqual(['17:15 Commencé', '18:30', '20:45']);
-  expect(affiches[0]).toMatchObject({ dit: 'Strasbourg – PSG, 17:15, Ligue 1', colle: 'Commencé', contre: `Commencé. Demande à un bar : ${aDire('Strasbourg – PSG')}`, ouvert: false });
+  expect(affiches[0]).toMatchObject({ dit: 'Strasbourg – PSG, 17:15, Ligue 1', colle: 'Commencé', contre: `Commencé. Demande à un bar : ${aDire('Strasbourg – PSG', ' ce soir')}`, ouvert: false });
   expect(affiches.filter((x) => x.ouvert)).toHaveLength(1);
   expect(affiches.find((x) => x.ouvert).colle).toBe(null);
   const aujourdhui = p.site.donnees.matchs.filter((m) => new Date(m.debut).toISOString().startsWith('2026-10-17') && m.debut + 3 * 3_600_000 > Date.parse('2026-10-17T16:00:00Z'));
@@ -774,7 +774,7 @@ test('les places : seulement l’appli ouverte, quand les listes les donnent, à
   const fermee = await ceSoir({ source, maintenant: '2026-10-23T17:17:00Z' });
   expect(fermee.contenu).not.toContain('regarder-carte__places');
   expect(texteVisible(fermee.contenu).replace(/rien n’est réservé/g, '')).not.toMatch(/places|réserv/i);
-  expect(sinonDe(fermee).map(lu)).toEqual(['Commencé', 'Commencé. 5 bars le passent, dont :']);
+  expect(sinonDe(fermee).map(lu)).toEqual(['Commencé', 'Commencé. 5 bars, dont :']);
   // Le match commencé : on ne réserve plus, la carte n’en parle plus.
   const commence = await ceSoir({ source, avec: ouverte, maintenant: '2026-10-23T19:17:00Z' });
   expect(commence.contenu).not.toContain('regarder-carte__places');
@@ -788,7 +788,7 @@ test('les places : seulement l’appli ouverte, quand les listes les donnent, à
   const complete = await ceSoir({ source: seulementComplete, avec: ouverte, maintenant: '2026-10-23T17:17:00Z' });
   sansErreur(complete);
   expect(carte(complete, 'Le Zinc des Amis')).toContain('<p class="regarder-carte__places">À 19:17, plus de place à réserver dans l’appli.</p>');
-  expect(sinonDe(complete).map(lu)).toEqual(['Commencé', 'Commencé. 2 bars le passent, dont :']);
+  expect(sinonDe(complete).map(lu)).toEqual(['Commencé', 'Commencé. 2 bars, dont :']);
 });
 
 test('dans le navigateur : au coup d’envoi, l’heure, l’affiche et la phrase le disent d’elles-mêmes ; restée en ligne, « Commencé » devient « Joué », « demain » son jour', async ({ page: onglet }) => {
@@ -823,13 +823,13 @@ test('dans le navigateur : au coup d’envoi, l’heure, l’affiche et la phras
     heures: ['21:00'], colles: ['', ''], contre: MATCHS.map((m) => `Appelle un bar, et demande :${aDire(m, ' à 21:00')}`), phrases: [conseil], suivant: [], lignes: ['21:00', '21:00'],
   });
   expect(await lireA('2026-12-21T20:05:00Z')).toEqual({
-    heures: ['21:00 Commencé'], colles: ['Commencé', 'Commencé'], contre: MATCHS.map((m) => `Commencé. Demande à un bar :${aDire(m)}`), phrases: [conseil], suivant: [], lignes: ['21:00', '21:00'],
+    heures: ['21:00 Commencé'], colles: ['Commencé', 'Commencé'], contre: MATCHS.map((m) => `Commencé. Demande à un bar :${aDire(m, ' ce soir')}`), phrases: [conseil], suivant: [], lignes: ['21:00', '21:00'],
   });
   await expect(onglet.locator('.choix input:checked ~ .vue .affiche__pastille')).toBeVisible();
   expect(await onglet.locator('.affiche .plaque').evaluateAll((l) => l.map((x) => getComputedStyle(x).opacity))).toEqual(['1', '1', '1', '1']);
   // Écrite à 23 h 08, lue tout de suite, puis à minuit vingt, avant le passage suivant.
   servie = await ceSoir({ source, avec: sansBarPublie, maintenant: '2026-12-21T22:08:00Z' });
-  const commences = MATCHS.map((m) => `Commencé. Demande à un bar :${aDire(m)}`);
+  const commences = MATCHS.map((m) => `Commencé. Demande à un bar :${aDire(m, ' ce soir')}`);
   expect(await lireA('2026-12-21T22:09:00Z')).toEqual({ heures: ['21:00 Commencé'], colles: ['Commencé', 'Commencé'], contre: commences, phrases: [], suivant: ['Tout a commencé. Prochain coup d’envoi : demain à 21:00, Inter – Lazio'], lignes: ['Commencé à 21:00', 'Commencé à 21:00'] });
   expect(await lireA('2026-12-21T23:20:00Z')).toMatchObject({ colles: ['Joué', 'Joué'], phrases: [], suivant: ['Tout est joué. Prochain coup d’envoi : mardi 22 à 21:00, Inter – Lazio'], lignes: ['Joué à 21:00', 'Joué à 21:00'] });
 });

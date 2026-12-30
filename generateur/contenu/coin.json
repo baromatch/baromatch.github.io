@@ -1,5 +1,5 @@
 {
-  "_lisezMoi": "« La Premier League dans un bar à Paris » : la page du coin de la rue (generateur/coin.mjs), en français et en anglais, refaite à chaque passage. {jour} : « ce soir », « samedi », « 16 janvier » ; en anglais « tonight », « Saturday », « 16 January ». « seLit » : comment un Anglais lit le jour de la phrase, écrit à l’anglaise, sans alphabet phonétique. Tant qu’aucun vrai bar n’a donné ses matchs, la page le dit avant de dire quoi faire ; jamais un nom de bar inventé.",
+  "_lisezMoi": "« La Premier League dans un bar à Paris » : la page du coin de la rue (generateur/coin.mjs), en français et en anglais, refaite à chaque passage. {jour} : « ce soir », « samedi », « 16 janvier » ; en anglais « tonight », « Saturday », « 16 January ». « seLit » : comment un Anglais lit le jour de la phrase, écrit à l’anglaise, sans alphabet phonétique. Tant qu’aucun vrai bar n’a donné ses matchs, la page le dit avant de dire quoi faire ; jamais un nom de bar inventé. « surLaCarte » : ce que la plaque cherche sur la carte du téléphone. « reponses » (en anglais seulement) : ce que le bar répond, comment ça se lit, ce que ça veut dire.",
   "seLit": { "debut": "bon-zhoor, voo pah-say …", "ce soir": "suh swahr", "aujourd’hui": "oh-zhoor-dwee", "lundi": "luhn-dee", "mardi": "mar-dee", "mercredi": "mair-kruh-dee", "jeudi": "zhuh-dee", "vendredi": "vahn-druh-dee", "samedi": "sam-dee", "dimanche": "dee-mahnsh" },
   "phrase": ["Bonjour, vous passez", "{match} {jour} ?"],
   "colonne": "{Jour} à Paris",
@@ -29,7 +29,23 @@
     "plaqueUnBar": "Un bar",
     "plaqueDesBars": "{n} bars",
     "unAutre": "1 autre match {jour} :",
-    "autres": "{n} autres matchs {jour} :"
+    "autres": "{n} autres matchs {jour} :",
+    "nom": "La Premier League",
+    "fil": "Dans un bar à Paris",
+    "titrePage": "Premier League dans un bar à Paris : quoi demander",
+    "titrePageAvecBars": "Bars qui diffusent la Premier League à Paris",
+    "description": "À quelle heure joue ton club, où chercher un bar près de toi à Paris, et quoi demander au téléphone pour savoir s’il passe le match avec le son.",
+    "descriptionAvecBars": "Leur nom, leur métro, la marche, et les matchs de Premier League que chacun annonce, à l’heure de Paris. Et quoi demander aux autres bars.",
+    "puis": "Puis appelle le bar et dis :",
+    "surLaCarte": "bar sportif",
+    "titreMatchs": "Choisis ton match",
+    "introMatchs": "Touche une affiche : l’heure du match, et quoi demander au bar.",
+    "introMatchsAvecBars": "Touche une affiche : l’heure du match, et le bar qui le diffuse.",
+    "titreBars": "Les bars qui les diffusent",
+    "tousLesBars": "Les {n} bars qui l’annoncent",
+    "sesMatchs": "Il diffuse",
+    "titreConseils": "Avant d’y aller",
+    "liste": "Les horaires de Premier League, jour par jour"
   },
   "en": {
     "ceSoir": "tonight",
@@ -59,6 +75,34 @@
     "unAutre": "1 more match {jour}:",
     "autres": "{n} more matches {jour}:",
     "sens": "Hello, are you showing it {quand}?",
-    "unJour": "on {jour}"
+    "unJour": "on {jour}",
+    "nom": "Premier League",
+    "fil": "In a Paris pub",
+    "titrePage": "Premier League in a Paris pub: kick-off times, what to say",
+    "titrePageAvecBars": "Where to watch the Premier League in Paris",
+    "description": "What time your match kicks off in Paris, how to find a pub near you showing it, and what to ask in French when you ring: how to say it, and their answers.",
+    "descriptionAvecBars": "The pubs showing it, their metro stop and how far to walk, with the kick-off in Paris time. And what to ask in French when you ring any other pub.",
+    "puis": "Then ring the pub and say:",
+    "ecouter": "Hear it",
+    "surLaCarte": "pub",
+    "titreMatchs": "Pick your match",
+    "introMatchs": "Tap a poster: when it kicks off here, and what to ask the pub.",
+    "introMatchsAvecBars": "Tap a poster: when it kicks off here, and the pub showing it.",
+    "titreBars": "The pubs showing them",
+    "tousLesBars": "All {n} pubs",
+    "papier": { "ilLeDiffuse": "This pub is showing it", "ilsLeDiffusent": "These pubs are showing it", "metro": "Metro", "ligne": "Metro line", "lignes": "Metro lines", "marche": "{minutes} min walk", "coteSupporters": "With the {nom} fans" },
+    "sesMatchs": "Showing",
+    "titreConseils": "Before you set off",
+    "liste": "All the kick-off times, day by day",
+    "titreReponses": "What they’ll say back",
+    "introReponses": "The answers you will hear, how they sound, and what they mean.",
+    "reponses": [
+      ["Oui, avec le son.", "wee, ah-vek luh sohn", "Yes, with the sound on. Off you go."],
+      ["Oui, mais sans le son.", "wee, may sahn luh sohn", "Yes, but with the sound off."],
+      ["Non, on passe un autre match.", "nohn, ohn pahss uhn oh-truh match", "No, they’re showing another match."],
+      ["C’est complet.", "say kohn-pleh", "They’re full."],
+      ["C’est à quel nom ?", "set ah kel nohn", "What name? They’re keeping you a table."]
+    ],
+    "aDemander": ["Une table pour deux, s’il vous plaît.", "oon tah-bluh poor duh, seel voo pleh", "And to ask for one: a table for two, please."]
   }
 }

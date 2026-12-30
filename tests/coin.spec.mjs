@@ -118,6 +118,15 @@ test.describe('ce que la page dit du match', () => {
     expect(coin('2027-01-02 10:00').autres.combien).toBe('2 more matches today:');
     expect(coin('2026-12-30 21:00', { matchs: SEMAINE() }).autres, 'un seul encore à venir ce soir').toEqual({ combien: '1 more match tonight:', clubs: 'Chelsea', id: 'day-30-december' });
   });
+
+  test('ils tiennent sur une ligne de téléphone : un club de moins quand le jour est long', () => {
+    for (const langue of ['fr', 'en']) {
+      for (const { autres } of coin(APRES_MIDI, { langue }).ecrans.filter((ecran) => ecran.autres)) expect(`${autres.combien} ${autres.clubs}`.length, `${autres.combien} ${autres.clubs}`).toBeLessThanOrEqual(57);
+    }
+    const charge = [...SEMAINE(), match('2027-01-02 16:00', 'Brentford - Crystal Palace'), match('2027-01-02 16:00', 'Nottingham Forest - Fulham')];
+    const [samedi] = coin(APRES_MIDI, { matchs: charge }).ecrans.filter((ecran) => ecran.match.slug.startsWith('arsenal-'));
+    expect(samedi.autres).toEqual({ combien: '4 more matches Saturday:', clubs: 'Liverpool, Man United…', id: 'day-2-january' });
+  });
 });
 
 test.describe('la phrase à dire', () => {

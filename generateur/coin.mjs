@@ -11,10 +11,15 @@ import { heureALAnglaise, VOIX } from './langue.mjs';
 import { capitale, slug } from './texte.mjs';
 
 export const TEXTES_DU_COIN = JSON.parse(readFileSync(path.join(DOSSIER_GENERATEUR, 'contenu', 'coin.json'), 'utf8'));
+export const CHEMINS_DU_COIN = { fr: '/matchs/competition/premier-league/bars-a-paris/', en: '/en/premier-league/pubs-in-paris/' };
+// Le fichier qui fait dire la phrase au téléphone (coin.js), en anglais : en français, on sait la dire.
+export const SCRIPT_DU_COIN = '<script src="/coin.js" defer></script>';
 
-// Les jours proposés sous le titre, et les clubs nommés dans « 6 autres matchs ce soir » : au-delà, la rangée ou la ligne déborde à 320 px.
+// Les jours proposés sous le titre : au-delà, la rangée déborde à 320 px.
 const JOURS_AU_PLUS = 4;
-const CLUBS_NOMMES = 3;
+// Les clubs nommés dans « 6 autres matchs ce soir » : trois, un de moins quand la phrase passe une ligne de téléphone (390 px), en lettres.
+const CLUBS_NOMMES = [3, 2, 1];
+const UNE_LIGNE = 57;
 // Un jour de la semaine se dit seul (« samedi ») tant qu’il vient dans les six jours ; plus loin, personne n’appelle un bar pour ce match.
 const SIX_JOURS = 6;
 
@@ -56,45 +61,52 @@ const laPhrase = (m, { maintenant, langue, t }) => {
   };
 };
 
-// Tout ce que la page dit de ses matchs, à cette heure. matchs : ceux dont elle parle, chacun avec ses vraies soirées de Paris ; suivis : les clubs,
-// du plus suivi au moins suivi ; auMoinsUnBar : un vrai bar a déjà donné un de ces matchs.
+// Tout ce que la page dit de ses matchs, à cette heure : les jours proposés, et un écran par match de ces jours (« ecrans »), celui de l’affiche
+// d’abord ; ce qu’il dit est aussi rendu tel quel. matchs : ceux dont elle parle, chacun avec ses vraies soirées de Paris ; suivis : les clubs, du
+// plus suivi au moins suivi ; auMoinsUnBar : un vrai bar a déjà donné un de ces matchs.
 export const leCoin = (matchs, { maintenant, langue = 'fr', suivis = [], auMoinsUnBar = false }) => {
   const t = TEXTES_DU_COIN[langue];
   const aVoir = matchs.filter((m) => !m.statut && m.debut > maintenant).toSorted((a, b) => a.debut - b.debut || a.slug.localeCompare(b.slug));
-  const [duJour] = desJours(aVoir);
   const jours = desJours(aVoir).slice(0, JOURS_AU_PLUS).map((jour) => unJour(jour, { maintenant, langue, t }));
   const rienDeBars = auMoinsUnBar ? t.sansBarCeMatch : t.sansBar;
-  if (!duJour) return { match: null, jours, titre: t.sansMatch, colonne: '', heure: t.aucunMatch, verite: `${rienDeBars}.`, plaque: t.plaque, bars: [], autres: null, phrase: null };
+  if (!jours.length) return { match: null, jours, titre: t.sansMatch, colonne: '', heure: t.aucunMatch, verite: `${rienDeBars}.`, plaque: t.plaque, bars: [], autres: null, phrase: null, ecrans: [] };
 
-  // L’affiche : le premier match de ce jour qu’un vrai bar passe, sinon le prochain coup d’envoi ; à la même heure, le club le plus suivi.
   const parAttente = lesPlusSuivis(suivis);
+  // Des deux clubs d’un match, celui qu’on cherche : le plus suivi.
+  const leSuivi = (m) => [m.domicile, m.exterieur].toSorted((a, b) => (suivis.indexOf(a.cle) + 1 || Infinity) - (suivis.indexOf(b.cle) + 1 || Infinity))[0];
+  // L’écran d’un match, le jour où il se joue.
+  const lEcran = (match, sonJour) => {
+    const jour = leJour(match, maintenant, langue, t);
+    const Jour = capitale(jourEnClair(match, maintenant, { langue, mots: t }));
+    const memeJour = joursEntre(maintenant, match.debut) === 0;
+    const heure = match.heureConfirmee
+      ? remplir(memeJour ? t.heure : t.heureUnJour, { Jour, ici: VOIX[langue].heure(match.debut), labas: heureALAnglaise(match.debut, 'Europe/London') })
+      : remplir(memeJour ? t.aConfirmer : t.aConfirmerUnJour, { Jour });
+    const phrase = laPhrase(match, { maintenant, langue, t });
+    const bars = barsDe([match]);
+    const n = bars.length;
+    const verite = n ? `${remplir(n > 1 ? t.desBars : t.unBar, { n })}${bars.every((b) => b.atouts?.sound === true) ? t.son : ''}.` : `${rienDeBars}${phrase ? t.faire : '.'}`;
+
+    // Les autres matchs du même jour : combien, et les clubs qu’on y cherche.
+    const lesAutres = parAttente(sonJour.matchs.filter((m) => m !== match));
+    const combien = remplir(lesAutres.length > 1 ? t.autres : t.unAutre, { n: lesAutres.length, jour: memeJour ? sonJour.nom.toLowerCase() : jour });
+    const lignes = CLUBS_NOMMES.map((combienDeClubs) => `${lesAutres.slice(0, combienDeClubs).map((m) => leSuivi(m).court).join(', ')}${lesAutres.length > combienDeClubs ? '…' : ''}`);
+    const autres = lesAutres.length ? { combien, clubs: lignes.find((clubs) => `${combien} ${clubs}`.length <= UNE_LIGNE) ?? lignes.at(-1), id: sonJour.id } : null;
+    return {
+      match, jour: sonJour.jour, heure, verite, bars, autres, phrase, suivi: leSuivi(match),
+      // Sous son jour, le nombre de bars qui passent ce match, comme sur la plaque ; sans bar, ce que le jour dit partout.
+      sous: n ? remplir(n > 1 ? t.bars : t.bar, { n }) : sonJour.sous,
+      titre: remplir(loin(match, maintenant) ? t.titreLoin : t.titre, { jour }),
+      colonne: remplir(TEXTES_DU_COIN.colonne, { Jour: capitale(leJour(match, maintenant, 'fr')) }),
+      plaque: n ? [remplir(n > 1 ? t.plaqueDesBars : t.plaqueUnBar, { n }), jour] : t.plaque,
+    };
+  };
+
+  // L’affiche : le premier match du premier jour qu’un vrai bar passe, sinon le prochain coup d’envoi ; à la même heure, le club le plus suivi.
+  const [duJour] = jours;
   const passes = duJour.matchs.filter((m) => m.soirees.length);
   const candidats = passes.length ? passes : duJour.matchs;
-  const [match] = parAttente(candidats.filter((m) => m.debut === candidats[0].debut));
-
-  const jour = leJour(match, maintenant, langue, t);
-  const Jour = capitale(jourEnClair(match, maintenant, { langue, mots: t }));
-  const memeJour = joursEntre(maintenant, match.debut) === 0;
-  const heure = match.heureConfirmee
-    ? remplir(memeJour ? t.heure : t.heureUnJour, { Jour, ici: VOIX[langue].heure(match.debut), labas: heureALAnglaise(match.debut, 'Europe/London') })
-    : remplir(memeJour ? t.aConfirmer : t.aConfirmerUnJour, { Jour });
-  const phrase = laPhrase(match, { maintenant, langue, t });
-  const bars = barsDe([match]);
-  const n = bars.length;
-  const verite = n ? `${remplir(n > 1 ? t.desBars : t.unBar, { n })}${bars.every((b) => b.atouts?.sound === true) ? t.son : ''}.` : `${rienDeBars}${phrase ? t.faire : '.'}`;
-
-  // Les autres matchs du même jour : combien, et les clubs qu’on y cherche (le plus suivi des deux).
-  const lesAutres = parAttente(duJour.matchs.filter((m) => m !== match));
-  const nomme = (m) => [m.domicile, m.exterieur].toSorted((a, b) => (suivis.indexOf(a.cle) + 1 || Infinity) - (suivis.indexOf(b.cle) + 1 || Infinity))[0].court;
-  const autres = lesAutres.length ? {
-    combien: remplir(lesAutres.length > 1 ? t.autres : t.unAutre, { n: lesAutres.length, jour: memeJour ? jours[0].nom.toLowerCase() : jour }),
-    clubs: `${lesAutres.slice(0, CLUBS_NOMMES).map(nomme).join(', ')}${lesAutres.length > CLUBS_NOMMES ? '…' : ''}`, id: jours[0].id,
-  } : null;
-
-  return {
-    match, jours, heure, verite, bars, autres, phrase,
-    titre: remplir(loin(match, maintenant) ? t.titreLoin : t.titre, { jour }),
-    colonne: remplir(TEXTES_DU_COIN.colonne, { Jour: capitale(leJour(match, maintenant, 'fr')) }),
-    plaque: n ? [remplir(n > 1 ? t.plaqueDesBars : t.plaqueUnBar, { n }), jour] : t.plaque,
-  };
+  const [dAbord] = parAttente(candidats.filter((m) => m.debut === candidats[0].debut));
+  const ecrans = [lEcran(dAbord, duJour), ...jours.flatMap((jour) => jour.matchs.filter((m) => m !== dAbord).map((m) => lEcran(m, jour)))];
+  return { ...ecrans[0], jours, ecrans };
 };

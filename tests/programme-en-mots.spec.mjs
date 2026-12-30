@@ -160,10 +160,11 @@ test.describe('un lundi, « ce week-end »', () => {
   });
 
   test('sans aucun bar, ni le titre, ni le h1, ni la description n’en promettent un ; le premier écran mène à l’aide, et la page le dit une fois', async () => {
-    for (const [chemin, aide, dit] of [[FR, 'Comment trouver un bar pour ces matchs', 'Pas encore de bar sur Baromatch'], [EN, 'How to find a pub or bar showing them', 'No Paris bar on Baromatch yet']]) {
+    // En anglais, l’aide a sa page : dans un pub de Paris (coin-en-page.mjs).
+    for (const [chemin, aide, dit, la] of [[FR, 'Comment trouver un bar pour ces matchs', 'Pas encore de bar sur Baromatch', '#titre-ou'], [EN, 'How to find a pub or bar showing them', 'No Paris bar on Baromatch yet', '/en/premier-league/pubs-in-paris/']]) {
       const p = await pageDu(LUNDI, chemin);
       expect(`${p.titre} ${h1De(p)} ${p.description}`, chemin).not.toMatch(/(?<!\p{L})(?:bars?|pubs?|où|where)(?!\p{L})/iu);
-      expect(p.contenu.match(/<section class="scene [\s\S]*?<\/section>/)[0], chemin).toContain(`<p class="scene__fait"><a href="#titre-ou">${aide}</a></p>`);
+      expect(p.contenu.match(/<section class="scene [\s\S]*?<\/section>/)[0], chemin).toContain(`<p class="scene__fait"><a href="${la}">${aide}</a></p>`);
       expect(chapitre(p, 'titre-ou'), chemin).not.toBe('');
       expect(chapitres(p).filter(([, titre]) => titre === dit), chemin).toHaveLength(1);
     }

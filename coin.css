@@ -1,0 +1,87 @@
+/* « La Premier League dans un bar à Paris » (generateur/coin-en-page.mjs), après suivre.css et competition.css : le coin de la rue, une colonne
+   d’affiches contre un mur, une plaque, un papier. Un écran par match, à son adresse : le premier, sauf si l’adresse en désigne un autre. */
+.coin__vue { scroll-margin-top: 300vh; }
+.coin__vue:not(:target, .coin__vue--dAbord) { display: none; }
+.scene--coin:has(.coin__vue:target) .coin__vue:not(:target) { display: none; }
+.carton .scene--coin .scene__fixe { display: block; background: radial-gradient(90% 40% at 50% 60%, #14121A, var(--nuit)); }
+.coin__mots { position: relative; z-index: 2; }
+
+/* Les jours : là où leurs matchs sont, plus bas ; celui de l’écran est allumé. */
+.coin__jours { display: flex; gap: 6px; margin: 9px 0 0; padding: 0; list-style: none; }
+.coin__jours li { flex: 1 1 0; min-width: 0; max-width: 10rem; }
+.coin__jours li:first-child { flex-grow: 1.2; }
+.coin__jours a { position: relative; display: block; padding: 4px 2px 5px; border-radius: 11px; background: rgba(255, 255, 255, 0.12); color: var(--blanc-nuit); font-size: 0.9375rem; font-weight: 750; line-height: 1.15; text-align: center; text-decoration: none; }
+.coin__jours a::after { content: ""; position: absolute; inset: -3px; }
+.coin__jours a:hover { background: rgba(255, 255, 255, 0.22); }
+.coin__jours a[aria-current] { background: #F7F7F9; color: var(--nuit); }
+.coin__jours small { display: block; font-size: 0.75rem; font-weight: 550; opacity: 0.85; }
+.coin__jours sup { font-size: 0.62em; line-height: 0; }
+.coin__fait { margin: 9px 0 0; font-size: 1rem; font-weight: 500; line-height: 1.32; text-wrap: pretty; }
+.coin__fait b { font-weight: 800; }
+
+/* La rue : la photo (colonne.webp) a ses feuilles blanches, la vraie affiche du match est dessous. Tout y est à la mesure de la photo. */
+.coin__rue { position: relative; z-index: 1; margin: -30px 0 -42px; overflow: hidden; }
+.coin__colonne { --fondu: linear-gradient(transparent, #000 11%, #000 80%, transparent 98%); position: relative; isolation: isolate; container-type: inline-size; width: max(100%, 486px); aspect-ratio: 640 / 400; background: #FFFFFF; -webkit-mask-image: var(--fondu); mask-image: var(--fondu); }
+.coin__colonne::after { content: ""; position: absolute; inset: 0; background: url(/img/carton/colonne.webp) 0 0 / 100% 100%; background-image: image-set(url(/img/carton/colonne.avif) type("image/avif"), url(/img/carton/colonne.webp) type("image/webp")); mix-blend-mode: multiply; }
+.coin__affiche { position: absolute; left: 3.6%; top: 40.5%; width: 24.4%; }
+.coin__affiche .belle { box-shadow: none; }
+.coin__affiche :is(.belle, .tirage)::after { content: none; }
+.coin__bandeau { position: absolute; left: 0.5%; top: 32.75%; display: grid; place-items: center; width: 30.6%; height: 6%; color: #14251E; font-size: 2.97cqi; font-weight: 800; font-stretch: 75%; font-variation-settings: "opsz" 96; line-height: 1; white-space: nowrap; }
+
+/* Au mur : la plaque, émaillée comme celles des rues, et le bouton. */
+.coin__mur { position: absolute; right: 14px; top: 42px; display: grid; gap: 15px; width: clamp(140px, 40.5vw, 236px); }
+.coin__plaque { position: relative; container-type: inline-size; padding: 11px 34px 11px 13px; border-radius: 6px; background: radial-gradient(120% 90% at 30% 0, #4A79C9, #234C98 46%, #163673); box-shadow: inset 0 0 0 2px #1E6B4A, inset 0 0 0 4px #EDF2F5, 0 6px 0 #0B2350, 0 14px 22px rgba(0, 0, 0, 0.55); color: #FFFFFF; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.9; text-align: center; text-decoration: none; text-transform: uppercase; }
+.coin__plaque::after { content: ""; position: absolute; right: 17px; top: 50%; width: 12px; height: 12px; margin-top: -8px; border: solid #F7F7F9; border-width: 4.5px 4.5px 0 0; transform: rotate(45deg); }
+.coin__plaque:hover { color: #FFFFFF; filter: brightness(1.12); }
+.coin__plaque:active { transform: translateY(4px); }
+.coin__plaque .aj { display: block; font-size: calc(100cqi / (var(--u) + var(--d))); }
+.carton .coin__mur .scene__bouton { min-height: 48px; margin: 0; padding: 8px 12px; font-size: 1.0625rem; }
+
+/* Le papier : quoi dire au téléphone, ou les bars qui passent le match (chez.css). */
+.coin__bulle, .coin__mots > .chez { position: relative; border-radius: 22px 22px 22px 3px; background: var(--papier); color: var(--nuit); box-shadow: 0 1px 0 #D2C5A8, 0 2px 0 #BFB08D, 0 10px 22px -6px rgba(0, 0, 0, 0.7); rotate: -0.6deg; }
+.coin__bulle::after, .coin__mots > .chez::after { content: ""; position: absolute; left: 0; bottom: -13px; border-top: 15px solid var(--papier); border-right: 20px solid transparent; }
+.coin__bulle { padding: 8px 15px 10px; }
+.coin__mots > .chez { padding: 2px 18px 3px; }
+.coin__puis { margin: 0 0 2px; color: #3B3A38; font-size: 0.90625rem; font-weight: 700; line-height: 1.3; }
+.coin__dire { container-type: inline-size; margin: 0; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.97; }
+.coin__dire .aj { display: block; font-size: calc(100cqi / (var(--u) + var(--d))); white-space: nowrap; }
+.coin__dire em { font-style: normal; }
+.coin__rouge { color: #C4122F; }
+.coin__bleu { color: #1D4E9E; }
+.coin__lu { display: flex; align-items: center; gap: 9px; margin: 6px 0 0; color: #6A5524; font-size: 0.875rem; font-style: italic; font-weight: 650; line-height: 1.2; }
+.coin__ecouter { position: relative; flex: none; display: inline-flex; align-items: center; gap: 7px; margin: 0; padding: 7px 14px 7px 12px; border: 0; border-radius: 99px; background: var(--nuit); color: var(--papier); font: inherit; font-size: 0.875rem; font-style: normal; font-weight: 700; line-height: 1.5; cursor: pointer; }
+.coin__ecouter[hidden] { display: none; }
+.coin__ecouter::before { content: ""; border: solid transparent; border-width: 6px 0 6px 10px; border-left-color: currentColor; }
+.coin__ecouter::after { content: ""; position: absolute; inset: -5px; }
+.scene .coin__bulle :focus-visible { outline-color: var(--nuit); }
+.coin__sens { margin: 5px 0 0; padding-top: 5px; border-top: 1px solid rgba(10, 11, 16, 0.18); font-size: 0.84375rem; font-weight: 600; line-height: 1.2; }
+.coin__suite { margin: 14px 0 0; }
+.coin__suite a { display: flex; align-items: center; justify-content: space-between; gap: 9px; min-height: 44px; color: inherit; font-size: 0.925rem; font-weight: 550; font-stretch: 78%; line-height: 1.3; text-decoration: none; }
+.coin__suite b { font-weight: 800; }
+.coin__suite a::after { content: ""; flex: none; width: 8px; height: 8px; margin: -5px 4px 0 0; border: solid currentColor; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.coin__suite a:hover span { text-decoration: underline; text-underline-offset: 4px; }
+
+/* Ce qu’on te répond */
+.coin__reponses { margin: 18px 0 0; }
+.coin__reponses > div { padding: 11px 0; border-top: 1.5px solid var(--filet); }
+.coin__reponses dt { font-size: 1.1875rem; font-weight: 800; font-stretch: 86%; line-height: 1.2; }
+.coin__reponses dd { margin: 3px 0 0; font-size: 1rem; line-height: 1.4; }
+.coin__reponses i { display: block; color: #6A5524; font-size: 0.9375rem; font-weight: 650; }
+
+/* À l’ordinateur : les mots sur l’axe du logo, la rue sur la moitié droite, jusqu’au bord ; la plaque et le bouton sur le mur, jamais sur l’affiche. */
+@media (min-width: 900px) {
+  .carton .scene--coin .scene__fixe { display: flex; padding-inline: 0; }
+  .coin__vues { flex: 1; display: grid; }
+  .coin__vue { display: grid; grid-template: 1fr auto auto auto 1fr / minmax(0, 1fr) minmax(0, 1fr); column-gap: 48px; padding-left: max(var(--gouttiere), calc((100vw - var(--page)) / 2)); }
+  .coin__vue > :is(.titre, .coin__mots) { grid-area: 2 / 1; width: auto; max-width: 36rem; margin: 0; padding: 0; }
+  .coin__vue > .titre + .coin__mots { grid-row: 3; }
+  .coin__vue > .coin__rue + .coin__mots { grid-row: 4; }
+  .coin__vue > .coin__rue { grid-area: 1 / 2 / -1; align-self: center; margin: 0; }
+  .coin__colonne { width: 146%; -webkit-mask-image: var(--fondu), linear-gradient(90deg, transparent, #000 3.6%); mask-image: var(--fondu), linear-gradient(90deg, transparent, #000 3.6%); -webkit-mask-composite: source-in; mask-composite: intersect; }
+  .coin__mur { left: 53%; right: auto; top: 26%; width: 37%; gap: 22px; }
+  .carton .coin__mur .scene__bouton { min-height: 60px; font-size: 1.25rem; }
+  .coin__jours, .coin__fait { margin-top: 16px; }
+  .coin__fait { font-size: 1.125rem; }
+  .coin__bulle, .coin__mots > .chez { margin-top: 24px; }
+}
+@media (forced-colors: active) { .coin__plaque, .coin__bulle, .coin__jours a, .coin__ecouter { border: 1.5px solid; } .coin__jours a[aria-current] { border-width: 4px; } }

@@ -10,6 +10,7 @@ import { test, expect } from '@playwright/test';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { chargerLesImages } from './outils/attente.mjs';
+import { mesurerLEncre } from './outils/encre-du-carton.mjs';
 import { racine } from './outils/environnement.mjs';
 import { MOT_DU_FONDATEUR, motPourMot, SIGNATURE_DU_FONDATEUR } from './outils/fondateur.mjs';
 
@@ -532,6 +533,27 @@ test('le texte à copier : la phrase, la ligne et le paragraphe de marque.json, 
   ]);
   const feuille = readFileSync(path.join(racine, 'presse.css'), 'utf8');
   for (const regle of feuille.split('}').filter((r) => /user-select: all/.test(r))) expect(regle).toContain('-webkit-user-select: all;');
+});
+
+// La phrase est imprimée sur le sous-bock de la photo, dans la coupe du pied de page et à ses mesures.
+test.describe('le sous-bock de la phrase', () => {
+  test.use({ deviceScaleFactor: 3 });
+  for (const largeur of [320, 390, 1280]) {
+    test(`à ${largeur} px, texte à 100 et 200 % : la coupe de marque.json, aucune lettre n’en touche une autre ni le liseré`, async ({ page }) => {
+      await page.setViewportSize({ width: largeur, height: 844 });
+      await page.goto(PAGE);
+      expect((await page.locator('.presse__phrase > span, .presse__phrase textPath').allTextContents()).map((mots) => mots.trim())).toEqual(MARQUE.sousBock);
+      for (const pourcent of [100, 200]) {
+        await page.evaluate(async (p) => { document.documentElement.style.fontSize = `${p}%`; await document.fonts.ready; }, pourcent);
+        const { rayons, ecarts } = await mesurerLEncre(page, {
+          carton: '.presse__bock .encre',
+          lignes: { nom: '.presse__bock .sb__bord', un: '.presse__phrase > span >> nth=0', deux: '.presse__phrase > span >> nth=1', trois: '.presse__phrase > span >> nth=2', bord: '.presse__phrase svg' },
+        });
+        for (const [ligne, rayon] of Object.entries(rayons)) expect(rayon, `${pourcent} % : « ${ligne} » en deçà du liseré`).toBeLessThan(90.5);
+        for (const [paire, ecart] of Object.entries(ecarts)) expect(ecart, `${pourcent} % : l’air entre ${paire}`).toBeGreaterThan(2.5);
+      }
+    });
+  }
 });
 
 // Avec le script (presse.js) : « Copier » prend le texte exact de marque.json, le dit au bouton et aux lecteurs d’écran, puis revient.

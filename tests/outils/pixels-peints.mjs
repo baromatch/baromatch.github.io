@@ -74,10 +74,13 @@ export const lirePng = (png) => {
 };
 
 // Le texte caché : sa couleur, son remplissage, son souligné et son ombre disparaissent ; la mise en page ne bouge pas d’un pixel.
+// Le nom qui fait le tour du sous-bock du pied, une encre du dessin, aussi : la boîte de la première ligne le touche, ses lettres jamais
+// (tests/cadre.spec.mjs le mesure à l’encre).
 const TEXTE_CACHE = `*, *::before, *::after, *::placeholder, *::marker {
   color: transparent !important; -webkit-text-fill-color: transparent !important; text-decoration: none !important;
   text-shadow: none !important; caret-color: transparent !important;
-}`;
+}
+.pied__sb .sb__bord { fill: transparent !important; }`;
 
 // Chaque ligne de texte visible tout entière à l’écran, là où elle est : son rectangle (en pixels de l’écran), la couleur de son
 // texte (avec l’opacité de ses ancêtres), et de quoi la nommer. L’ordre d’un passage à l’autre est le même (la page n’a pas bougé

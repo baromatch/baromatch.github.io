@@ -11,6 +11,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, w
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { mesurerLEncre } from './outils/encre-du-carton.mjs';
 import { racine } from './outils/environnement.mjs';
 import {
   CAS_DU_PARTAGE, lireCeQuiSeMontre, montresAttendus, partageArriveTard, poserLeCas, SANS_LE_SCRIPT,
@@ -24,6 +25,7 @@ import { construireEnMemoire } from '../generateur/site.mjs';
 import { controlerLaPage } from '../generateur/controle.mjs';
 import { IMAGE_ALT } from '../generateur/gabarits.mjs';
 import { mesureDuSite } from '../generateur/mesure.mjs';
+import { arcsDeLaMarque, IMPRESSION } from '../generateur/sous-bock.mjs';
 import { afficheAEncres } from '../generateur/affiche-encres.mjs';
 import { disposer, placeLibre, PLAQUES } from '../generateur/affiche-partagee.mjs';
 import { CARTON, contraste, encresDuMatch, nuitDuMilieu, RESERVE, surimpression } from '../generateur/deux-encres.mjs';
@@ -31,7 +33,8 @@ import { CLUB_BADGE_SLUGS } from '../generateur/insignes/specs.mjs';
 import { dessinDeLaCarte, lesPolices, lignesDeLaCarte, POIDS_MAX, SCRIPT_DU_PARTAGE } from '../generateur/partage.mjs';
 
 const ORIGINE = 'https://baromatch.fr';
-const IMAGE_DU_SITE = `${ORIGINE}/img/og-image-2026-12-23.jpg`;
+const IMAGE_DU_SITE = `${ORIGINE}/img/og-image-2026-12-30.jpg`;
+const MARQUE = JSON.parse(readFileSync(path.join(racine, 'marque.json'), 'utf8'));
 const CAPTURE = path.join(racine, 'tests', 'donnees', 'capture');
 const ENREGISTREMENT = Date.parse('2026-10-15T19:44:29Z');
 // Une vraie semaine (le 21 décembre 2026) : les longs noms, les jours pleins et les jours vides.
@@ -139,12 +142,12 @@ test.describe('les affiches', () => {
     expect([...new Set(pages.filter((p) => p.contenu.includes('class="partage"')).map((p) => p.type))].sort()).toEqual(['affiche', 'bar', 'ce-soir', 'match', 'ville']);
   });
 
-  // Les autres pages montrent toutes la même image, img/og-image-2026-12-23.jpg, faite de generateur/images/affiches/accueil.html. (L’accueil
+  // Les autres pages montrent toutes la même image, img/og-image-2026-12-30.jpg, faite de generateur/images/affiches/accueil.html. (L’accueil
   // la décrit lui-même, dans index.html.)
   test('l’image générale du site : chaque page qui la montre la décrit pareil, et sa description dit les mots qui y sont vraiment', () => {
     const dessinee = readFileSync(path.join(racine, 'generateur/images/affiches/accueil.html'), 'utf8').replace(/<style[\s\S]*?<\/style>|<title>.*?<\/title>/g, '').replace(/<br>|&nbsp;/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
     const cites = [...IMAGE_ALT.matchAll(/« ([^»]+) »/g)].map((m) => m[1]);
-    expect(cites).toEqual(['Ton match passe où ce soir ? Ici.', 'Ton match. Ton bar. Ce soir.']);
+    expect(cites).toEqual(['Ton match passe où ce soir ? Ici.', MARQUE.slogan]);
     for (const mots of cites) for (const mot of mots.split(/(?<=[.?]) /)) expect(dessinee, mot).toContain(mot);
     const ecrites = readdirSync(racine).filter((f) => f.endsWith('.html') && f !== 'index.html').map((f) => [f, readFileSync(path.join(racine, f), 'utf8')]);
     const generees = resultat.fichiers.filter((f) => typeof f.contenu === 'string' && f.contenu.startsWith('<!doctype html>')).map((f) => [f.chemin, f.contenu]);
@@ -152,6 +155,29 @@ test.describe('les affiches', () => {
     expect(generales.length).toBeGreaterThan(20);
     for (const [nom, html] of generales) expect([IMAGE_ALT, TEXTES_EN.imageAlt].map((t) => t.replace(/\u00A0/g, ' ')), nom).toContain(meta(html, 'og:image:alt')[0]);
   });
+
+  // Deux images portent la phrase de la marque, imprimée sur un sous-bock : l’image générale et la photo de presse. Leurs pages
+  // (generateur/images/affiches) la recopient : marque.json la tient, sous-bock.mjs en donne les mesures, celles de l’accueil et du pied.
+  for (const [nom, large, haut] of [['accueil', 1200, 630], ['presse-sous-bock', 1500, 1000]]) {
+    test(`le sous-bock de « ${nom} » : la phrase de marque.json, dans sa coupe et aux mesures du site ; aucune lettre n’en touche une autre ni le liseré`, async ({ page }) => {
+      const dessin = readFileSync(path.join(racine, `generateur/images/affiches/${nom}.html`), 'utf8');
+      const phrase = dessin.match(/<g class="phrase">([\s\S]*?)<\/g>/)[1];
+      expect([...phrase.matchAll(/<text x="100" y="([^"]+)">([^<]+)<\/text>/g)].map((m) => [Number(m[1]), m[2]])).toEqual(IMPRESSION.lignes.map((y, i) => [y, MARQUE.sousBock[i]]));
+      expect(phrase.match(/<text class="bord"><textPath href="#bas" [^>]*>([^<]+)</)[1]).toBe(MARQUE.sousBock.at(-1));
+      expect(phrase.match(/<text\b/g)).toHaveLength(MARQUE.sousBock.length);
+      const trace = (html) => html.match(/ d="([^"]+)"/)[1];
+      for (const cote of ['haut', 'bas']) expect(dessin, `l’arc du ${cote}`).toContain(`<path id="${cote}" d="${trace(arcsDeLaMarque('x')[cote])}"/>`);
+      await page.setViewportSize({ width: large, height: haut });
+      await page.goto(`/generateur/images/affiches/${nom}.html`);
+      await page.evaluate(() => document.fonts.ready);
+      const { rayons, ecarts } = await mesurerLEncre(page, {
+        carton: '.encre',
+        lignes: { nom: '.encre text >> nth=0', un: '.phrase text >> nth=0', deux: '.phrase text >> nth=1', trois: '.phrase text >> nth=2', bord: '.phrase .bord' },
+      });
+      for (const [ligne, rayon] of Object.entries(rayons)) expect(rayon, `« ${ligne} » en deçà du liseré`).toBeLessThan(90.5);
+      for (const [paire, ecart] of Object.entries(ecarts)) expect(ecart, `l’air entre ${paire}`).toBeGreaterThan(2.5);
+    });
+  }
 
   test('les mots d’un match : ses deux noms, son heure, son jour, le vrai nombre de vrais bars ; sans bar, ni nombre ni promesse', () => {
     const LILLE = { slug: 'losc-lille', cle: 'lille', nom: 'LOSC Lille', court: 'Lille' };
@@ -496,7 +522,7 @@ test.describe('les affiches', () => {
       expect(estPermis(ancien), ancien).toBe(false);
       expect(estEffacable(ancien), ancien).toBe(true);
     }
-    for (const refuse of ['partage.png', 'img/og-image-2026-12-23.jpg', 'matchs/../partage.png', 'ce-soir/x/partage.png', 'matchs/x/autre.png']) expect(estEffacable(refuse), refuse).toBe(false);
+    for (const refuse of ['partage.png', 'img/og-image-2026-12-30.jpg', 'matchs/../partage.png', 'ce-soir/x/partage.png', 'matchs/x/autre.png']) expect(estEffacable(refuse), refuse).toBe(false);
   });
 
   test('« Ce soir » : le jour écrit en entier, jusqu’à trois matchs et leurs sous-bocks, le nombre des autres, le vrai nombre de vrais bars (aucun sans bar), et le bloc « Partager »', async () => {
@@ -928,7 +954,7 @@ test.describe('d’un passage à l’autre', () => {
     const racineDuSite = JSON.parse(readFileSync(path.join(racine, 'package.json'), 'utf8'));
     expect(JSON.stringify(racineDuSite)).not.toContain('resvg');
     // L’encodeur JPEG et les plaques sont au dépôt : rien d’autre à installer.
-    expect(readdirSync(path.join(racine, 'generateur/images/plaques')).filter((f) => f.endsWith('.jpg')).sort()).toEqual(['plaque-deux.jpg', 'plaque-feuille.jpg', 'plaque-paris.jpg', 'plaque-trois.jpg', 'plaque-un.jpg']);
+    expect(readdirSync(path.join(racine, 'generateur/images/plaques')).filter((f) => f.endsWith('.jpg')).sort()).toEqual(['plaque-deux.jpg', 'plaque-feuille.jpg', 'plaque-paris.jpg', 'plaque-presse.jpg', 'plaque-trois.jpg', 'plaque-un.jpg']);
     // Les polices du rendu, avec leur licence (OFL, celle de la police du site).
     expect(readdirSync(path.join(racine, 'generateur/images/polices')).sort()).toEqual(['LICENSE-OFL.txt', 'bricolage-grotesque-texte.ttf', 'bricolage-grotesque-titre.ttf']);
     expect(readFileSync(path.join(racine, 'generateur/images/polices/LICENSE-OFL.txt'), 'utf8')).toBe(readFileSync(path.join(racine, 'fonts/LICENSE-OFL.txt'), 'utf8'));

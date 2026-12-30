@@ -15,6 +15,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { DOSSIER_GENERATEUR } from './contenu.mjs';
 import { insigne } from './insigne.mjs';
+import { arcsDeLaMarque, IMPRESSION } from './sous-bock.mjs';
 import { echapper } from './texte.mjs';
 import { HAUTEUR, LARGEUR, numeroDans, rangDe } from './ville-en-carton.mjs';
 
@@ -33,28 +34,23 @@ export const REPERES_DES_OBJETS = {
 export const LUMIERES = [[11, 18, 6, 13], [10], [9], [5], [20], [14], [2], [19], [17], [3], [4], [12]];
 
 // L’encre d’un sous-bock : un SVG de 200 unités, que la feuille de style multiplie sur la photo du carton (.encre).
-const encre = (id, { haut, bas, dedans, vivant = false }) => {
-  const arc = (cle, texte, donnee) => `<text class="sb__bord"><textPath href="#${id}-${cle}" startOffset="50%" text-anchor="middle"${vivant ? ` ${donnee}` : ''}>${texte}</textPath></text>`;
-  return `<svg class="encre" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><defs><path id="${id}-h" d="M23 100A77 77 0 0 1 177 100"/><path id="${id}-b" d="M15 100A85 85 0 0 0 185 100"/></defs>${dedans}${arc('h', haut, 'data-jour')}${arc('b', bas, 'data-reste')}</svg>`;
-};
+const arc = (id, texte, { classe = 'sb__bord', donnee = '' } = {}) => `<text class="${classe}"><textPath href="#${id}" startOffset="50%" text-anchor="middle"${donnee}>${texte}</textPath></text>`;
+const encre = (arcs, dedans) => `<svg class="encre" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><defs>${arcs}</defs>${dedans}</svg>`;
 // Le tour aux couleurs du match : une moitié par club, d’une seule encre pleine (accueil-nuit.js), un filet de carton entre elles ;
 // puis le liseré.
 const COTES = ['M97.6 3.9A96.2 96.2 0 0 0 97.6 196.1', 'M102.4 3.9A96.2 96.2 0 0 1 102.4 196.1'];
 const TOUR = `<g fill="none" stroke-width="7.6">${COTES.map((d) => `<path data-t d="${d}"/>`).join('')}</g><circle cx="100" cy="100" r="89" fill="none" stroke="#BBA77E" stroke-width=".8"/>`;
 const ligne = (classe, y, texte = '', donnee = '') => `<text class="${classe}" x="100" y="${y}" text-anchor="middle"${donnee}>${texte}</text>`;
 
-// La pile : la marque dessous (sa phrase, celle de l’image de partage), le soir dessus : un lien vers la page du match,
+// La pile : la marque dessous (sa phrase, dans la coupe et aux mesures de sous-bock.mjs), le soir dessus : un lien vers la page du match,
 // pour la souris et le doigt (la ligne, sous le bouton, porte le même lien pour le clavier et les lecteurs d’écran), caché
 // tant que accueil-nuit.js ne l’a pas rempli. À son bord, le jour en haut ; en bas, le temps qui reste (accueil.js).
-export const pileDeLAccueil = () => {
-  const marque = encre('sb-ici', {
-    haut: 'Baromatch', bas: 'baromatch.fr',
-    dedans: `<g fill="none" stroke="#14151F"><circle cx="100" cy="100" r="95.5" stroke-width="1.1"/><circle cx="100" cy="100" r="92.6" stroke-width=".35"/></g>${['Ton match.', 'Ton bar.', 'Ce soir.'].map((mots, i) => ligne('sb__mot', 82 + 32 * i, mots)).join('')}`,
-  });
-  const soir = encre('sb-soir', {
-    haut: '·', bas: 'Baromatch', vivant: true,
-    dedans: `${TOUR}<use data-d x="40" y="33" width="58" height="58"/><use data-d x="102" y="33" width="58" height="58"/>${ligne('sb__heure', 124, '', ' data-h')}${ligne('sb__nom', 143, '', ' data-n')}${ligne('sb__nom', 159, '', ' data-n')}`,
-  });
+export const pileDeLAccueil = ({ sousBock }) => {
+  const [un, deux, trois, bord] = sousBock.map(echapper);
+  const { haut, bas } = arcsDeLaMarque('sb-ici');
+  const marque = encre(haut + bas, `<g fill="none" stroke="#14151F"><circle cx="100" cy="100" r="95.5" stroke-width="1.1"/><circle cx="100" cy="100" r="92.6" stroke-width=".35"/></g>${arc('sb-ici-h', 'Baromatch')}${[un, deux, trois].map((mots, i) => ligne('sb__mot', IMPRESSION.lignes[i], mots)).join('')}${arc('sb-ici-p', bord, { classe: 'sb__place' })}`);
+  const soir = encre('<path id="sb-soir-h" d="M23 100A77 77 0 0 1 177 100"/><path id="sb-soir-b" d="M15 100A85 85 0 0 0 185 100"/>',
+    `${TOUR}<use data-d x="40" y="33" width="58" height="58"/><use data-d x="102" y="33" width="58" height="58"/>${ligne('sb__heure', 124, '', ' data-h')}${ligne('sb__nom', 143, '', ' data-n')}${ligne('sb__nom', 159, '', ' data-n')}${arc('sb-soir-h', '·', { donnee: ' data-jour' })}${arc('sb-soir-b', 'Baromatch', { donnee: ' data-reste' })}`);
   const lueur = '<i class="galet__lueur"></i>';
   return `<span class="pile" data-pile><span class="galet galet--marque">${marque}${lueur}</span><a class="galet galet--soir" data-sb-soir tabindex="-1" hidden>${soir}${lueur}</a></span>`;
 };
@@ -95,25 +91,26 @@ export const competitionsDuGuide = () => `<ul class="index">\n${Object.entries(l
 
 const OBJETS = { pile: pileDeLAccueil, plan: planDeLaSoiree, rais: raisDeLaSoiree, clubs: clubsDuGuide, competitions: competitionsDuGuide };
 
-// Le texte avec chaque objet écrit entre ses repères ; une erreur qui dit lequel manque.
-export const avecLesObjets = (texte, fichier) => Object.entries(REPERES_DES_OBJETS)
+// Le texte avec chaque objet écrit entre ses repères ; une erreur qui dit lequel manque. marque : marque.json (la phrase du sous-bock).
+export const avecLesObjets = (texte, fichier, marque) => Object.entries(REPERES_DES_OBJETS)
   .filter(([, r]) => r.fichier === fichier)
   .reduce((html, [cle, { debut, fin }]) => {
     const i = html.indexOf(debut);
     const j = html.indexOf(fin);
     if (i < 0 || j < i || html.indexOf(debut, i + 1) >= 0 || html.indexOf(fin, j + 1) >= 0) throw new Error(`${fichier} : les repères ${debut} et ${fin}, une fois chacun et dans cet ordre, sont introuvables`);
-    return `${html.slice(0, i + debut.length)}\n${OBJETS[cle]()}\n${html.slice(j)}`;
+    return `${html.slice(0, i + debut.length)}\n${OBJETS[cle](marque)}\n${html.slice(j)}`;
   }, texte);
 
-// Écrit les objets dans leurs fichiers ; verifier : n’écrit rien. Rend les fichiers changés.
+// Écrit les objets dans leurs fichiers, avec la phrase de marque.json ; verifier : n’écrit rien. Rend les fichiers changés.
 export const ecrireLesObjets = ({ racine, verifier = false }) => {
+  const marque = JSON.parse(readFileSync(path.join(racine, 'marque.json'), 'utf8'));
   const changes = [];
   for (const fichier of new Set(Object.values(REPERES_DES_OBJETS).map((r) => r.fichier))) {
     const chemin = path.join(racine, fichier);
     // Une copie du site sans cette page (tests) : rien à écrire.
     if (!existsSync(chemin)) continue;
     const avant = readFileSync(chemin, 'utf8');
-    const apres = avecLesObjets(avant, fichier);
+    const apres = avecLesObjets(avant, fichier, marque);
     if (apres !== avant) {
       changes.push(fichier);
       if (!verifier) writeFileSync(chemin, apres);

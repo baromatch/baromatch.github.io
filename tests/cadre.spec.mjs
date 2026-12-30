@@ -10,8 +10,8 @@
 // - le pied : ses deux actions, « Presse et partenariats » vers la page Presse, l’adresse e-mail soulignée ;
 // - la ligne d’état du pied suit marque.json (comme la pilule de l’accueil) ;
 // - plus aucune page publiée ne porte l’ancien cadre, et la feuille de style ne le met plus en forme ;
-// - le pied (21 décembre, B2) : la phrase de la marque en vrai texte sur le sous-bock, une phrase par ligne ; les clubs sur
-//   plusieurs lignes, aucune pastille coupée ; trois plis fermés au téléphone et ouverts d’office à l’ordinateur, au clavier
+// - le pied (21 décembre, B2) : la phrase de la marque en vrai texte sur le sous-bock, dans la coupe que dit marque.json
+//   (« sousBock » : trois lignes en grand, la dernière le long du bord) ; les clubs sur plusieurs lignes, aucune pastille coupée ; trois plis fermés au téléphone et ouverts d’office à l’ordinateur, au clavier
 //   aussi ; le pied sur un écran de 844 px ; la dernière ligne dégagée du bandeau du bas ; aucun lien ambre ;
 // - les contrastes, mesurés tels qu’ils sont peints, la nuit et au jour : 4,5:1 pour le texte, 3:1 pour le focus et les
 //   bords.
@@ -24,6 +24,7 @@ import {
   cibleDeLAction, ecrireLeCadre, entete, lireLeCadre, pageAvecLeCadre, PAGES_DU_CADRE, pageDuGenerateurAvecLAction, pied,
 } from '../generateur/cadre.mjs';
 import { insigne } from '../generateur/insigne.mjs';
+import { IMPRESSION } from '../generateur/sous-bock.mjs';
 import { pagesEcritesALaMain } from '../generateur/mesure.mjs';
 import { chargerLeQr } from '../generateur/qr.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
@@ -32,6 +33,7 @@ import { attendreLaPageFinie } from './outils/attente.mjs';
 import { bordsTropFaibles, mesurerLesBords } from './outils/bords-peints.mjs';
 import { lireCouleur, poser, rapport } from './outils/contraste.mjs';
 import { racine } from './outils/environnement.mjs';
+import { mesurerLEncre } from './outils/encre-du-carton.mjs';
 import { couperLAPI } from './outils/invitation.mjs';
 import { demarrerServeur } from './outils/serveur.mjs';
 import { construireLeSiteDExemple, contenuDuScenario, MAINTENANT_DU_SCENARIO, SCENARIO } from './outils/site-genere.mjs';
@@ -41,6 +43,11 @@ const MARQUE = JSON.parse(lire('marque.json'));
 const TEXTES = JSON.parse(lire('generateur/contenu/cadre.json'));
 const ENTETE = /<header class="entete page"[^>]*>[\s\S]*?<\/header>/;
 const PIED = /<footer class="pied page"[^>]*>[\s\S]*?<\/footer>/;
+// La phrase de la marque sur le sous-bock : ses lignes viennent de marque.json (en anglais, de cadre.json) ; la dernière suit le bord.
+const COUPE = MARQUE.sousBock;
+const COUPE_EN = TEXTES.en.sousBock;
+const phraseDuPied = (html) => html.match(PIED)[0].match(/<p class="pied__slogan">[\s\S]*?<\/p>/)[0];
+const lue = (html) => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 const MENU = ['/ce-soir/', '/matchs/', '/pour-les-bars.html', '/a-propos.html'];
 const MENU_EN = ['/en/', '/en/premier-league/', '/en/champions-league/', '/en/for-bars/'];
 const AMBRE = 'rgb(255, 177, 61)';
@@ -134,7 +141,7 @@ test.describe('une seule source pour l’en-tête et le pied', () => {
       for (const porte of ['/en/', '/en/premier-league/', '/en/champions-league/', '/en/for-bars/']) expect(existent.has(porte), porte).toBe(true);
       expect(haut, chemin).toContain('<a class="entete__logo" href="/en/" aria-label="Baromatch, home">');
       expect(bas, chemin).toContain('<p class="pied__langue">The rest of baromatch.fr is in French.</p>');
-      expect(bas, chemin).toContain('<p class="pied__slogan"><span>Your match.</span><span>Your bar.</span><span>Tonight.</span></p>');
+      expect(lue(phraseDuPied(html)), chemin).toBe(TEXTES.en.slogan);
       expect(bas, chemin).toContain('href="/en/#attente"');
       expect(bas, chemin).toContain('href="/en/for-bars/#proposer"');
       for (const [balise, vers] of `${haut}${bas}`.matchAll(/<a\b[^>]*href="(\/[^"]*)"[^>]*>/g)) {
@@ -472,6 +479,9 @@ for (const largeur of [360, 390, 1280]) {
         for (const e of document.querySelectorAll('.pied h2, .pied a, .pied p')) {
           const marcheur = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
           for (let n = marcheur.nextNode(); n; n = marcheur.nextNode()) {
+            // La ligne qui suit le bord du sous-bock (un texte de SVG) ne passe jamais à la ligne ; ses lettres montent et
+            // descendent avec l’arc. Elle a sa propre mesure, plus bas (« la phrase, imprimée sur le carton »).
+            if (n.parentElement.closest('svg')) continue;
             for (const mot of n.data.matchAll(/\S+/g)) {
               const plage = document.createRange();
               plage.setStart(n, mot.index);
@@ -763,8 +773,6 @@ test.describe('les bords de l’en-tête, tels qu’ils sont peints', () => {
 // (construites ici, à part : les pages générées du dépôt prennent le pied neuf au prochain passage du générateur).
 const A_LA_MAIN = ['/', '/pour-les-bars.html', '/a-propos.html', '/presse.html', '/cgu.html', '/confidentialite.html', '/mentions-legales.html', '/supprimer-mon-compte.html', '/404.html', '/en/for-bars/'];
 const GENEREES = ['/matchs/brest-nice-2026-10-23/', '/ce-soir/', '/matchs/', '/matchs/club/psg/', '/matchs/competition/ligue-1/', '/regarder-le-match/paris/1er/', '/agenda/', '/en/matches/psg-barca-2026-10-24/'];
-const PHRASES_FR = MARQUE.slogan.match(/[^.!?]+[.!?]*/g).map((x) => x.trim());
-const PHRASES_EN = TEXTES.en.slogan.match(/[^.!?]+[.!?]*/g).map((x) => x.trim());
 
 test.describe('le pied de page : le sous-bock, ses plis, son bas', () => {
   let site = null;
@@ -786,56 +794,91 @@ test.describe('le pied de page : le sous-bock, ses plis, son bas', () => {
     await attendreLaPageFinie(page);
     await page.evaluate(() => document.fonts.ready);
   };
+  // La coupe ne change pas un mot : ses lignes, mises bout à bout, sont la phrase de la marque, celle que le reste du site écrit d’un trait.
+  test('la coupe du sous-bock : trois lignes en grand et une au bord, qui font ensemble la phrase entière, dans les deux langues', () => {
+    for (const [coupe, slogan] of [[COUPE, MARQUE.slogan], [COUPE_EN, TEXTES.en.slogan]]) {
+      expect(coupe, slogan).toHaveLength(IMPRESSION.lignes.length + 1);
+      expect(coupe.join(' ')).toBe(slogan);
+      // La ligne du bord est une phrase entière : le carton se lit en deux temps, jamais au milieu d’une phrase.
+      expect(slogan.split(/(?<=\.) /).at(-1)).toBe(coupe.at(-1));
+    }
+  });
+
   // C5 : la phrase de la marque est du vrai texte du HTML, posé sur le sous-bock, une seule fois dans le pied ; le dessin n’en porte plus.
-  test('la phrase de la marque : une fois dans le pied, en vrai texte, une phrase par ligne ; le dessin du sous-bock ne l’écrit pas', async () => {
-    expect([PHRASES_FR.length, PHRASES_EN.length]).toEqual([3, 3]);
+  test('la phrase de la marque : une fois dans le pied, en vrai texte, dans l’ordre ; le dessin du sous-bock ne l’écrit pas', async () => {
     const { pages } = await scenario();
     const blocs = [...PAGES_DU_CADRE.map((p) => [p.fichier, lire(p.fichier)]), ...pagesHtml(pages).map((p) => [p.chemin, p.contenu])];
     for (const [nom, html] of blocs) {
       const lePied = html.match(PIED)[0];
-      // En anglais, la phrase de la fiche App Store ; ailleurs, celle de marque.json.
+      // En anglais, la phrase de cadre.json ; ailleurs, celle de marque.json.
       const enAnglais = nom.replace(/^\//, '').startsWith('en/');
-      const PHRASES = enAnglais ? PHRASES_EN : PHRASES_FR;
-      expect(lePied.split(enAnglais ? TEXTES.en.slogan : MARQUE.slogan).length - 1, `${nom} : la phrase entière, une fois dans le pied, en bloc`).toBe(0);
+      const [coupe, slogan] = enAnglais ? [COUPE_EN, TEXTES.en.slogan] : [COUPE, MARQUE.slogan];
       expect(lePied.match(/<p class="pied__slogan">/g), `${nom} : un seul paragraphe de phrase`).toHaveLength(1);
-      expect(lePied, nom).toContain(`<p class="pied__slogan">${PHRASES.map((x) => `<span>${echapper(x)}</span>`).join('')}</p>`);
-      for (const phrase of PHRASES) expect(lePied.split(phrase).length - 1, `${nom} : « ${phrase} » une seule fois`).toBe(1);
+      const paragraphe = phraseDuPied(html);
+      expect(lue(paragraphe), `${nom} : lue d’un trait, la phrase entière`).toBe(slogan);
+      expect([...paragraphe.matchAll(/<span>([^<]*)<\/span>/g)].map((m) => m[1]), `${nom} : les lignes du milieu`).toEqual(coupe.slice(0, -1).map(echapper));
+      expect([...paragraphe.matchAll(/<textPath [^>]*>([^<]*)<\/textPath>/g)].map((m) => m[1]), `${nom} : la ligne du bord`).toEqual([echapper(coupe.at(-1))]);
+      // Elle n’est cachée à personne : ni aux lecteurs d’écran, ni par un attribut.
+      expect(paragraphe, nom).not.toMatch(/aria-hidden|aria-label|\bhidden\b/);
       const dessin = lePied.match(/<svg class="sb__dessin"[\s\S]*?<\/svg>/)[0];
-      for (const phrase of PHRASES) expect(dessin, `${nom} : le dessin n’écrit pas « ${phrase} »`).not.toContain(phrase);
+      for (const mots of coupe) {
+        expect(lePied.split(`>${echapper(mots)}<`).length - 1, `${nom} : « ${mots} » une seule fois`).toBe(1);
+        expect(dessin, `${nom} : le dessin n’écrit pas « ${mots} »`).not.toContain(mots);
+      }
       expect(dessin, `${nom} : aucune ligne de texte au milieu du carton`).not.toContain('sb__mot');
+      // Le carton porte le nom de la marque, et lui seul.
+      expect(lue(dessin), nom).toBe('Baromatch');
     }
-    // La phrase suit marque.json : une autre phrase, d’autres lignes (aucune n’est écrite en dur dans le pied).
-    const autre = pied(lireLeCadre(), { marque: { ...MARQUE, slogan: 'Un. Deux ! Trois ?' } });
-    expect(autre).toContain('<p class="pied__slogan"><span>Un.</span><span>Deux !</span><span>Trois ?</span></p>');
+    // La phrase suit marque.json : une autre coupe, d’autres lignes (aucune n’est écrite en dur dans le pied).
+    const autre = pied(lireLeCadre(), { marque: { ...MARQUE, sousBock: ['Un', 'deux,', 'trois.', 'Quatre !'] } });
+    expect(lue(phraseDuPied(autre))).toBe('Un deux, trois. Quatre !');
+    expect(autre).not.toContain(COUPE[0]);
   });
 
-  for (const largeur of [360, 390, 430, 1280]) {
-    test(`la phrase sur le sous-bock à ${largeur} px, texte à 100 et 200 % : trois lignes, aucune coupée, toutes dans le cercle, à 4,5:1`, async ({ page }) => {
-      await ouvrir(page, '/cgu.html', largeur, 800);
-      for (const pourcent of [100, 200]) {
-        const lu = await page.evaluate((p) => {
-          document.documentElement.style.fontSize = `${p}%`;
-          const carton = document.querySelector('.pied__sb .sb__carton');
-          const diametre = carton.offsetWidth;
-          const bloc = document.querySelector('.pied__slogan').getBoundingClientRect();
-          const milieu = bloc.top + bloc.height / 2;
-          const spans = [...document.querySelectorAll('.pied__slogan span')].map((e) => {
-            const plage = document.createRange();
-            plage.selectNodeContents(e);
-            const rangs = [...plage.getClientRects()].filter((r) => r.width > 0);
-            const r = plage.getBoundingClientRect();
-            // Chaque ligne tient dans le cercle du carton : le coin le plus loin de son centre, en part du rayon (le carton est penché de 6°, ce qui ne change rien à la part).
-            const dy = Math.max(Math.abs(r.top - milieu), Math.abs(r.bottom - milieu));
-            return { lignes: new Set(rangs.map((x) => Math.round(x.top))).size, part: Math.hypot(r.width / 2, dy) / (diametre / 2) };
-          });
-          return { police: parseFloat(getComputedStyle(document.querySelector('.pied__slogan')).fontSize), lignes: spans.map((x) => x.lignes), dedans: spans.map((x) => x.part) };
-        }, pourcent);
-        expect(lu.lignes, `${pourcent} % : une ligne par phrase`).toEqual([1, 1, 1]);
-        for (const part of lu.dedans) expect(part, `${pourcent} % : la ligne dans le cercle du carton`).toBeLessThan(0.86);
-        expect(lu.police, `${pourcent} % : le texte se lit (il suit la taille du texte)`).toBeGreaterThanOrEqual(pourcent === 200 ? 28 : 14);
+  // Mesuré sur l’encre, telle qu’elle est peinte : le rang des lignes, leur taille, et l’air entre elles (tests/outils/encre-du-carton.mjs).
+  test.describe('la phrase, imprimée sur le carton', () => {
+    test.use({ deviceScaleFactor: 3 });
+    for (const [chemin, langue] of [['/cgu.html', 'en français'], ['/en/for-bars/', 'en anglais']]) {
+      for (const largeur of [360, 390, 430, 1280]) {
+        test(`${langue}, à ${largeur} px, texte à 100 et 200 % : chaque ligne entière et lisible, aucune lettre n’en touche une autre ni le liseré`, async ({ page }) => {
+          await ouvrir(page, chemin, largeur, 800);
+          // Un lecteur d’écran la lit d’une traite, la ligne du bord comprise : ni image annoncée, ni ligne sautée.
+          expect(await page.locator('.pied__sb').ariaSnapshot()).toBe(`- paragraph: ${langue === 'en anglais' ? TEXTES.en.slogan : MARQUE.slogan}`);
+          for (const pourcent of [100, 200]) {
+            const lu = await page.evaluate((p) => {
+              document.documentElement.style.fontSize = `${p}%`;
+              const lignes = [...document.querySelectorAll('.pied__slogan span')].map((e) => {
+                const plage = document.createRange();
+                plage.selectNodeContents(e);
+                return { rangs: new Set([...plage.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top))).size, police: parseFloat(getComputedStyle(e).fontSize) };
+              });
+              // La ligne du bord : ses lettres suivent un arc, dans un dessin de 200 unités posé sur le carton.
+              const svg = document.querySelector('.pied__slogan svg');
+              const mots = svg.querySelector('textPath');
+              return {
+                lignes,
+                bord: { police: parseFloat(getComputedStyle(mots).fontSize) * (svg.clientWidth / 200), lettres: mots.getNumberOfChars(), longueur: mots.getComputedTextLength(), arc: svg.querySelector('path').getTotalLength() },
+              };
+            }, pourcent);
+            const lisible = pourcent === 200 ? 28 : 14;
+            expect(lu.lignes.map((x) => x.rangs), `${pourcent} % : aucune ligne coupée`).toEqual([1, 1, 1]);
+            // La première phrase se lit d’abord : ses lettres sont plus grandes que celles du bord, d’une moitié au moins.
+            for (const { police } of lu.lignes) expect(police / lu.bord.police, `${pourcent} % : les grandes lignes d’abord`).toBeGreaterThan(1.5);
+            expect(lu.bord.police, `${pourcent} % : la plus petite ligne se lit (elle suit la taille du texte)`).toBeGreaterThanOrEqual(lisible);
+            // Un texte plus long que son arc perd ses premières et ses dernières lettres : il lui reste de la place.
+            expect(lu.bord.lettres).toBe((langue === 'en anglais' ? COUPE_EN : COUPE).at(-1).length);
+            expect(lu.bord.longueur, `${pourcent} % : la ligne du bord tient sur son arc`).toBeLessThan(lu.bord.arc * 0.9);
+            const { rayons, ecarts } = await mesurerLEncre(page, {
+              carton: '.pied__sb .sb__carton',
+              lignes: { nom: '.pied__sb .sb__bord', un: '.pied__slogan span:nth-of-type(1)', deux: '.pied__slogan span:nth-of-type(2)', trois: '.pied__slogan span:nth-of-type(3)', bord: '.pied__slogan svg' },
+            });
+            for (const [ligne, rayon] of Object.entries(rayons)) expect(rayon, `${pourcent} % : « ${ligne} » en deçà du liseré`).toBeLessThan(90.5);
+            for (const [paire, ecart] of Object.entries(ecarts)) expect(ecart, `${pourcent} % : l’air entre ${paire}`).toBeGreaterThan(2.5);
+          }
+        });
       }
-    });
-  }
+    }
+  });
 
   // C5 : la rangée des clubs passe à la ligne : aucune pastille coupée ni glissée hors de l’écran, aucun défilement de côté.
   for (const largeur of [320, 360, 375, 390, 412, 430]) {

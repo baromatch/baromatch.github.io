@@ -291,7 +291,7 @@ test.describe('ce qu’un robot lit sans JavaScript', () => {
       expect(lu.og['og:title']).toEqual([TABLEE.titre]);
       expect(lu.og['og:description']).toEqual([TABLEE.description]);
       expect(lu.descriptions).toEqual([TABLEE.description]);
-      expect(lu.og['og:image']).toEqual([`${ORIGINE}/img/og-image-2026-12-23.jpg`]);
+      expect(lu.og['og:image']).toEqual([`${ORIGINE}/img/og-image-2026-12-30.jpg`]);
     });
   }
 });
@@ -429,7 +429,7 @@ test('robots.txt : les outils de vérification hors de l’index, le site et ses
   expect(permis('/.labo/piste-a/index.html')).toBe(true);
   const ouverts = [
     ...INDEXABLES.map((p) => p.chemin), '/t/abcdefghjkmn', '/.well-known/assetlinks.json', '/styles.css', '/main.js', '/feuille.js', '/accueil.js', '/places.js',
-    '/tablee.js', '/boutique.js', '/boutique.css', '/fonts/bricolage-grotesque.woff2', '/img/og-image-2026-12-23.jpg', '/favicon.svg', '/favicon.ico',
+    '/tablee.js', '/boutique.js', '/boutique.css', '/fonts/bricolage-grotesque.woff2', '/img/og-image-2026-12-30.jpg', '/favicon.svg', '/favicon.ico',
     '/apple-touch-icon.png', '/sitemap.xml', '/pour-les-bars.css', '/pour-les-bars.js', '/pour-les-bars-amorce.js',
     // Les adresses d’avant des images de partage : une conversation les garde, elles restent servies (tests/images-marque.spec.mjs).
     '/img/og-image.jpg', '/img/og-bars-2026-10.jpg', '/img/og-bars-2026-12.jpg', '/img/og-for-bars-2026-12.jpg', ...fichiersSous('img/bars'), '/llms.txt', ...fichiersSous('presse'), ...fichiersSous('badge'),

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<title>La photo de presse du sous-bock</title>
+<link rel="stylesheet" href="affiches.css">
+<body class="presse">
+<!-- La table et son carton nu (plaque-presse.jpg), puis l’encre : la phrase dans la coupe de marque.json, aux mesures de
+     generateur/sous-bock.mjs, ramenées au liseré de ce carton (89 au lieu de 92,6). tests/partage.spec.mjs la compare à marque.json. -->
+<div class="plaque" style="background:url(../plaques/plaque-presse.jpg) 0 0 / 1500px 1000px"></div>
+<svg class="encre" style="left:349.5px;top:57px" width="800" height="800" viewBox="0 0 200 200">
+<defs><path id="haut" d="M22 100A78 78 0 0 1 178 100"/><path id="bas" d="M15 100A85 85 0 0 0 185 100"/></defs>
+<g transform="translate(100 100) scale(.961) translate(-100 -100)">
+<text font-size="9.6" letter-spacing="1.9" style="font-weight:700"><textPath href="#haut" startOffset="50%" text-anchor="middle">BAROMATCH</textPath></text>
+<g class="phrase"><text x="100" y="70">Le foot</text><text x="100" y="105">au bar,</text><text x="100" y="140">ce soir.</text><text class="bord"><textPath href="#bas" startOffset="50%" text-anchor="middle">Ta place gardée.</textPath></text></g>
+</g>
+</svg>
+</body>
+</html>

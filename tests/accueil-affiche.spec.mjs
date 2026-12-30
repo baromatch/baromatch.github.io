@@ -7,13 +7,18 @@
 // s’arrête. Et chaque mot posé sur le bois se lit, mesuré au pixel peint, à onze tailles (la vérification qu’avait
 // tests/accueil-rue.spec.mjs, partie le même soir avec sa rue), sous les couleurs de n’importe quel club ; deux photos légères.
 import { test, expect } from '@playwright/test';
-import { statSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { CAS, servirLAccueil } from './outils/accueils-fixes.mjs';
+import { mesurerLEncre } from './outils/encre-du-carton.mjs';
 import { racine } from './outils/environnement.mjs';
 import { mesurerAuPixel } from './outils/pixels-peints.mjs';
 
 const [TROIS, UN] = CAS;
+const MARQUE = JSON.parse(readFileSync(path.join(racine, 'marque.json'), 'utf8'));
+// La phrase de la marque sur son sous-bock : trois lignes en grand, la dernière le long du bord (marque.json, « sousBock »).
+const PHRASE_DU_CARTON = '.galet--marque :is(.sb__mot, .sb__place)';
+const opacites = (p) => p.locator(PHRASE_DU_CARTON).evaluateAll((l) => l.map((t) => getComputedStyle(t).opacity));
 const ouvrir = async (page, cas, { largeur = 390, hauteur = 844, reduit = true, instant } = {}) => {
   if (reduit) await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: largeur, height: hauteur });
@@ -153,10 +158,9 @@ test.describe('le sous-bock du soir', () => {
   });
 
   test('le match fini, aucun match annoncé, ou sans script : le sous-bock de la marque seul, avec sa phrase, comme sur l’image de partage', async ({ page, browser }) => {
-    const PHRASE = ['Ton match.', 'Ton bar.', 'Ce soir.'];
     const marque = async (p) => {
-      expect(await p.locator('.galet--marque .sb__mot').allTextContents()).toEqual(PHRASE);
-      expect(await p.locator('.galet--marque .sb__mot').evaluateAll((l) => l.map((t) => getComputedStyle(t).opacity))).toEqual(['1', '1', '1']);
+      expect(await p.locator(PHRASE_DU_CARTON).allTextContents()).toEqual(MARQUE.sousBock);
+      expect(await opacites(p)).toEqual(['1', '1', '1', '1']);
       await expect(p.locator('[data-sb-soir]')).toBeHidden();
     };
     await ouvrir(page, TROIS, { instant: TROIS.maintenant + 3 * 86_400_000 });
@@ -169,6 +173,26 @@ test.describe('le sous-bock du soir', () => {
     await contexte.close();
   });
 
+  test.describe('la phrase sur le sous-bock de la marque', () => {
+    test.use({ deviceScaleFactor: 3 });
+    for (const [largeur, hauteur] of [[320, 568], [390, 664], [390, 844], [1280, 800]]) {
+      test(`à ${largeur} × ${hauteur} : aucune lettre n’en touche une autre ni le liseré, et la dernière ligne se lit`, async ({ page }) => {
+        await ouvrir(page, TROIS, { largeur, hauteur, instant: TROIS.maintenant + 3 * 86_400_000 });
+        const { rayons, ecarts } = await mesurerLEncre(page, {
+          carton: '.galet--marque .encre',
+          lignes: { nom: '.galet--marque .sb__bord', un: '.galet--marque .sb__mot >> nth=0', deux: '.galet--marque .sb__mot >> nth=1', trois: '.galet--marque .sb__mot >> nth=2', bord: '.galet--marque .sb__place' },
+        });
+        for (const [ligne, rayon] of Object.entries(rayons)) expect(rayon, `« ${ligne} » en deçà du liseré`).toBeLessThan(90.5);
+        for (const [paire, ecart] of Object.entries(ecarts)) expect(ecart, `l’air entre ${paire}`).toBeGreaterThan(2.5);
+        const corps = await page.evaluate(() => {
+          const encre = document.querySelector('.galet--marque .encre');
+          return parseFloat(getComputedStyle(encre.querySelector('.sb__place')).fontSize) * (encre.clientWidth / 200);
+        });
+        expect(corps, 'le corps de la ligne du bord, sur le plus petit écran compris').toBeGreaterThanOrEqual(13.5);
+      });
+    }
+  });
+
   test('il tombe une fois, pousse celui de la marque, puis ne bouge plus seul ; « Réduire les animations » : il est posé d’emblée', async ({ page }) => {
     await ouvrir(page, TROIS, { reduit: false });
     const soir = page.locator('[data-sb-soir]');
@@ -177,7 +201,7 @@ test.describe('le sous-bock du soir', () => {
     await page.waitForTimeout(400);
     expect(await page.evaluate(() => document.querySelector('.pile').getAnimations({ subtree: true }).filter((a) => a.timeline === document.timeline).length)).toBe(0);
     // Celui de la marque a glissé d’un côté : ses mots ne se lisent plus à moitié.
-    expect(await page.locator('.galet--marque .sb__mot').evaluateAll((l) => l.map((t) => getComputedStyle(t).opacity))).toEqual(['0', '0', '0']);
+    expect(await opacites(page)).toEqual(['0', '0', '0', '0']);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.reload();
     await expect(soir).toBeVisible();

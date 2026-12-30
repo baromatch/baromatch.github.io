@@ -211,7 +211,9 @@ test.describe('le contraste de chaque texte, la nuit comme le jour, mesuré', ()
       await ouvrir(onglet, leType('/ce-soir/'), largeur);
       await onglet.evaluate(() => { const f = new CSSStyleSheet(); f.replaceSync('main > .feuille, .nappe, .pied { display: none !important; }'); document.adoptedStyleSheets = [...document.adoptedStyleSheets, f]; });
       for (const slug of ['villarreal-cf', 'borussia-dortmund', 'angers-sco']) {
-        await onglet.evaluate((svg) => { document.querySelector('.scene__ecrans').outerHTML = svg; }, lumiere({ slug }));
+        // Elle prend la place de celle du match ouvert, avec sa classe : soir.css n’allume que celle-là.
+        await onglet.evaluate((svg) => { const avant = document.querySelector('.scene__ecrans'); const classe = avant.getAttribute('class'); avant.outerHTML = svg; document.querySelector('.scene__ecrans').setAttribute('class', classe); }, lumiere({ slug }));
+        await expect(onglet.locator('.scene__ecrans').first(), 'la lumière du club est allumée').toHaveCSS('opacity', '1');
         const peintes = await mesurerAuPixel(onglet, NUIT, { grandTexte: 'à l’encre' });
         expect(peintes.filter((l) => /regarder|le match ce soir|La semaine/.test(l.quoi)).length, 'le titre et le menu sont mesurés').toBeGreaterThanOrEqual(3);
         expect(lignesTropFaibles(peintes, SEUIL), slug).toEqual([]);

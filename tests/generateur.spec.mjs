@@ -842,7 +842,7 @@ test.describe('les pages', () => {
       // mène à la liste d’attente de la page.
       const premierEcran = dit(sceneDe(p));
       if (p.type === 'match') expect(premierEcran, p.chemin).toContain(`${t.titreMatch}.`);
-      else if (p.type === 'ce-soir') expect(premierEcran, p.chemin).toContain(contenu.textes.ceSoir.scene.aucunBar);
+      else if (p.type === 'ce-soir') expect(premierEcran, p.chemin).toContain(contenu.textes.ceSoir.scene.aucunIci);
       else if (p.type === 'semaine') expect(premierEcran, p.chemin).not.toMatch(/diffus|annonc|où les voir/);
       // Un club et une compétition mènent à l’aide de leur page (au-comptoir.mjs), au lieu de redire qu’il n’y a pas de bar.
       else if (['club', 'competition'].includes(p.type) && !premierEcran.includes(RIEN_AU_PROGRAMME)) expect(sceneDe(p), p.chemin).toMatch(/<p class="scene__fait"><a href="#titre-ou">Comment trouver un bar pour (?:ces matchs|ce match)<\/a><\/p>/);

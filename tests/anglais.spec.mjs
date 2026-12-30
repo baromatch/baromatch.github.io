@@ -696,11 +696,11 @@ test.describe('les textes en anglais', () => {
     const cles = (texte, avant = '') => Object.entries(texte).filter(([cle]) => !cle.startsWith('_') && cle !== 'nomsEntiers').flatMap(([cle, valeur]) => (valeur && typeof valeur === 'object' && !Array.isArray(valeur) ? cles(valeur, `${avant}${cle}.`) : [`${avant}${cle}`]));
     const [fr, en] = [cles(TEXTES_SUIVRE.journee), cles(textes.competition.journee)];
     // Ce que l’une dit et l’autre non : la reprise d’un championnat après sa trêve, le jour du relevé et la page de Paris, arrondissement par
-    // arrondissement ; l’heure du Royaume-Uni un jour de match, et la règle anglaise du samedi 15 h. Et les mots du titre, au-dessus du nom en français,
+    // arrondissement ; le titre et la description d’une page sans match à venir ; l’heure du Royaume-Uni un jour de match, et la règle anglaise du samedi 15 h. Et les mots du titre, au-dessus du nom en français,
     // dessous en anglais. Et tout ce qui dit un tour de coupe, ou une liste à qui il manque des matchs de ce tour : la Coupe de France n’a pas de page
     // en anglais.
     const duneCoupe = ['coupe.lien', 'titres.tour.weekEnd', 'titres.tour.semaine', 'titres.tour.prochains', 'titres.tour.un', 'descriptions.tour', 'surTous', 'deNotreListe', 'tourIncomplet', 'clubs.amateurs'];
-    expect(fr.filter((cle) => !en.includes(cle) && !duneCoupe.includes(cle))).toEqual(['devant.reprise', 'devant.prochains', 'devant.un', 'aJour', 'titre.reprise', 'descriptions.reprise', 'ou.parArrondissement']);
+    expect(fr.filter((cle) => !en.includes(cle) && !duneCoupe.includes(cle))).toEqual(['devant.reprise', 'devant.prochains', 'devant.un', 'aJour', 'attendu.titre', 'attendu.description', 'titre.reprise', 'descriptions.reprise', 'ou.parArrondissement']);
     expect(duneCoupe.filter((cle) => !fr.includes(cle) || en.includes(cle))).toEqual([]);
     expect(en.filter((cle) => !fr.includes(cle))).toEqual(['moment.reprise', 'moment.prochains', 'moment.un', 'heureDIci', 'ou.regle', 'ou.regleSuite']);
     expect(Object.keys(textes.selection).sort()).toEqual(['Ligue Conférence', 'Ligue Europa', 'Ligue des champions', 'Premier League']);

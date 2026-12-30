@@ -116,6 +116,14 @@ export const leTour = (tours, matchs) => {
   return tour && (siens.length === tour.matchs || (siens.length < tour.matchs && !CHAMPIONNATS.has(siens[0].competition))) ? tour : null;
 };
 
+// Les tours que la liste n’a pas encore : ni joués, ni avec un match chez elle, dans les deux mois. Ce que dit la page d’une compétition qui n’a
+// plus un match à venir (la Liga le 12 janvier 2027) : « 20e journée : du vendredi 15 au lundi 18 janvier », et non « Pas de match ».
+const DEUX_MOIS = 60;
+export const lesToursAttendus = (tours, matchs, maintenant) => {
+  const aujourdhui = jourDeParis(maintenant);
+  return tours.filter(({ du, au }) => au >= aujourdhui && du <= plus(aujourdhui, DEUX_MOIS) && !matchs.some((m) => jourDuMatch(m) >= du && jourDuMatch(m) <= au));
+};
+
 // Un championnat après une vraie trêve, jusqu’à son premier match : deux week-ends sans match au moins, donc plus de dix-sept jours entre son
 // dernier match et le prochain (d’un vendredi au lundi de la semaine d’après la suivante, il n’en manque qu’un). Un seul week-end laissé à une
 // coupe n’est pas une trêve : la page dit alors « Les prochains matchs ». Aucun match joué dans les données : une saison qui commence, quand le
@@ -206,6 +214,15 @@ export const lesDates = (matchs, langue = 'fr') => {
   const court = mois(debut) === mois(fin) ? debut.split(' ').slice(0, -1).join(' ') : debut;
   const { du, au, et } = LIENS[langue];
   return jours.length === 2 ? `${court}${et}${fin}` : `${du}${court}${au}${fin}`;
+};
+// Les dates d’un tour (suivre.json). weekEnd : l’organisateur n’en a fixé que le week-end ; ses matchs vont peut-être du vendredi au lundi.
+const LE_WEEK_END = { fr: ['le week-end des ', ' et '], en: ['the weekend of ', ' and '] };
+export const datesDuTour = ({ du, au, weekEnd = false }, langue = 'fr') => {
+  const jours = Array.from({ length: joursEntre(midi(du), midi(au)) + 1 }, (_, i) => plus(du, i));
+  if (!weekEnd) return lesDates(jours.map((jour) => ({ debut: midi(jour) })), langue);
+  const [samedi, dimanche] = jours.filter((jour) => rangDansLaSemaine(jour) > 4).map((jour) => VOIX[langue].jour(midi(jour)).split(' ').slice(1));
+  const [avant, et] = LE_WEEK_END[langue];
+  return `${avant}${samedi[1] === dimanche[1] ? samedi[0] : samedi.join(' ')}${et}${dimanche.join(' ')}`;
 };
 
 // ---------- Les horaires, en mots ----------

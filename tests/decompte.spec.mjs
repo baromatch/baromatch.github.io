@@ -1,4 +1,4 @@
-// Le temps qui reste avant le coup d’envoi (decompte.js) : sur un sous-bock (un match, « Ce soir », un club, une compétition, en français et
+// Le temps qui reste avant le coup d’envoi (decompte.js) : sur un sous-bock (un match, un club, une compétition, en français et
 // en anglais) : « Coup d’envoi dans 4 j 23 h », « Kick-off in 4 d 23 h ». Écrit à l’ouverture de la page, une fois par minute au plus ; sans script, avec une
 // horloge fausse, ou un coup d’envoi passé ou illisible : ce que la page disait déjà (un jour, une heure), jamais une ligne fausse.
 // Pendant le match, le sous-bock d’un match dit « Commencé à 20:45 ». Un seul petit fichier du site (la politique de sécurité n’admet
@@ -20,7 +20,7 @@ const MATCH = '/matchs/psg-ol-2026-10-25/';
 // page d’une compétition où elle remplace le sous-bock (enLigne).
 const COMPETITION = '/matchs/competition/ligue-1/';
 const COMPETITION_EN_ANGLAIS = '/en/champions-league/';
-const PAGES = [MATCH, '/ce-soir/', '/matchs/club/psg/', '/regarder-le-match/paris/11e/', COMPETITION, COMPETITION_EN_ANGLAIS];
+const PAGES = [MATCH, '/matchs/club/psg/', '/regarder-le-match/paris/11e/', COMPETITION, COMPETITION_EN_ANGLAIS];
 // Ce que le sous-bock dit dans la langue de la page : son jour sans script, le mot devant lui, la phrase et les chiffres à 2 h 18.
 const MOTS = (chemin) => (chemin === COMPETITION_EN_ANGLAIS
   ? { jour: /^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d+ [A-Z][a-z]{2}$/, dans: /^in$/, debut: 'Kick-off in', phrase: `Kick-off in 2${NB}h${NB}18${NB}min`, chiffres: '2|h|18|min' }
@@ -30,7 +30,8 @@ const enLigne = (html) => {
   expect(ligne).not.toBe(html);
   return ligne;
 };
-const SANS_LIGNE = ['/matchs/', '/regarder-le-match/paris/', '/agenda/'];
+// « Ce soir » n’en a plus depuis le 30 décembre 2026 : l’affiche y change au doigt, avec son heure (tests/ce-soir-a-toucher.spec.mjs).
+const SANS_LIGNE = ['/ce-soir/', '/matchs/', '/regarder-le-match/paris/', '/agenda/'];
 const MINUTE = 60_000;
 
 let dossier;
@@ -76,7 +77,7 @@ test('le fichier : un seul petit fichier du site, aucune minuterie sans fin, auc
   expect(script).not.toMatch(/setInterval|requestAnimationFrame|fetch\(|XMLHttpRequest|https?:|eval\(|innerHTML/);
 });
 
-test('les pages : un seul temps qui reste, sur le bon coup d’envoi, et son script, sur un match, « Ce soir », un club, un arrondissement et une compétition ; nulle part ailleurs', () => {
+test('les pages : un seul temps qui reste, sur le bon coup d’envoi, et son script, sur un match, un club, un arrondissement et une compétition ; nulle part ailleurs', () => {
   for (const chemin of PAGES) {
     const html = lire(chemin);
     expect(html.match(/data-decompte="/g), chemin).toHaveLength(1);

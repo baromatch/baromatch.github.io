@@ -31,7 +31,7 @@
     .scene--match .scene__fixe:has(.chez) { --mots: 429px; min-height: max(100svh - var(--peche), min(93.5vw + var(--mots), 100svh + var(--sous, 36px))); }
     .scene--match .scene__fixe:has(.chez__bar + .chez__bar) { --mots: 500px; }
     .scene--match:has(.chez) .plateau { flex: 1 0 160px; max-height: calc(93.5vw + 14px); container-type: size; }
-    .scene--match:has(.chez) .plateau > * { --p: calc(100cqh / 1.14); }
+    .scene--match:has(.chez) .plateau > :where(.belle, .plateau__sb) { --p: calc(100cqh / 1.14); }
     .scene--match:has(.chez) .plateau__sb { --sb: min(33vw, 150px, 0.82 * var(--p)); }
   }
   @media screen and (max-width: 359.98px) { .scene--match .scene__fixe:has(.chez) { --sous: 108px; } }

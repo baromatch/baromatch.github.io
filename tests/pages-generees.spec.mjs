@@ -13,14 +13,14 @@ import path from 'node:path';
 import { violationsAxe } from './outils/axe.mjs';
 import { demarrerServeur } from './outils/serveur.mjs';
 import { racine } from './outils/environnement.mjs';
-import { CAPTURE, MAINTENANT_DE_LA_CAPTURE, construireLeSiteDExemple } from './outils/site-genere.mjs';
+import { CAPTURE, MAINTENANT_DE_LA_CAPTURE, MAINTENANT_DU_SCENARIO, construireLeSiteDExemple } from './outils/site-genere.mjs';
 import { chargerLeContenu } from '../generateur/contenu.mjs';
 import { lireLeCadre } from '../generateur/cadre.mjs';
 import { mesureDuSite } from '../generateur/mesure.mjs';
 import { pageDeRepli } from '../generateur/refus.mjs';
 
-// partage : la page a le bloc « Partager » (et son script, /partage.js). « Ce soir » ne dit pas de places ici (l’appli
-// est fermée dans le scénario), donc ne charge pas places.js : tests/ce-soir.spec.mjs le suit dans le navigateur.
+// partage : la page a le bloc « Partager » (et son script, /partage.js). soir : la page d’un soir, lue ce soir-là ; places.js y écrit
+// ensuite « Commencé », puis « Joué » (tests/ce-soir.spec.mjs le suit dans le navigateur).
 const PAGES = [
   { chemin: '/regarder-le-match/paris/', nom: 'ville avec des bars', partage: true },
   { chemin: '/matchs/psg-ol-2026-10-25/', nom: 'match avec des bars', partage: true },
@@ -32,7 +32,7 @@ const PAGES = [
   { chemin: '/matchs/club/le-havre/', nom: 'club hors de la liste, avec des bars' },
   { chemin: '/regarder-le-match/', nom: 'villes' },
   { chemin: '/matchs/page-neutre/', nom: 'page neutre' },
-  { chemin: '/ce-soir/', nom: 'ce soir', partage: true },
+  { chemin: '/ce-soir/', nom: 'ce soir', partage: true, soir: MAINTENANT_DU_SCENARIO },
   { chemin: '/agenda/', nom: 'agenda' },
   { chemin: '/matchs/affiche/', nom: 'affiche de la semaine', partage: true, imprimer: true },
   { chemin: '/bar/le-zinc-des-amis-paris-11/affiche/', nom: 'affiche d’un bar' },
@@ -132,6 +132,7 @@ for (const page of PAGES) {
         const onglet = await contexte.newPage();
         onglet.on('request', (requete) => { if (requete.resourceType() === 'script') scripts.push(requete.url()); });
         onglet.on('console', (message) => { if (/Content Security Policy/i.test(message.text())) refus.push(message.text()); });
+        if (avecScript && page.soir) await onglet.clock.setFixedTime(page.soir);
         await onglet.goto(`${serveur.adresse}${page.chemin}`);
         // Le bloc « Partager » est le seul que JavaScript change (tests/partage.spec.mjs le suit avec et sans).
         expect(await onglet.locator('.partage').count()).toBe(page.partage ? 1 : 0);
@@ -158,7 +159,7 @@ for (const page of PAGES) {
       expect(sans).toEqual(avec);
       expect(sans.titre.length).toBeGreaterThan(0);
       // Et /mesure.js, si marque.json active la mesure d’audience (hors de baromatch.fr, elle ne compte rien).
-      expect(scripts).toEqual([...(page.partage ? [`${serveur.adresse}/partage.js`] : []), ...(avec.decompte ? [`${serveur.adresse}/decompte.js`] : []), ...(impression ? [`${serveur.adresse}/imprimer.js`] : []), ...(mesureDuSite().active ? [`${serveur.adresse}/mesure.js`] : [])]);
+      expect(scripts).toEqual([...(page.partage ? [`${serveur.adresse}/partage.js`] : []), ...(page.soir ? [`${serveur.adresse}/places.js`] : []), ...(avec.decompte ? [`${serveur.adresse}/decompte.js`] : []), ...(impression ? [`${serveur.adresse}/imprimer.js`] : []), ...(mesureDuSite().active ? [`${serveur.adresse}/mesure.js`] : [])]);
       expect(refus).toEqual([]);
     });
 

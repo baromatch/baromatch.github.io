@@ -10,7 +10,9 @@
 // - rien aujourd’hui : « Rien au programme. Le prochain : », et pas « Non. » : la liste de l’appli n’a pas les amicaux, et un match officiel
 //   peut y manquer. Le soir où il se joue, « Non » serait faux ;
 // - un championnat pendant sa trêve (journee.mjs, apresUneTreve) : « Pas avant la reprise : » ;
-// - aucun match connu : la question seule, et la page répond « Pas de match au programme de Baromatch pour l’instant. ».
+// - aucun match à venir dans la liste, mais un tour annoncé (journee.mjs, lesToursAttendus) : « Rien au programme. », puis la page donne ses jours,
+//   « Barrages aller : jeudi 18 février. » (« attendu ») ;
+// - ni match ni tour : la question seule, et la page répond « Pas de match au programme de Baromatch pour l’instant. ».
 // Jamais un nombre de matchs : d’une coupe d’Europe, le programme de Baromatch ne connaît parfois que ceux des clubs français.
 // En anglais aussi, sur la page d’une compétition (en.json, « competition ») : « Is there a Premier League match tonight? Nothing on. »
 import { heureDuJour, jourDeParis } from './heure.mjs';
@@ -28,9 +30,10 @@ const remplir = (texte, valeurs) => texte.replace(/\{(\w+)\}/g, (_, cle) => vale
 
 // matchs : tous ceux du club ou de la compétition dans les données, joués, reportés et à venir ; prochain : le premier qui n’a pas commencé,
 // celui que la page montre (null : il n’y en a plus) ; sujet : { club: « Le PSG » } ou { competition: « Ligue 1 » } ; t : les textes de
-// suivre.json. Rend la question ; la réponse, vraie aujourd’hui seulement (suivre.mjs la garde hors de l’extrait d’un moteur) ; la suite,
-// « Le prochain : », qui mène au match écrit dessous ; aujourdhui : la réponse parle d’un match du jour (à venir, qui se joue, joué, reporté).
-export const questionDuSoir = ({ matchs, prochain, maintenant, sujet, t, langue = 'fr' }) => {
+// suivre.json ; attendu : sans prochain match, la page donne les jours d’un tour à venir. Rend la question ; la réponse, vraie aujourd’hui
+// seulement (suivre.mjs la garde hors de l’extrait d’un moteur) ; la suite, « Le prochain : », qui mène au match écrit dessous ; aujourdhui : la
+// réponse parle d’un match du jour (à venir, qui se joue, joué, reporté).
+export const questionDuSoir = ({ matchs, prochain, maintenant, sujet, t, attendu = false, langue = 'fr' }) => {
   const voix = VOIX[langue];
   const dits = t.ceSoir;
   const aujourdhui = (m) => jourDeParis(m.debut) === jourDeParis(maintenant);
@@ -57,5 +60,5 @@ export const questionDuSoir = ({ matchs, prochain, maintenant, sujet, t, langue 
   const horsJeu = ceux((m) => aujourdhui(m) && m.statut);
   if (horsJeu.length) return dire(horsJeu[0], horsJeu.length > 1 ? dits.horsJeu : dits[horsJeu[0].statut]);
   if (sujet.competition && apresUneTreve(matchs, prochain, maintenant)) return dire(null, dits.treve, '');
-  return dire(null, prochain ? dits.rien : '');
+  return dire(null, prochain || attendu ? dits.rien : '');
 };

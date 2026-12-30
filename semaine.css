@@ -10,6 +10,14 @@
 .p-semaine .scene__phrase { grid-column: 1 / -1; }
 .semaine__reponse { margin-top: 8px; margin-bottom: 0; font-size: 1.0625rem; font-weight: 500; line-height: 1.36; text-wrap: pretty; }
 .semaine__reponse b { display: inline-block; }
+/* Au téléphone, chaque match commence sa ligne : les mêmes lignes dans la police de secours et dans la vraie (tests/police.spec.mjs) */
+@media (max-width: 599.98px) {
+  .semaine__reponse { text-wrap: wrap; }
+  .semaine__reponse b { display: inline; }
+  .semaine__reponse b::before { content: "\A"; white-space: pre; }
+}
+@media (min-width: 360px) and (max-width: 599.98px) { .semaine__reponse { font-stretch: 88%; } }
+@media (min-width: 360px) and (max-width: 389.98px) { .semaine__reponse { font-size: 1rem; letter-spacing: -0.01em; } }
 .scene__second { display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; color: inherit; font-weight: 700; font-stretch: 90%; line-height: 1.2; text-underline-offset: 5px; }
 .p-semaine .scene__fixe { padding-bottom: 20px; }
 @media (min-width: 600px) {

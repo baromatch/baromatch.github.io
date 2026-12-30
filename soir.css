@@ -285,3 +285,5 @@
 .rien { display: block; }
 /* Le plus petit téléphone : le bouton d’abord, entier sans défiler. */
 @media (max-width: 359.98px) { .scene__phrase:has(.rien) { order: 1; } }
+/* La note tient sur une ligne avec la vraie police : avec celle de secours aussi, et rien ne bouge quand la vraie arrive (tests/police.spec.mjs) */
+@media (min-width: 72.5em) { .p-soir .scene .scene__mots > .regarder-note { white-space: nowrap; } }

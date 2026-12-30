@@ -821,18 +821,16 @@ footer.pied{ padding-top: 16px; padding-bottom: 40px; }
 .pied__signe{ display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
 .pied__sb{ --sb: 7.5rem; display: grid; place-items: center; flex: none; margin-left: max(0px, calc(var(--sb) * 0.1 - var(--gouttiere))); transform: rotate(-6deg); }
 .pied__sb > *{ grid-area: 1 / 1; }
-/* Le sous-bock du pied est la photo du carton (img/carton, comme sur les scènes) ; le dessin n’y imprime que ses mots et son
-   liseré. La face de la photo a 83,4 % de sa largeur, son centre à 50 % et 43,8 % ; la photo reste droite sous le texte penché :
-   sa lumière vient d’en haut. Sans la photo, le carton dessiné (son papier) est toujours dessous. */
+/* La photo du carton (img/carton), où le dessin n’imprime que ses mots et son liseré. Sa face : 83,4 % de large, centrée à 50 % et
+   43,8 % ; elle reste droite sous le texte penché (la lumière vient d’en haut). Sans elle, le carton dessiné est dessous. */
 .pied__sb .sb__carton{ overflow: visible; box-shadow: none; }
 .pied__sb .sb__carton::after{ content: none; }
 .sb__photo{ position: absolute; left: 50%; top: 50%; width: 119.9%; height: auto; max-width: none; transform: translate(-50%, -43.8%) rotate(6deg); transform-origin: 50% 43.8%; }
 .pied__sb .sb__dessin{ position: relative; mix-blend-mode: multiply; }
 .pied__sb .sb__dessin > :is(path, circle:first-of-type){ opacity: 0; }
-/* La phrase, aux mesures du carton (sous-bock.mjs, IMPRESSION : 200 de large) : trois lignes en grand, puis celle qui suit le bord
-   (le svg). La première règle, seule, est celle d’une page que le robot n’a pas encore refaite : trois lignes, sans svg. */
-.pied .pied__slogan{ position: relative; z-index: 1; margin: 0; color: #14151F; font-size: calc(var(--sb) * 0.125); font-weight: 800; line-height: 1.12; letter-spacing: -0.02em; text-align: center; }
-.pied .pied__slogan:has(svg){ width: var(--sb); height: var(--sb); padding-top: calc(var(--sb) * 0.199); font-size: calc(var(--sb) * 0.1925); font-stretch: 88%; font-variation-settings: "opsz" 96; line-height: 0.9091; letter-spacing: -0.022em; }
+/* La phrase, aux mesures du carton (sous-bock.mjs, IMPRESSION). Sans svg : une page que le robot n’a pas encore refaite. */
+.pied .pied__slogan{ position: relative; z-index: 1; margin: 0; color: #14151F; font-size: calc(var(--sb) * 0.125); font-weight: 800; line-height: 1.12; letter-spacing: -0.022em; text-align: center; }
+.pied .pied__slogan:has(svg){ width: var(--sb); height: var(--sb); padding-top: calc(var(--sb) * 0.199); font-size: calc(var(--sb) * 0.1925); font-stretch: 88%; font-variation-settings: "opsz" 96; line-height: 0.9091; }
 .pied__slogan span{ display: block; white-space: nowrap; }
 .pied__slogan svg{ position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: currentColor; font-size: 23.5px; letter-spacing: 0.01em; }
 .pied .pied__etat{ margin: 0; }

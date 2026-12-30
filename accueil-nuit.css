@@ -306,8 +306,8 @@ body > .pied { position: relative; z-index: 2; }
   .ligne { margin-top: 8px; font-size: 0.875rem; }
 }
 
-/* Texte agrandi : la question sur toute la largeur, « Ici. » plus petit, à droite. Le carton garde 116 px, de quoi lire son bord : ce
-   qu’il prend de plus que son mot (--plus), il le prend au-dessus, et le mot se décale pour que sa photo reste dans l’écran. */
+/* Texte agrandi : la question sur toute la largeur, « Ici. » plus petit, à droite. Le carton garde 116 px, de quoi lire son bord ;
+   ce qu’il a de plus que son mot (--plus) passe au-dessus. */
 html.grand .ici { --f: 44vw; --d: max(var(--f) * 0.63, 116px); --plus: calc(var(--d) - var(--f) * 0.63); }
 html.grand .ici__titre { --x: calc(100vw - 2 * var(--marge) - var(--f) * 1.132 - var(--plus) * 0.3); height: auto; }
 html.grand .ici__titre h1 { grid-template-rows: auto calc(var(--f) * 1.245); }

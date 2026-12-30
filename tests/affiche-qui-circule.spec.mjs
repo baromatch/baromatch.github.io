@@ -76,18 +76,39 @@ test('les deux autres affiches n’ont pas le bloc « Partager » ; imprimée, l
   await expect(onglet.locator('.affiche')).toBeVisible();
 });
 
-test('sur le bois, chaque mot du bloc se lit, et chaque geste a 44 px', async ({ page: onglet }) => {
+test('sur le bois, chaque mot du bloc se lit, même ce qu’il répond, et chaque geste a 44 px', async ({ page: onglet }) => {
+  await onglet.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => { if (window.refuser) throw new Error('non'); } } });
+  });
+  // Le bois est sombre : une encre claire (au moins 170 sur 255 par couleur, et presque pleine).
+  const claire = async (mot, quoi) => {
+    const [r, v, b, force = 1] = await mot.evaluate((el) => getComputedStyle(el).color.match(/\d+(\.\d+)?/g).map(Number));
+    expect(Math.min(r, v, b) * force, quoi).toBeGreaterThanOrEqual(170);
+  };
+  const gestes = onglet.locator('.partage :is(a, button):visible');
+  const statut = onglet.locator('.partage__statut');
+  const tenir = async (quoi, combien) => {
+    expect(await gestes.count(), quoi).toBe(combien);
+    for (const geste of await gestes.all()) {
+      expect((await geste.boundingBox()).height, quoi).toBeGreaterThanOrEqual(44);
+      await claire(geste, quoi);
+    }
+    expect(await onglet.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), quoi).toBeLessThanOrEqual(0);
+  };
   for (const largeur of [320, 390, 1280]) {
     await onglet.setViewportSize({ width: largeur, height: 844 });
     await ouvrir(onglet);
-    const gestes = onglet.locator('.partage :is(a, button):visible');
-    expect(await gestes.count()).toBeGreaterThanOrEqual(2);
-    for (const geste of await gestes.all()) {
-      expect((await geste.boundingBox()).height).toBeGreaterThanOrEqual(44);
-      // Le bois est sombre : une encre claire (au moins 170 sur 255 par couleur).
-      const encre = await geste.evaluate((el) => getComputedStyle(el).color.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number));
-      expect(Math.min(...encre), `${largeur} px`).toBeGreaterThanOrEqual(170);
-    }
-    expect(await onglet.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    await tenir(`${largeur} px`, 2);
+    const copier = onglet.locator('.partage__copier');
+    await copier.click();
+    await expect(statut).toHaveText('Lien copié.');
+    await claire(statut, `${largeur} px, copié`);
+    // Le navigateur refuse : l’adresse se montre, à prendre à la main, et la phrase le dit.
+    await onglet.evaluate(() => { window.refuser = true; });
+    await copier.click();
+    await expect(onglet.locator('.partage__lien')).toBeVisible();
+    await expect(statut).not.toHaveText('Lien copié.');
+    await claire(statut, `${largeur} px, refusé`);
+    await tenir(`${largeur} px, refusé`, 3);
   }
 });

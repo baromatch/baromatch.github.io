@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1ue0094qxcbyad4dmbb@baromatch.fr
+DTSTAMP:20261230T195453Z
+SEQUENCE:0
+DTSTART:20270113T193000Z
+DTEND:20270113T213000Z
+SUMMARY:Bayern – Leverkusen
+DESCRIPTION:Bundesliga · FC Bayern München – Bayer 04 Leverkusen\nCoup 
+ d’envoi mercredi 13 janvier à 20:30\, heure de Paris.\nLa page du match
+  : https://baromatch.fr/matchs/bayern-leverkusen-2027-01-13/
+URL:https://baromatch.fr/matchs/bayern-leverkusen-2027-01-13/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

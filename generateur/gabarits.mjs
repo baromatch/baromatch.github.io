@@ -4,8 +4,10 @@
 // partage.js, qui l’enrichit sans rien changer au reste ; la page « Ce soir », quand elle dit des places, charge
 // places.js, qui remplace leur nombre par une phrase sans nombre une fois la page périmée ; et la mesure d’audience,
 // quand marque.json l’active, charge /mesure.js (mesure.mjs). Chaque texte venu des données est échappé.
+import { readFileSync } from 'node:fs';
 import { listeDAttenteDeParis } from './attente.mjs';
 import { cibleDeLAction, entete, pageDuGenerateurAvecLAction, pied } from './cadre.mjs';
+import { deDuNom } from './clubs.mjs';
 import { accorder, capitale, echapper as e, insecables } from './texte.mjs';
 import { jourEnLettres, quandEnLettres, heureDeParis, heureDuJour } from './heure.mjs';
 import { adresseDe, ancreDeLaSoiree, blocJsonLd, cheminDuBar, cheminDuMatch, cheminDeLaVille, debutDe, IMAGE } from './jsonld.mjs';
@@ -113,7 +115,8 @@ const LIGNE_DES_INSIGNES = {
   en: 'Club badges are Baromatch creations. Baromatch is not affiliated with any club or competition.',
 };
 export const page = ({ cadre, marque, avecPresse, titre, description, chemin, indexable, jsonld, corps: corpsDeLaPage, image, partage, scripts: ceuxDeLaPage, feuilles: propres, langue = 'fr', textesDuPartage, piece = '' }) => {
-  const corps = PAGE_AVEC_INSIGNES.test(chemin) ? `${corpsDeLaPage}\n<p class="regarder-note regarder-note--insignes">${e(LIGNE_DES_INSIGNES[langue] ?? LIGNE_DES_INSIGNES.fr)}</p>` : corpsDeLaPage;
+  const avecSaSource = `${corpsDeLaPage.replace(SOURCE_DU_METRO, '')}${sourceDuMetro(corpsDeLaPage)}`;
+  const corps = PAGE_AVEC_INSIGNES.test(chemin) ? `${avecSaSource}\n<p class="regarder-note regarder-note--insignes">${e(LIGNE_DES_INSIGNES[langue] ?? LIGNE_DES_INSIGNES.fr)}</p>` : avecSaSource;
   const carton = piece ? `carton p-${piece}` : '';
   const scripts = [...(ceuxDeLaPage ?? []), ...(corps.includes(LIGNE_DU_DECOMPTE_ECRITE) ? [SCRIPT_DU_DECOMPTE] : [])];
   const affiches = / class="belle[" ]/.test(corps);
@@ -275,6 +278,24 @@ export const SCRIPT_DES_PLACES = '<script src="/places.js" defer></script>';
 export const SCRIPT_DU_DECOMPTE = '<script src="/decompte.js" defer></script>';
 export const LIGNE_DU_DECOMPTE_ECRITE = 'data-decompte="';
 
+// Où est un bar, la même main sur chaque page (programme.css) : la station de métro qu’il a confirmée, ses lignes dans leur couleur, la
+// marche. Rien sans station. La licence de ces données demande leur source : data-source la porte jusqu’à la page, qui l’écrit une fois
+// (page, plus bas ; la page du bar l’écrit elle-même). Une ligne que le site ne sait pas colorer s’écrit sans couleur.
+const LIGNES = new Set(['1', '2', '3', '3bis', '4', '5', '6', '7', '7bis', '8', '9', '10', '11', '12', '13', '14']);
+const ligneDeMetro = (l) => `<li${LIGNES.has(l) ? ` class="metro metro--${l}"` : ' class="metro"'}>${/^\d+bis$/.test(l) ? `${l.slice(0, -3)}<small>bis</small>` : e(l)}</li>`;
+export const lesLignes = ({ lignes }, t) => (lignes.length ? `<ul class="metros" aria-label="${e(lignes.length > 1 ? t.lignes : t.ligne)}">${lignes.map(ligneDeMetro).join('')}</ul>` : '');
+// Là où un bar est nommé, l’appli encore fermée : où se gardera la place, et ce que fait le bouton. Rien de plus n’est promis.
+export const taPlace = ({ bar: t }) => `<span>${e(t.taPlace)}</span> <span>${e(t.onTEcrit)}</span>`;
+export const laMarche = ({ minutes }, t) => t.marche.replace('{minutes}', minutes);
+export const leMetro = ({ metro }, { bar: t }) => (metro ? `<div class="au-metro" data-source="${e(metro.source)}"><span class="visuellement-cache">${e(t.metro)} </span>${lesLignes(metro, t)}<span>${e(`${metro.station}, ${laMarche(metro, t)}`)}</span></div>` : '');
+const SOURCE_DU_METRO = / data-source="([^"]*)"/g;
+const sourceDuMetro = (corps) => [...new Set([...corps.matchAll(SOURCE_DU_METRO)].map(([, source]) => source).filter(Boolean))].map((source) => `\n<p class="regarder-note regarder-note--insignes">${source}</p>`).join('');
+// « Avec les supporters du Barça » : la forme de clubs.json, sinon la règle du français ; une sélection garde son nom seul.
+const CLUBS = JSON.parse(readFileSync(new URL('./contenu/clubs.json', import.meta.url), 'utf8'));
+export const leursSupporters = ({ cle, court, slug }, { bar: t }) => (/^nt-/.test(slug ?? '')
+  ? t.coteSupporters.replace('{nom}', court)
+  : t.avecSupporters.replace('{de}', CLUBS[cle]?.de ?? deDuNom(court)));
+
 // La carte d’un bar : son nom (vers sa page), son quartier et son adresse, ce qu’il dit de lui ; sur la page d’un
 // match, l’offre de la soirée ; sur « Ce soir », ses places : une phrase déjà écrite, l’heure où elle cesse d’être
 // vraie (jusqua, en ISO) et la phrase sans nombre qui la remplace alors (sinon), sauf « plus de place », vraie avec son
@@ -282,9 +303,11 @@ export const LIGNE_DU_DECOMPTE_ECRITE = 'data-decompte="';
 export const carteDuBar = (bar, textes, { soiree = null, niveau = 4, places = null, rue = false } = {}) => [
   '<li class="regarder-carte">',
   `      <h${niveau} class="regarder-carte__nom"><a href="${cheminDuBar(bar)}">${e(bar.nom)}</a></h${niveau}>`,
+  bar.metro && `      ${leMetro(bar, textes)}`,
   `      <p class="regarder-carte__lieu">${rue ? '' : `${e(bar.quartier)} · `}${e(bar.adresse)}</p>`,
   places && `      <p class="regarder-carte__places"${places.jusqua ? ` data-jusqua="${e(places.jusqua)}" data-sinon="${e(places.sinon)}"` : ''}>${e(places.phrase)}</p>`,
   atouts(bar, textes) && `      ${atouts(bar, textes)}`,
+  soiree?.supporters && `      <p class="regarder-carte__qui">${e(leursSupporters(soiree.supporters, textes))}</p>`,
   soiree?.offre && `      ${offre(soiree.offre, textes)}`,
   '    </li>',
 ].filter(Boolean).join('\n');

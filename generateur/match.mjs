@@ -9,16 +9,16 @@ import { ancreDuClub, CHEMIN_AGENDA, cheminDuFichierDuMatch, TEXTES as TEXTES_AG
 import { largeurDAffiche } from './ajuster.mjs';
 import { afficheDuMatch } from './deux-encres.mjs';
 import { DUREE_MATCH_MS } from './donnees.mjs';
-import { appelSurPlace, carteDuBar, commentCaMarche, REPERE_DE_L_ENVOI, REPERE_DU_PARTAGE } from './gabarits.mjs';
+import { appelSurPlace, carteDuBar, commentCaMarche, leMetro, leursSupporters, REPERE_DE_L_ENVOI, REPERE_DU_PARTAGE, taPlace } from './gabarits.mjs';
 import { heureDuJour } from './heure.mjs';
 import { clubDuDisque, dessinDe, insigne, TAILLES } from './insigne.mjs';
-import { debutDe } from './jsonld.mjs';
+import { cheminDuBar, debutDe } from './jsonld.mjs';
 import { grandeHeure, VOIX } from './langue.mjs';
 import { villeDuMatch } from './plan-de-carton.mjs';
 import { lienVersLArrondissement } from './quartiers.mjs';
 import { commentEnTrouver, encreDuMatch, feuille, galet, jourEnBloc, lieux, ligneAjustee, lueurDe, lumiere, pageDeLaFeuille, rangDuMatch, rangs, resteSurCarton, scene, sommaire, sousBockPhoto, surLesDeuxPages, titreDeLaVille, VOYAGE } from './scene.mjs';
 import { couleurVive } from './tableau.mjs';
-import { accorder, capitale, echapper as e, enumerer } from './texte.mjs';
+import { accorder, capitale, echapper as e } from './texte.mjs';
 
 export const FEUILLE_DU_MATCH = '/match.css';
 const HEURE_MS = 3_600_000;
@@ -36,15 +36,28 @@ const actionDuJour = ({ appli }) => {
 };
 // Sous l’affiche : le jour et l’heure, une fois ; ce qu’est Baromatch ; la vérité sur les bars de ce match ; puis le bouton, et où en
 // est l’appli. etat : « avenir », « commence », « reporte », « annule », « passe » ou « disparu ». envoi : la page part au groupe d’ici.
-const mots = ({ quand, note = '', verite = '', envoi = false }, { t, action, etatDeLAppli }) => `<div class="scene__mots page">
+// lesBars : les bars qui l’annoncent (chezEux), à la place de la phrase.
+const mots = ({ quand, note = '', lesBars = '', verite = '', envoi = false }, { t, action, etatDeLAppli, textes }) => `<div class="scene__mots page">
 <p class="scene__quand">${quand}</p>${note ? `\n<p class="regarder-note">${note}</p>` : ''}
-<p class="scene__phrase">${e(t.quoi)}</p>${verite ? `\n<p class="scene__verite">${verite}</p>` : ''}
+${lesBars || `<p class="scene__phrase">${e(t.quoi)}</p>`}${verite ? `\n<p class="scene__verite">${verite}</p>` : ''}
 <a class="scene__bouton" href="${e(action)}">${e(action === '%attente%' ? t.prevenir : t.telecharger)}</a>${envoi ? `\n${REPERE_DE_L_ENVOI}` : ''}
-<p class="scene__etat">${etatDeLAppli}</p>
+<p class="scene__etat">${lesBars && action === '%attente%' ? taPlace(textes) : etatDeLAppli}</p>
 </div>`;
 
+// Les bars qui l’annoncent, sur un papier : leur nom, vers leur page, où ils sont, qui ils reçoivent. Deux au plus ; au-delà, un lien vers tous.
+const AU_PREMIER_ECRAN = 2;
+const chezEux = (soirees, textes) => {
+  const suite = soirees.length > AU_PREMIER_ECRAN ? `\n<p class="chez__tous"><a href="#titre-bars">${e(textes.bar.tous.replace('{bars}', accorder(soirees.length, 'bar')))}</a></p>` : '';
+  return `<div class="chez">
+<p class="chez__titre">${e(textes.match.titreBars)}</p>
+<ul>
+${soirees.slice(0, AU_PREMIER_ECRAN).map(({ bar, supporters }) => `<li class="chez__bar"><b class="chez__nom"><a href="${cheminDuBar(bar)}">${e(bar.nom)}</a></b>${leMetro(bar, textes) || `<span class="chez__rue">${e(`${bar.quartier}, ${bar.rue}`)}</span>`}${supporters ? `<span class="chez__qui">${e(leursSupporters(supporters, textes))}</span>` : ''}</li>`).join('\n')}
+</ul>${suite}
+</div>`;
+};
+
 const sceneDeLAffiche = (match, contexte) => {
-  const { etat, promesse, textes, soirees, villes, voix } = contexte;
+  const { etat, promesse, textes, soirees, voix } = contexte;
   const t = textes.match;
   const joue = etat === 'avenir' || etat === 'commence';
   const date = (texte) => `<time datetime="${debutDe(match)}">${e(texte)}</time>`;
@@ -53,7 +66,9 @@ const sceneDeLAffiche = (match, contexte) => {
   const dit = joue
     ? {
       quand: date(commence ? commence.join(' ') : match.heureConfirmee ? `${t.coupDEnvoi} ${jourEtHeure(match, t, voix)}` : capitale(jourEtHeure(match, t, voix))),
-      verite: soirees.length ? `<a href="#titre-bars">${e(contexte.lesBars ?? `${accorder(soirees.length, 'bar')} ${soirees.length > 1 ? t.lAnnoncent : t.lAnnonce}, à ${enumerer(villes)}.`)}</a>` : `${e(`${textes.premiersBars.titreMatch}.`)}${commentEnTrouver(textes)}`,
+      // La page en anglais (contexte.lesBars) garde son compte des bars.
+      lesBars: soirees.length && !contexte.lesBars ? chezEux(contexte.groupes.flatMap((g) => g.quartiers).flatMap((q) => q.elements), textes) : '',
+      verite: soirees.length ? contexte.lesBars && `<a href="#titre-bars">${e(contexte.lesBars)}</a>` : `${e(`${textes.premiersBars.titreMatch}.`)}${commentEnTrouver(textes)}`,
     }
     // Reporté ou annulé : ce qui lui arrive d’abord, puis le jour prévu.
     : { quand: e(t[etat]), note: `${date(`${t.prevuLe} ${jourEtHeure(match, t, voix)}.`)}${soirees.length ? ` ${e(t.statutSuite)}` : ''}` };
@@ -255,7 +270,7 @@ export const corpsDuMatch = (match, recu) => {
   const etat = passe ? 'passe' : !vivant ? 'disparu' : match.statut ?? (match.heureConfirmee && match.debut <= maintenant && match.debut + DUREE_MATCH_MS > maintenant ? 'commence' : 'avenir');
   const suivant = deplace ?? recu.prochains[0];
   const parVille = [...groupes].sort((a, b) => combien(b) - combien(a));
-  const contexte = { ...recu, t, voix, etat, suivant, groupes: parVille, action: actionDuJour(marque), villes: parVille.map((g) => g.ville.nom) };
+  const contexte = { ...recu, t, voix, etat, suivant, groupes: parVille, action: actionDuJour(marque) };
   if (passe || !vivant) {
     const suite = suivant
       ? `<p class="chap__intro">${e(deplace ? t.deplace : t.passeSuite)}</p>\n${rangs([rangDuMatch(suivant, { avecPage: contexte.aUnePage(suivant), suite: contexte.statutDuMatch(suivant), langue })])}`
@@ -273,8 +288,9 @@ ${sommaire([...liens, semaine])}`, recu.liste ? `<div class="chap">\n${recu.list
   const premiere = pageDeLaFeuille(leMatch(match, contexte));
   const renvois = surLesDeuxPages(sommaire(liens));
   const prochains = prochainsMatchs(match, contexte);
+  // Des bars l’annoncent : la page parle d’eux ; ce que fait l’appli un soir de match reste sur les pages qui n’en ont pas encore.
   const corps = soirees.length
-    ? [premiere, avecLesBars(match, contexte), soiree, pageDeLaFeuille(`<div class="chap">\n${recu.liste ?? appelSurPlace(marque, textes, { bars: contexte.donnees.bars, id: 'appli' })}\n</div>`), pageDeLaFeuille(prochains), renvois]
+    ? [premiere, avecLesBars(match, contexte), ...(match.statut || langue !== 'fr' ? [soiree] : []), pageDeLaFeuille(`<div class="chap">\n${recu.liste ?? appelSurPlace(marque, textes, { bars: contexte.donnees.bars, id: 'appli' })}\n</div>`), pageDeLaFeuille(prochains), renvois]
     : [premiere, sansBar(match, contexte), soiree, surLesDeuxPages(prochains), renvois];
   return `${sceneDeLAffiche(match, contexte)}\n${feuille({ fil, corps: corps.join('\n') })}`;
 };

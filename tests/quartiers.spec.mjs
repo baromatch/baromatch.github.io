@@ -84,7 +84,7 @@ test('aujourd’hui, sans aucun bar publié : chaque page le dit, invite, reste 
   });
   const onzieme = pageDe(capture, '/regarder-le-match/paris/11e/');
   const autour = onzieme.contenu.split('id="arrondissements"')[1].split('<ol')[0].replace(/<[^>]+>/g, '').replace(/[\s\u00a0]+/g, ' ');
-  expect(autour).toContain('Le 11e, c’est la Folie-Méricourt, Saint-Ambroise, la Roquette et Sainte-Marguerite. Il touche le 3e, le 4e, le 10e, le 12e, le 19e et le 20e.');
+  expect(autour).toContain('Le 11e, c’est Bastille, Oberkampf, la Roquette et Parmentier. Il touche le 3e, le 4e, le 10e, le 12e, le 19e et le 20e.');
   const lignes = onzieme.contenu.split('id="titre-semaine"')[1].split('</section>')[0].match(/<li><(?:a|span) class="rang /g) ?? [];
   expect(lignes.length).toBeGreaterThan(0);
   expect(lignes.length).toBeLessThanOrEqual(MATCHS_MAX);

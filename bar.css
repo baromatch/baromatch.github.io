@@ -23,14 +23,6 @@
 .bar__ou { display: block; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.98; }
 .bar__ou > .aj { --haut: 2.25rem; display: block; }
 .bar__rue { overflow-wrap: anywhere; }
-.metros { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; padding: 0; list-style: none; }
-.metro { display: flex; align-items: center; justify-content: center; min-width: 1.75rem; height: 1.75rem; border-radius: 1rem; background: var(--blanc-nuit); color: var(--nuit); font-size: 1rem; font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
-.metro small { font-size: 0.625rem; }
-/* Les couleurs des lignes : celles d’Île-de-France Mobilités (référentiel des lignes, lu le 30 décembre 2026). */
-.metro--1 { background: #FFBE00; } .metro--2 { background: #0055C8; } .metro--3 { background: #6E6E00; } .metro--3bis, .metro--13 { background: #82C8E6; }
-.metro--4 { background: #A0006E; } .metro--5 { background: #FF5A00; } .metro--6, .metro--7bis { background: #82DC73; } .metro--7 { background: #FF82B4; }
-.metro--8 { background: #D282BE; } .metro--9 { background: #D2D200; } .metro--10 { background: #DC9600; } .metro--11 { background: #6E491E; }
-.metro--12 { background: #00643C; } .metro--14 { background: #640082; } :is(.metro--2, .metro--3, .metro--4, .metro--11, .metro--12, .metro--14) { color: #FFFFFF; }
 /* Le programme : un papier posé sur la table */
 .p-bar .scene__mots { gap: 10px; padding-top: 0; }
 .prog { container-type: inline-size; box-sizing: border-box; width: 100%; padding: 2px 14px 0; background: var(--papier); color: var(--nuit); }
@@ -133,7 +125,6 @@
   .scene--parti .scene__fixe { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: ". photo" "tete photo" ". photo"; grid-template-rows: 1fr auto 1fr; min-height: calc(100svh - var(--peche)); }
   .scene--parti .devanture { grid-area: photo; align-self: center; justify-self: end; width: min(100%, (100svh - 130px) * 1.3636); margin: 0; }
 }
-@media (forced-colors: active) { .metro { border: 1.5px solid; } }
 @media print { .devanture, .bar__pierre { display: none; } }
 /* La scène commence sous l’en-tête par la règle commune (carton.css, --tete) ; aucun mot d’un titre du papier n’est coupé. */
 .p-bar .chap h2 { font-size: min(clamp(2rem, 9vw, 3.25rem), 13.4vw); }

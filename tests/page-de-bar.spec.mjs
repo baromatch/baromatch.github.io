@@ -74,7 +74,7 @@ test('le premier écran : son nom, sa pièce de carton, sa rue, ses prochains ma
   expect(scene).toContain('<div class="tenue n11">');
   expect(scene.match(/<div class="bar__pierre">[\s\S]*?<\/svg>/)[0]).not.toContain('<a ');
   expect(boutons(p.contenu)).toEqual([['/#attente', 'Me prévenir']]);
-  expect(p.contenu.replace(/\u00A0/g, ' ')).toContain('<p class="scene__etat"><span>On t’écrit quand l’appli ouvre dans ta ville.</span> <span>Gratuite, en test sur iPhone et Android.</span></p>');
+  expect(p.contenu.replace(/\u00A0/g, ' ')).toContain('<p class="scene__etat"><span>Bientôt, tu garderas ta place dans l’appli.</span> <span>On t’écrit quand elle ouvre. C’est gratuit.</span></p>');
   // Plus de vitrine ni d’affiche : rien qui ressemble à une photo du bar.
   expect(p.contenu).not.toMatch(/devanture|\/deux-encres\.css|class="capsule"/);
   expect(controlerLaPage(p)).toEqual([]);
@@ -101,7 +101,7 @@ test('le métro : la station que le bar a confirmée, ses lignes, la marche ; et
 });
 
 test('chaque ligne de métro a sa couleur, et son numéro s’y lit', () => {
-  const css = readFileSync(path.join(racine, 'bar.css'), 'utf8');
+  const css = readFileSync(path.join(racine, 'programme.css'), 'utf8');
   const lum = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0);
   const blanches = css.match(/:is\(([^)]+)\) \{ color: #FFFFFF; \}/)[1];
   for (const l of ['1', '2', '3', '3bis', '4', '5', '6', '7', '7bis', '8', '9', '10', '11', '12', '13', '14']) {

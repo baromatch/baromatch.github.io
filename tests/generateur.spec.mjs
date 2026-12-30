@@ -44,7 +44,7 @@ const PAGES_SUIVIES = [
   ...['ligue-1', 'ligue-des-champions', 'ligue-europa', 'ligue-conference', 'premier-league', 'liga', 'serie-a', 'bundesliga'].map((cle) => `/matchs/competition/${cle}/`),
 ];
 // Les pages de compétition en anglais (anglais.mjs) : la même règle que leurs jumelles.
-const COMPETITIONS_EN_ANGLAIS = ['/en/champions-league/', '/en/premier-league/'];
+const COMPETITIONS_EN_ANGLAIS = ['/en/champions-league/', '/en/premier-league/', '/en/premier-league/pubs-in-paris/'];
 
 // Le titre (h1) d’une page, lu en entier : une page mise en scène l’écrit ligne par ligne, chacune dans son élément.
 const titreDe = (p) => p.contenu.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1].replace(/<[^>]+>/g, '').trim();
@@ -1123,8 +1123,8 @@ test.describe('les pages', () => {
     // Sans aucun bar, seuls restent dans l’index ce qui ne nomme aucun bar et répond avec les vrais matchs : agenda/, les pages des
     // clubs et des compétitions qui ont un match à venir (suivre.mjs), « Ce soir » et la semaine (23 décembre 2026 : leur règle, dans
     // les deux sens, est dans tests/ce-soir.spec.mjs), et la Premier League et la Ligue des champions en anglais (28 décembre 2026 : les
-    // jumelles de leurs pages en français, à la même règle, tests/anglais.spec.mjs). Paris, ses arrondissements, les pages des matchs et le
-    // reste des pages en anglais attendent un vrai bar.
+    // jumelles de leurs pages en français, à la même règle, tests/anglais.spec.mjs), et « in a Paris pub » (tests/coin-en-page.spec.mjs ; en
+    // français, elle attend un vrai bar). Paris, ses arrondissements, les pages des matchs et le reste des pages en anglais aussi.
     expect(capture.pages.filter((p) => p.indexable).map((p) => p.chemin).sort()).toEqual([...PAGES_SUIVIES, ...COMPETITIONS_EN_ANGLAIS, '/agenda/', '/ce-soir/', '/matchs/', '/matchs/pour-ton-site/'].sort());
     // Aucun titre de match ni de ville ne promet de bars, en français comme en anglais, même coupé (des noms longs).
     const sansBar = capture.pages.filter((p) => ['match', 'match-en', 'ville', 'club', 'competition'].includes(p.type));
@@ -1814,10 +1814,10 @@ test.describe('d’un passage à l’autre', () => {
     const etatAvant = lire(sortie, 'regarder-le-match/etat.json');
     // Les pages du scénario : 21 en français (8 matchs, la semaine, 5 villes et leur index, 5 bars, « Ce soir »),
     // la page agenda/, 7 affiches à imprimer (celle de la semaine, une par vrai bar publié, la feuille du patron), 6 pages
-    // en anglais (3 guides, 3 matchs) et 9 pages de compétitions, et « pour ton site » : 45, et les 60 vieux matchs, 105 (51 vieux matchs n’en
+    // en anglais (3 guides, 3 matchs) et 9 pages de compétitions, « pour ton site » et le coin de la rue dans ses deux langues : 47, et les 60 vieux matchs, 107 (51 vieux matchs n’en
     // feraient pas plus de la moitié). Les pages des clubs (13) et des arrondissements (20) ne comptent pas dans le
     // total : elles ne partent qu’après des mois, ou jamais, et feraient passer la perte des matchs sous le seuil.
-    await expect(passer(sortie, '2026-10-23T09:00:00Z')).rejects.toThrow(/supprimerait 60 des 105 pages publiées : rien n’est écrit/);
+    await expect(passer(sortie, '2026-10-23T09:00:00Z')).rejects.toThrow(/supprimerait 60 des 107 pages publiées : rien n’est écrit/);
     expect(lire(sortie, 'regarder-le-match/etat.json')).toBe(etatAvant);
     // Voulu : relancé en le disant, le passage les supprime.
     await passer(sortie, '2026-10-23T09:00:00Z', { accepterLesSuppressions: true });

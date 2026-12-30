@@ -24,6 +24,8 @@
 .coin__rue { position: relative; z-index: 1; margin: -30px 0 -42px; overflow: hidden; }
 .coin__colonne { --fondu: linear-gradient(transparent, #000 11%, #000 80%, transparent 98%); position: relative; isolation: isolate; container-type: inline-size; width: max(100%, 486px); aspect-ratio: 640 / 400; background: #FFFFFF; -webkit-mask-image: var(--fondu); mask-image: var(--fondu); }
 .coin__colonne::after { content: ""; position: absolute; inset: 0; background: url(/img/carton/colonne.webp) 0 0 / 100% 100%; background-image: image-set(url(/img/carton/colonne.avif) type("image/avif"), url(/img/carton/colonne.webp) type("image/webp")); mix-blend-mode: multiply; }
+/* Aucun match annoncé, l’été : la colonne attend ses affiches, et prend la place des mots qui manquent. */
+.coin__vue:not([id]) .coin__colonne { width: max(170%, 660px); }
 .coin__affiche { position: absolute; left: 3.6%; top: 40.5%; width: 24.4%; }
 .coin__affiche .belle { box-shadow: none; }
 .coin__affiche :is(.belle, .tirage)::after { content: none; }
@@ -78,7 +80,7 @@
   .coin__vue > .titre + .coin__mots { grid-row: 3; }
   .coin__vue > .coin__rue + .coin__mots { grid-row: 4; }
   .coin__vue > .coin__rue { grid-area: 1 / 2 / -1; align-self: center; margin: 0; }
-  .coin__colonne { width: 146%; -webkit-mask-image: var(--fondu), linear-gradient(90deg, transparent, #000 3.6%); mask-image: var(--fondu), linear-gradient(90deg, transparent, #000 3.6%); -webkit-mask-composite: source-in; mask-composite: intersect; }
+  .coin__vue .coin__colonne { width: 146%; -webkit-mask-image: var(--fondu), linear-gradient(90deg, transparent, #000 3.6%); mask-image: var(--fondu), linear-gradient(90deg, transparent, #000 3.6%); -webkit-mask-composite: source-in; mask-composite: intersect; }
   .coin__mur { left: 53%; right: auto; top: 26%; width: 37%; gap: 22px; }
   .carton .coin__mur .scene__bouton { min-height: 60px; font-size: 1.25rem; }
   .coin__jours, .coin__fait { margin-top: 16px; }

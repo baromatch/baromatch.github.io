@@ -86,7 +86,8 @@ ${papier || autres ? `<div class="coin__mots page">\n${[papier, autres && `<p cl
 
 // matchs : ceux de la compétition, à venir ou en cours, chacun avec ses vraies soirées de Paris. suivis : les clubs, du plus suivi au moins suivi.
 // textes : ceux du papier des bars. Les morceaux d’une langue : mots (sa compétition), etapes et leFil (le fil d’Ariane), carte(bar, niveau, suite),
-// sousLesBars, attente, patron, liens ; prevenir : le bouton, vide quand l’appli est ouverte ; etat : où en est l’appli, sous l’écran.
+// sousLesBars, attente, patron, liens ; prevenir : le bouton, vide quand l’appli est ouverte ; etat : ses magasins, une fois ouverte. Fermée, c’est
+// le formulaire qui le dit, là où mène le bouton : au premier écran, « en test » fait douter du bar qu’on y nomme.
 export const laPageDuCoin = ({ langue, matchs, maintenant, suivis, textes, mots, etapes, leFil, carte, sousLesBars = '', attente, patron, liens, prevenir, etat }) => {
   const t = TEXTES_DU_COIN[langue];
   const voix = VOIX[langue];
@@ -104,8 +105,8 @@ export const laPageDuCoin = ({ langue, matchs, maintenant, suivis, textes, mots,
   // contient jamais un autre de la même balise (etat.mjs, DU_JOUR).
   const laScene = scene({
     classe: 'coin',
-    dedans: `<div class="coin__vues">\n${(ecrans.length ? ecrans : [coin]).map((ecran, rang) => unEcran(ecran, { ...options, rang })).join('\n')}\n</div>
-<div class="coin__mots page">\n<p class="scene__etat">${etat}</p>\n</div>`,
+    dedans: `<div class="coin__vues">\n${(ecrans.length ? ecrans : [coin]).map((ecran, rang) => unEcran(ecran, { ...options, rang })).join('\n')}\n</div>${etat ? `
+<div class="coin__mots page">\n<p class="scene__etat">${etat}</p>\n</div>` : ''}`,
   }).replace('>', `${SANS_EXTRAIT}>`);
 
   // Tous les matchs de ces jours, en affiches (competition.mjs) : chacune ouvre son écran, chaque jour a son adresse.
@@ -174,7 +175,7 @@ export const fabriquerLeCoin = ({ donnees, contenu, cadre, avecPresse = false, p
   const etapes = [{ nom: textes.fil.accueil, chemin: '/' }, { nom: textes.fil.semaine, chemin: '/matchs/' }, { nom: NOM, chemin: cheminDeLaCompetition(CLE) }, { nom: TEXTES_DU_COIN.fr.fil, chemin }];
   const { bars, joues, ...laPage } = laPageDuCoin({
     langue: 'fr', matchs, maintenant, suivis: mots.journee.dAbord, textes, mots, etapes, leFil: fil(etapes), prevenir: ouverte ? '' : textes.match.prevenir,
-    etat: texteSelonLEtat(ETAT_DE_L_APPLI, lireLEtatDeLAppli(marque), 'page').replace(/<\/p>$/, ''),
+    etat: ouverte ? texteSelonLEtat(ETAT_DE_L_APPLI, lireLEtatDeLAppli(marque), 'page').replace(/<\/p>$/, '') : '',
     carte: (bar, niveau, suite) => carteDuBar(bar, textes, { niveau, rue: true }).replace(/\n {4}<\/li>$/, `${suite}\n    </li>`),
     attente: appelSurPlace(marque, textes, { bars: donnees.bars, niveau: 2 }).replace('class="regarder-section regarder-attente"', 'class="chap regarder-section regarder-attente"'),
     patron: sommaire([['/pour-les-bars.html#proposer', textes.match.proposerMonBar, textes.match.tuTiensUnBar]]),

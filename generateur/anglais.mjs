@@ -524,7 +524,7 @@ ${enMots ? morceaux.enSceneAvecLesMots(la.leProgramme(sousLeProgramme), lObjet) 
   const papier = { bar: TEXTES_DU_COIN.en.papier };
   const etapesDuCoin = [accueil, paris, { nom: t.fil.premierLeague, chemin: CHEMINS_EN.premierLeague }, { nom: TEXTES_DU_COIN.en.fil, chemin: CHEMINS_DU_COIN.en }];
   const { bars: barsDuCoin, joues: joueesAuCoin, ...pageDuCoin } = laPageDuCoin({
-    langue: 'en', maintenant, suivis: tc.journee.dAbord, textes: papier, mots: tc, etapes: etapesDuCoin, leFil: fil([parisCourt, ...etapesDuCoin.slice(2)]), prevenir: ouverte ? '' : t.match.prevenir, etat: etatDeLAppli,
+    langue: 'en', maintenant, suivis: tc.journee.dAbord, textes: papier, mots: tc, etapes: etapesDuCoin, leFil: fil([parisCourt, ...etapesDuCoin.slice(2)]), prevenir: ouverte ? '' : t.match.prevenir, etat: ouverte ? etatDeLAppli : '',
     matchs: deSorte('premier-league').map((m) => ({ ...m, soirees: m.soirees.filter(deParis).map(lesSiens) })),
     carte: (bar, niveau, suite) => carteDuBar(bar, { niveau, suite: `${bar.metro ? `\n      ${leMetro(bar, papier)}` : ''}${suite}` }),
     sousLesBars: enFrancais, attente: appel(2), patron: tuTiensUnBar, liens: [[CHEMINS_EN.premierLeague, TEXTES_DU_COIN.en.liste], [CHEMINS_EN.paris, t.retour]],

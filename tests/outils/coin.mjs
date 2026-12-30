@@ -24,7 +24,7 @@ const BARS = {
   lyon: { name: 'Bar Exemple de Lyon', address: '5 Rue Exemple, 69001 Lyon', lat: 45.767, lng: 4.834, transit: null, features: { screens: 2 } },
 };
 // soirees : [bar, club à domicile, club à l’extérieur]. Rien d’autre ne change : ni un mot, ni un réglage.
-export const siteAvec = async (soirees = [], { quand = APRES_MIDI, change = () => {}, anciens } = {}) => {
+export const siteAvec = async (soirees = [], { quand = APRES_MIDI, change = () => {}, anciens, ouverte = false } = {}) => {
   const brut = structuredClone(await lireLaSource(VRAIS_MATCHS));
   const cles = [...new Set(soirees.map(([bar]) => bar))];
   brut.bars = cles.map((cle) => { const { transit, ...bar } = BARS[cle]; return { id: `x-${cle}`, isActive: true, ...bar }; });
@@ -33,7 +33,9 @@ export const siteAvec = async (soirees = [], { quand = APRES_MIDI, change = () =
     return { id: `n-${i}`, status: 'OPEN', bar: { id: `x-${bar}`, transit: BARS[bar].transit }, match: { id }, offer: null };
   });
   change(brut);
-  return construireEnMemoire({ brut, maintenant: paris(quand), racine, contenu: { ...chargerLeContenu(racine), publies: cles.map((cle) => `x-${cle}`) }, ...(anciens ? { anciens } : {}) });
+  const contenu = chargerLeContenu(racine);
+  const marque = ouverte ? { ...contenu.marque, appli: { ouverte: true, android: 'https://play.google.com/store/apps/details?id=fr.baromatch.app', iphone: '' } } : contenu.marque;
+  return construireEnMemoire({ brut, maintenant: paris(quand), racine, contenu: { ...contenu, marque, publies: cles.map((cle) => `x-${cle}`) }, ...(anciens ? { anciens } : {}) });
 };
 const sites = new Map();
 export const siteDu = (nom, ...reste) => { if (!sites.has(nom)) sites.set(nom, siteAvec(...reste)); return sites.get(nom); };

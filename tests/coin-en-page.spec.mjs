@@ -63,6 +63,24 @@ test.describe('le premier vrai bar prend la place de la phrase, sans autre régl
   }
 });
 
+test.describe('où en est l’appli', () => {
+  const scene = (p) => p.contenu.match(/<section class="scene [\s\S]*?<\/section>/)[0];
+  for (const [langue, chemin] of LANGUES) {
+    // Au premier écran, « en test » fait douter du bar qu’on y nomme. Le bouton mène au formulaire, qui dit tout avant qu’on y laisse son adresse.
+    test(`${langue} : fermée, dite là où on laisse son adresse, pas au premier écran ; ouverte, son magasin y est`, async () => {
+      for (const site of [await sansBar(), await unBar()]) {
+        const p = page(site, chemin);
+        expect(lu(scene(p))).not.toMatch(/en test|in testing|scene__etat/);
+        expect(scene(p)).toContain('href="#attente"');
+        expect(lu(`<body>${p.contenu.split('id="attente"')[1]}`)).toMatch(langue === 'fr' ? /L’appli tourne déjà en test sur iPhone et Android/ : /the Baromatch app is already in testing on iPhone and Android/);
+      }
+      const ouverte = page(await siteDu('ouverte', [['bastille', 'Fulham', 'Arsenal']], { ouverte: true }), chemin);
+      expect(lu(scene(ouverte))).toMatch(langue === 'fr' ? /Gratuite, d’abord à Paris\. Sur Google Play\./ : /Free, on Android/);
+      expect(scene(ouverte)).not.toContain('href="#attente"');
+    });
+  }
+});
+
 test.describe('Google', () => {
   test('en anglais, ouverte sans bar ; en français, avec le premier vrai bar de Paris, et lui seul', async () => {
     const ouvertes = async (site) => LANGUES.map(([, chemin]) => page(site, chemin).indexable);

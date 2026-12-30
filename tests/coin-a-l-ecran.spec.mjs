@@ -7,7 +7,7 @@
 import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { violationsAxe } from './outils/axe.mjs';
-import { EN, FR, LANGUES, page as pageDe, sansBar, troisBars } from './outils/coin.mjs';
+import { EN, FR, LANGUES, page as pageDe, sansBar, siteDu, troisBars } from './outils/coin.mjs';
 import { racine } from './outils/environnement.mjs';
 
 const VOIX = {
@@ -66,7 +66,7 @@ const SITES = { 'sans bar': sansBar, 'trois bars': troisBars };
 const UN_AUTRE = '#arsenal-ipswich-town-2027-01-02';
 // La page telle qu’elle s’écrit, servie à son adresse ; tout le reste (styles, photo, police) vient du site.
 const ouvrir = async (browser, baseURL, adresse, { quoi = 'sans bar', viewport = TELEPHONE, agrandi = false } = {}) => {
-  const site = await SITES[quoi]();
+  const site = await (quoi === 'l’été' ? siteDu(quoi, [], { quand: '2027-06-20 10:00' }) : SITES[quoi]());
   const contexte = await browser.newContext({ viewport, baseURL, locale: 'en-GB', timezoneId: 'Europe/Paris', reducedMotion: 'reduce' });
   const onglet = await contexte.newPage();
   for (const chemin of [FR, EN]) await onglet.route((url) => url.pathname === chemin, (route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body: pageDe(site, chemin).contenu }));
@@ -129,6 +129,18 @@ for (const [langue, chemin] of LANGUES) {
         expect(await violationsAxe(onglet), `${quoi} ${ancre}`).toEqual([]);
         await contexte.close();
       }
+    }
+  });
+
+  test(`${langue} : l’été, aucun match annoncé : la colonne attend ses affiches et tient la place, le bouton au premier écran`, async ({ browser, baseURL }) => {
+    for (const viewport of [{ width: 320, height: 640 }, { width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+      const { contexte, onglet, vue } = await ouvrir(browser, baseURL, chemin, { quoi: 'l’été', viewport });
+      expect(await basDe(vue.locator('.scene__bouton')), `${viewport.width} px : le bouton`).toBeLessThanOrEqual(viewport.height);
+      const vide = (await onglet.locator('.feuille').first().boundingBox()).y - await basDe(vue.locator('.coin__colonne'));
+      expect(vide, `${viewport.width} px : du noir entre la rue et la feuille`).toBeLessThan(130);
+      expect(await onglet.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${viewport.width} px`).toBe(0);
+      if (viewport.width === 390) expect(await violationsAxe(onglet)).toEqual([]);
+      await contexte.close();
     }
   });
 

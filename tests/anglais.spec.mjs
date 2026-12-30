@@ -336,7 +336,8 @@ test.describe('le scénario : de vrais bars à Paris et à Lyon', () => {
 
   test('ce que les pages disent : l’état de l’appli d’emblée, aucun « ! », aucun mot de boisson, aucun score, rien de promis', () => {
     for (const p of anglaises(site)) {
-      expect(sceneDe(p), p.chemin).toContain(`<p class="scene__etat">${TEXTES_EN.appli.etat}</p>`);
+      // La page du coin de la rue le dit au formulaire, où mène son bouton (coin-en-page.spec.mjs).
+      if (p.type !== 'coin') expect(sceneDe(p), p.chemin).toContain(`<p class="scene__etat">${TEXTES_EN.appli.etat}</p>`);
       expect(p.contenu, p.chemin).toContain(`<p class="regarder-note">${TEXTES_EN.appli.fermee}</p>`);
       const texte = `${p.titre} ${p.description} ${texteVisible(p.contenu)}`;
       expect(texte, p.chemin).not.toContain('!');
@@ -561,7 +562,7 @@ test.describe('le contrôle et l’écriture', () => {
     const sortie = dossierVide();
     await construire({ source: `scenario:${SCENARIO}`, sortie, maintenant: VENDREDI, racine, contenu, rendu: null });
     const etatAvant = readFileSync(path.join(sortie, 'regarder-le-match', 'etat.json'), 'utf8');
-    const faux = { ...contenu, anglais: { ...TEXTES_EN, appli: { ...TEXTES_EN.appli, etat: 'Free !' } } };
+    const faux = { ...contenu, anglais: { ...TEXTES_EN, appli: { ...TEXTES_EN.appli, fermee: 'Free !' } } };
     await expect(construire({ source: `scenario:${SCENARIO}`, sortie, maintenant: VENDREDI + 3_600_000, racine, contenu: faux, rendu: null })).rejects.toThrow(/Pages refusées, rien n’est écrit/);
     expect(readFileSync(path.join(sortie, 'regarder-le-match', 'etat.json'), 'utf8')).toBe(etatAvant);
   });

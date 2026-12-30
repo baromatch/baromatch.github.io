@@ -225,7 +225,7 @@
   "/ce-soir/": {
    "type": "ce-soir",
    "cle": "ce-soir",
-   "empreinte": "rEKbidMPyJx_F1A4Pav6qQ",
+   "empreinte": "_5YNVSIGmcgtve65VBB_KA",
    "change": "2026-12-30",
    "indexable": true,
    "bars": []
@@ -1064,10 +1064,54 @@
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "7BeXcJrKe24g_puBiii2xA",
+   "empreinte": "kaT-w-HFT1qtXrPmaV2bPA",
    "change": "2026-12-30",
    "indexable": true,
    "bars": []
+  },
+  "/matchs/07-elversberg-francfort-2027-01-13/": {
+   "type": "match",
+   "cle": "07-elversberg-francfort-2027-01-13",
+   "date": "2027-01-13T17:30:00.000Z",
+   "empreinte": "M-KeoCnnmpIZtxgnIDHrfQ",
+   "change": "2026-12-30",
+   "indexable": false,
+   "bars": [],
+   "memoire": {
+    "slug": "07-elversberg-francfort-2027-01-13",
+    "ids": [
+     "cmxeoy1ud0092qxcbmv3xc6v4"
+    ],
+    "debut": "2027-01-13T17:30:00.000Z",
+    "heureConfirmee": true,
+    "competition": "Bundesliga",
+    "domicile": {
+     "cle": "07-elversberg",
+     "court": "Elversberg",
+     "nom": "SV 07 Elversberg",
+     "slug": "sv-07-elversberg"
+    },
+    "exterieur": {
+     "cle": "francfort",
+     "court": "Francfort",
+     "nom": "Eintracht Frankfurt",
+     "slug": "eintracht-frankfurt"
+    }
+   }
+  },
+  "/matchs/07-elversberg-francfort-2027-01-13/match.ics": {
+   "type": "evenement",
+   "cle": "07-elversberg-francfort-2027-01-13",
+   "empreinte": "pRIIWBqCKIDClmD6vaB4LA",
+   "change": "2026-12-30",
+   "indexable": false
+  },
+  "/matchs/07-elversberg-francfort-2027-01-13/partage.jpg": {
+   "type": "partage",
+   "cle": "07-elversberg-francfort-2027-01-13",
+   "empreinte": "B-2jbt0Uwe38vD0I6UBVQw",
+   "change": "2026-12-30",
+   "indexable": false
   },
   "/matchs/07-elversberg-hamburger-2026-12-19/": {
    "type": "match",
@@ -1393,6 +1437,50 @@
    "type": "story",
    "cle": "affiche",
    "empreinte": "0QLA9YlUnizzXJ3UxGJE-g",
+   "change": "2026-12-30",
+   "indexable": false
+  },
+  "/matchs/ajax-feyenoord-2027-01-13/": {
+   "type": "match",
+   "cle": "ajax-feyenoord-2027-01-13",
+   "date": "2027-01-13T17:45:00.000Z",
+   "empreinte": "6QOyE7qkzOK4xvxCLEo5zw",
+   "change": "2026-12-30",
+   "indexable": false,
+   "bars": [],
+   "memoire": {
+    "slug": "ajax-feyenoord-2027-01-13",
+    "ids": [
+     "cmxyukgcg0033128bhm9jpufy"
+    ],
+    "debut": "2027-01-13T17:45:00.000Z",
+    "heureConfirmee": true,
+    "competition": "Coupe des Pays-Bas",
+    "domicile": {
+     "cle": "ajax",
+     "court": "Ajax",
+     "nom": "AFC Ajax",
+     "slug": "afc-ajax"
+    },
+    "exterieur": {
+     "cle": "feyenoord",
+     "court": "Feyenoord",
+     "nom": "Feyenoord",
+     "slug": "feyenoord"
+    }
+   }
+  },
+  "/matchs/ajax-feyenoord-2027-01-13/match.ics": {
+   "type": "evenement",
+   "cle": "ajax-feyenoord-2027-01-13",
+   "empreinte": "Mr_ncNiBd4VZvk4wsiTJoQ",
+   "change": "2026-12-30",
+   "indexable": false
+  },
+  "/matchs/ajax-feyenoord-2027-01-13/partage.jpg": {
+   "type": "partage",
+   "cle": "ajax-feyenoord-2027-01-13",
+   "empreinte": "Klu3ufHK8Z6YktpbbE2N7A",
    "change": "2026-12-30",
    "indexable": false
   },
@@ -5697,8 +5785,8 @@
   "/matchs/competition/ligue-conference/": {
    "type": "competition",
    "cle": "ligue-conference",
-   "empreinte": "Xt_8da36S-oNlzQzPHmGrw",
-   "change": "2026-12-28",
+   "empreinte": "GaoD-05fwQHpdkAybAsGIg",
+   "change": "2026-12-30",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -7029,7 +7117,7 @@
    "type": "match",
    "cle": "francfort-schalke-04-2027-01-09",
    "date": "2027-01-09T14:30:00.000Z",
-   "empreinte": "_fh9i65bfiT0OihjHF7iBg",
+   "empreinte": "LxC1vYJwTA3IEzK8hfBnMQ",
    "change": "2026-12-30",
    "indexable": false,
    "bars": [],
@@ -7563,7 +7651,7 @@
    "type": "match",
    "cle": "hoffenheim-07-elversberg-2027-01-09",
    "date": "2027-01-09T14:30:00.000Z",
-   "empreinte": "hxjcqxPp8EgoKRNGLcRHiA",
+   "empreinte": "Dobthd4OJlHkTRfUx5VvYw",
    "change": "2026-12-30",
    "indexable": false,
    "bars": [],
@@ -16007,6 +16095,28 @@
    "sequence": 0,
    "modifie": "2026-12-29T20:28:54Z"
   },
+  "cmxeoy1ud0092qxcbmv3xc6v4@baromatch.fr": {
+   "ids": [
+    "cmxeoy1ud0092qxcbmv3xc6v4"
+   ],
+   "slug": "07-elversberg-francfort-2027-01-13",
+   "debut": "2027-01-13T17:30:00.000Z",
+   "heureConfirmee": true,
+   "competition": "Bundesliga",
+   "domicile": {
+    "cle": "07-elversberg",
+    "court": "Elversberg",
+    "nom": "SV 07 Elversberg"
+   },
+   "exterieur": {
+    "cle": "francfort",
+    "court": "Francfort",
+    "nom": "Eintracht Frankfurt"
+   },
+   "empreinte": "geKrZeQdxv4qeTbvJlAx1A",
+   "sequence": 0,
+   "modifie": "2026-12-30T18:23:32Z"
+  },
   "cmxeoy1ui009aqxcbbzvvieor@baromatch.fr": {
    "ids": [
     "cmxeoy1ui009aqxcbbzvvieor"
@@ -17546,6 +17656,28 @@
    "empreinte": "XnI3geeA6TUJGkJJpCoY4A",
    "sequence": 0,
    "modifie": "2026-12-27T19:42:09Z"
+  },
+  "cmxyukgcg0033128bhm9jpufy@baromatch.fr": {
+   "ids": [
+    "cmxyukgcg0033128bhm9jpufy"
+   ],
+   "slug": "ajax-feyenoord-2027-01-13",
+   "debut": "2027-01-13T17:45:00.000Z",
+   "heureConfirmee": true,
+   "competition": "Coupe des Pays-Bas",
+   "domicile": {
+    "cle": "ajax",
+    "court": "Ajax",
+    "nom": "AFC Ajax"
+   },
+   "exterieur": {
+    "cle": "feyenoord",
+    "court": "Feyenoord",
+    "nom": "Feyenoord"
+   },
+   "empreinte": "NjMBdUFIJ93eiWbOWI-Xuw",
+   "sequence": 0,
+   "modifie": "2026-12-30T18:23:32Z"
   },
   "cmxyukggq003x128bhbu3ep69@baromatch.fr": {
    "ids": [

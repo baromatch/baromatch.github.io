@@ -263,7 +263,7 @@ export const fabriquerCeSoir = ({ donnees, contenu, cadre, avecPresse = false, p
     return `<div class="affiche">${aUnePage(m) ? `<a href="${cheminDuMatch(m)}">${dessin}</a>` : dessin}</div>`;
   };
   // Contre l’affiche : un vrai bar qui passe ce match, son nom et sa rue ; sinon, ce qu’on demande à un bar au téléphone.
-  const quandLeDire = (m) => ` ${[duJour(m) ? (m.heureConfirmee ? '' : moment.moment) : jourCourt(m).replaceAll(' ', '\u00a0'), m.heureConfirmee ? `à\u00a0${heureDeParis(m.debut)}` : ''].filter(Boolean).join(' ')}`;
+  const quandLeDire = (m) => ` ${[(duJour(m) ? (m.heureConfirmee ? '' : moment.moment) : jourCourt(m)).replaceAll(' ', '\u00a0'), m.heureConfirmee ? `à\u00a0${heureDeParis(m.debut)}` : ''].filter(Boolean).join(' ')}`;
   // Deux noms courts ne se séparent pas ; plus longs, ils passent à la ligne après le tiret, jamais avant.
   const bienCoupe = (texte, m) => e(texte).replace(e(nomCourt(m)), (deux) => (deux.length < 22 ? `<span class="paire">${deux}</span>` : deux.split(' – ').map((nom) => nom.replaceAll(' ', '\u00a0')).join('\u00a0– '))).replace(' son\u00a0?', '\u00a0son\u00a0?');
   const barsDe = (m) => new Set(m.soirees.map((x) => x.bar.id)).size;
@@ -278,7 +278,7 @@ export const fabriquerCeSoir = ({ donnees, contenu, cadre, avecPresse = false, p
     // « à 21:00 », puis « ce soir », aussi long : la phrase ne se recoupe pas. L’après-midi, l’heure s’en va, sans rien à sa place.
     const phrase = (quand) => remplir(s.demande, { match: nomCourt(m), quand });
     const [avant, leSoirMeme] = [quandLeDire(m), duJour(m) && heureDuJour(m.debut) >= 17];
-    const quand = leSoirMeme ? ` ${change(m, `${avant.trim()},`, `${t.soir.moment},`)}` : change(m, `${avant},`, ',', { place: false });
+    const quand = leSoirMeme ? ` ${change(m, `${avant.trim()},`, `${t.soir.moment.replaceAll(' ', '\u00a0')},`)}` : change(m, `${avant},`, ',', { place: false });
     // Une longue phrase s’écrit plus petit : elle tient contre l’affiche (soir.css).
     const longueur = phrase(avant).length;
     const taille = longueur > 72 ? ' class="tres-long"' : longueur > 57 ? ' class="long"' : '';
@@ -287,7 +287,7 @@ export const fabriquerCeSoir = ({ donnees, contenu, cadre, avecPresse = false, p
   const vue = (m) => `<div class="vue">\n${affiche(m)}\n${papier(m)}\n</div>`;
   const aToucherUn = (m) => {
     const n = numeros.get(m);
-    const club = (c, cote) => `<span class="choix__club">${pastille(c, { id: `p${n}${cote}` })}<span>${e(c.court)}</span></span>`;
+    const club = (c, cote) => `<span class="choix__club">${pastille(c, { id: `p${n}${cote}` })}<span${c.court.length > 14 ? ' class="choix__long"' : ''}>${e(c.court)}</span></span>`;
     return `<li><input class="m${n}" type="radio" name="match" id="match-${n}"${m === ouvert ? ' checked' : ''}><label for="match-${n}"><span class="choix__noms">${club(m.domicile, 'a')}<span class="choix__tiret"> – </span>${club(m.exterieur, 'b')}</span>${barsDe(m) ? ` <small class="choix__bars">${accorder(barsDe(m), 'bar')}</small>` : ''}</label>
 ${vue(m)}</li>`;
   };
@@ -300,8 +300,11 @@ ${vue(m)}</li>`;
   const idDesAutres = avecBars.length ? 'titre-autres' : 'titre-matchs';
   const ouSontLesAutres = !aRegarder.length ? 'titre-prochains' : autres.length ? idDesAutres : 'titre-bars';
   const versLesAutres = reste ? `\n<li class="choix__autres"><a href="#${ouSontLesAutres}">${e(reste > 1 ? remplir(s.autres, { n: reste }) : s.autre)}</a></li>` : '';
-  const lesMatchs = !ouvert ? '' : sujet.length === 1 ? `<div class="choix page choix--seul">\n${vue(ouvert)}\n</div>`
-    : `<div class="choix page rangees-${rangees(aToucher)} ${reste || aToucher.length > 7 ? 'choix--court' : `matchs-${aToucher.length}`}${aRegarder.length ? '' : ' choix--suite'}${avecBars.length ? ' choix--bars' : ''}" role="radiogroup" aria-labelledby="touche">
+  // Alors, sous le jour, la suite : le prochain coup d’envoi de la semaine, sa petite affiche et sa page. Rien s’il n’y en a pas.
+  const suivant = entame && !fini ? prochains.find((m) => m.heureConfirmee && m.debut - maintenant < SEMAINE_MS) ?? null : null;
+  const lienDuSuivant = suivant ? `<a class="scene__suivant" href="${cheminDuMatch(suivant)}"><span class="scene__mini" aria-hidden="true">${afficheDuMatch(suivant, { niveau: 'span', jours: 0, classe: 'belle--petite' })}</span> <span>${joues.length > 1 ? `<span${SANS_EXTRAIT}${jusquA(Math.max(...joues.map(finDuMatch)), s.toutEstJoue)}>${e(s.toutACommence)}</span> ` : ''}${e(s.suivant)} <b>${quelJour(suivant)} à ${heureDeParis(suivant.debut)}, ${e(nomCourt(suivant))}</b></span></a>` : '';
+  const lesMatchs = !ouvert ? '' : sujet.length === 1 ? `<div class="choix page choix--seul${lienDuSuivant ? ' choix--puis' : ''}">\n${vue(ouvert)}\n</div>`
+    : `<div class="choix page rangees-${rangees(aToucher)} ${reste || aToucher.length > 7 ? 'choix--court' : `matchs-${aToucher.length}`}${aRegarder.length ? '' : ' choix--suite'}${lienDuSuivant ? ' choix--puis' : avecBars.length ? ' choix--bars' : ''}" role="radiogroup" aria-labelledby="touche">
 <p class="choix__touche" id="touche">${e(s.touche)}</p>
 ${paquets.map((paquet, i) => `<div class="choix__heure" role="group" aria-labelledby="heure-${i + 1}"><p class="choix__quand" id="heure-${i + 1}">${tetePaquet(paquet[0])}</p>
 <ul>
@@ -325,9 +328,6 @@ ${paquet.map(aToucherUn).join('\n')}${i === paquets.length - 1 ? versLesAutres :
   const suivies = [...CHAMPIONNATS, 'Ligue des champions'].filter((nom) => nom in TEXTES_SUIVRE.competitions && donnees.matchs.some((m) => m.competition === nom && m.debut > maintenant)).map((nom) => TEXTES_SUIVRE.competitions[nom].dit ?? nom);
   // Un nom de championnat ne se coupe jamais en deux ; ce qui suit a sa rangée (soir.css).
   const rienEn = ceSoir.length || !sansAucunBar || suivies.length < 2 ? '' : `<span class="rien"${SANS_EXTRAIT}>${e(remplir(s.rienEn, { competitions: suivies.map((nom) => nom.replaceAll(' ', '\u00a0')).join(', ') }))}</span> `;
-  // Alors, sous le jour, la suite : le prochain coup d’envoi de la semaine, sa petite affiche et sa page. Rien s’il n’y en a pas.
-  const suivant = entame && !fini ? prochains.find((m) => m.heureConfirmee && m.debut - maintenant < SEMAINE_MS) ?? null : null;
-  const lienDuSuivant = suivant ? `<a class="scene__suivant" href="${cheminDuMatch(suivant)}"><span class="scene__mini" aria-hidden="true">${afficheDuMatch(suivant, { niveau: 'span', jours: 0, classe: 'belle--petite' })}</span> <span>${joues.length > 1 ? `<span${SANS_EXTRAIT}${jusquA(Math.max(...joues.map(finDuMatch)), s.toutEstJoue)}>${e(s.toutACommence)}</span> ` : ''}${e(s.suivant)} <b>${quelJour(suivant)} à ${heureDeParis(suivant.debut)}, ${e(nomCourt(suivant))}</b></span></a>` : '';
   // Le jour, en entier, puis la soirée (« Mercredi 30 décembre : 7 matchs, à 20:30 et à 21:15. ») ; un soir sans match, ou tout joué, le
   // prochain. La suite passe à la ligne d’un bloc : aucun signe ne reste en bout de ligne.
   const quandDuSoir = () => {

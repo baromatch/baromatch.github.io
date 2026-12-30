@@ -301,6 +301,38 @@ test('un vrai bar passe ce match : son nom et sa rue prennent la place du consei
   expect(page.contenu).toContain(`<a class="papier papier--bar" href="/bar/${bar.slugPage ?? ''}`);
 });
 
+// Un navigateur qui garde ses barres laisse 640 points de haut, et beaucoup d’Android n’en ont que 360 de large : le bouton reste entier,
+// « Envoyer sur WhatsApp » sur sa ligne, chaque nom dans sa case. Une fois le coup d’envoi donné, la suite est dite sans rien pousser dehors.
+for (const [soir, maintenant, suite] of [
+  ['sept matchs', SEPT, 'Quel bar ? Cherche « bar sportif » sur la carte de ton téléphone.'],
+  ['sept matchs, tous commencés', SOIRS['tout est commencé'], 'Tout a commencé. Prochain coup d’envoi : vendredi 1er à 21:00, Leeds – Everton'],
+  ['un seul match, commencé', '2027-01-01T20:40:00Z', 'Prochain coup d’envoi : demain à 12:30, Cagliari – Genoa Le match de ce soir a commencé.'],
+  ['neuf matchs, à quatre heures', '2027-01-03T17:30:00Z', 'Dimanche 3 janvier : 9 matchs, de 17:15 à 21:00.'],
+  ['« Nottingham Forest » dans une petite case', '2027-01-05T17:30:00Z', 'Nottingham Forest'],
+]) {
+  test(`${soir}, sur un écran court : le bouton entier, chaque nom dans sa case, rien de coupé`, async ({ page: onglet }) => {
+    const { page } = await ouvrir(onglet, maintenant);
+    for (const [width, height] of [[360, 640], [375, 667], [390, 664], [430, 740]]) {
+      const ou = `${width} × ${height}`;
+      await onglet.setViewportSize({ width, height });
+      expect(await entier(onglet, '.scene__bouton'), ou).toBe(true);
+      expect(await vus(onglet), ou).toContain(suite);
+      const { envoyer, dehors } = await onglet.evaluate(() => {
+        const mots = (x) => { const zone = document.createRange(); zone.selectNodeContents(x); return zone.getBoundingClientRect(); };
+        const cases = [...document.querySelectorAll('.choix label')];
+        return {
+          envoyer: mots(document.querySelector('.scene__second')).height,
+          dehors: cases.flatMap((c) => [...c.querySelectorAll('.choix__club > span')].filter((nom) => mots(nom).right > c.getBoundingClientRect().right - 2).map((nom) => nom.textContent)),
+        };
+      });
+      expect(envoyer, `${ou} : « Envoyer sur WhatsApp » sur une ligne`).toBeLessThan(30);
+      expect(dehors, ou).toEqual([]);
+    }
+    // « ce soir » ne se coupe pas au bout d’une ligne.
+    expect(page.contenu).not.toMatch(/Vous passez [^?]* ce soir,/);
+  });
+}
+
 for (const [nom, taille, police] of [['un petit téléphone', { width: 320, height: 568 }, 16], ['un texte à 200 %', { width: 390, height: 844 }, 32]]) {
   test(`${nom} : rien ne dépasse sur le côté, aucun mot coupé, chaque geste fait 44 px`, async ({ page: onglet }) => {
     await ouvrir(onglet, SEPT, { taille });

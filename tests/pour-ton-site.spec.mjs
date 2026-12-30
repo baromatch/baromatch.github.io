@@ -200,6 +200,9 @@ test.describe('dans un navigateur', () => {
       expect(coupes.vus).toBeGreaterThan(2);
       expect(coupes.coupes, `à ${largeur} px`).toEqual([]);
     }
+    // Une étape est une grille (son numéro, sa phrase) : la phrase y est d’un seul morceau, sinon le mot part seul sur sa ligne.
+    const morceaux = await onglet.locator('.regarder-etapes li').evaluateAll((etapes) => etapes.map((li) => [...li.childNodes].filter((n) => n.nodeType === 1 || n.data.trim()).length));
+    expect(morceaux).toEqual([1, 1, 1]);
   });
 
   // Ce que la page d’un autre reçoit : ses paragraphes, ses jours en gras, rien de notre style, aucun lien.

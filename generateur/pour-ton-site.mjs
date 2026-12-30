@@ -58,7 +58,7 @@ ${feuille({
     pages: [
       weekEnd && dUnBloc(chapitre({
         id: 'titre-avant', titre: T.titreAvant, classe: 'chap--ouvre', intro: weekEnd.total > weekEnd.matchs.length ? remplir(T.choix, { montres: weekEnd.matchs.length, total: weekEnd.total }) : '',
-        corps: `<ol class="regarder-etapes">\n${T.etapes.map((etape) => `<li>${e(etape)}</li>`).join('\n')}\n</ol>`,
+        corps: `<ol class="regarder-etapes">\n${T.etapes.map((etape) => `<li><span>${e(etape)}</span></li>`).join('\n')}\n</ol>`,
       })),
       [chapitre({
         id: 'titre-lien', titre: T.titreLien, intro: T.lienIntro,

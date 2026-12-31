@@ -14,6 +14,7 @@ import { paireDInsignes, TAILLES } from './insigne.mjs';
 import { apresUneTreve, datesDuTour, desJours, enHaut, horaires, horairesEnTexte, jourEnClair, laJournee, lAnnonce, lesDates, lesToursAttendus, lesPlusSuivis, leTour, semaineDe, weekEndsDeCoupe, weekEndSansMatch } from './journee.mjs';
 import { debutDe } from './jsonld.mjs';
 import { VOIX } from './langue.mjs';
+import { dansLOrdreDe } from './ordre.mjs';
 import { questionDuSoir } from './question-du-soir.mjs';
 import { CHAMPIONNATS, chapitre, etatDuMatch, plisEnDeux, rangDuMatch, rangs, SANS_EXTRAIT, sommaire } from './scene.mjs';
 import { capitale, echapper as e } from './texte.mjs';
@@ -91,7 +92,7 @@ export const morceauxDUneCompetition = ({ langue = 'fr', t, maintenant, avecPage
   const estSuivi = (m) => rangsSuivis(m).length > 0;
   // Dans l’ordre des coups d’envoi ; à la même minute, les clubs que l’on suit d’ici d’abord (« Lille – Slovan Bratislava » avant « AEK
   // Athènes – Rome »).
-  const dansLOrdre = (matchs) => matchs.toSorted((a, b) => a.debut - b.debut || Math.min(...rangsSuivis(a), suivis.length) - Math.min(...rangsSuivis(b), suivis.length) || a.slug.localeCompare(b.slug));
+  const dansLOrdre = (matchs) => matchs.toSorted(dansLOrdreDe(suivis));
   const lesPlusAttendus = lesPlusSuivis(suivis);
 
   const auComptoir = conseilsAuComptoir({ langue, t: tj, maintenant, lesPlusSuivis: lesPlusAttendus });

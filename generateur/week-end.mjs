@@ -10,6 +10,7 @@ import path from 'node:path';
 import { DOSSIER_GENERATEUR } from './contenu.mjs';
 import { jourDeParis } from './heure.mjs';
 import { desJours, lesPlusSuivis, semaineDe } from './journee.mjs';
+import { dansLOrdre } from './ordre.mjs';
 import { finDuMatch } from './scene.mjs';
 
 export const HUIT = 8;
@@ -24,6 +25,6 @@ export const leWeekEnd = (matchs, maintenant, { suivis = TEXTES_DU_WEEK_END.suiv
   if (!pasFini.length) return null;
   const tous = duWeekEnd.filter(({ vendredi }) => vendredi === pasFini[0]).map(({ m }) => m);
   const dOffice = (m) => [m.domicile.cle, m.exterieur.cle].some((cle) => toujours.includes(cle));
-  const choisis = lesPlusSuivis(suivis)(tous).toSorted((a, b) => dOffice(b) - dOffice(a)).slice(0, combien).toSorted((a, b) => a.debut - b.debut || a.slug.localeCompare(b.slug));
+  const choisis = lesPlusSuivis(suivis)(tous).toSorted((a, b) => dOffice(b) - dOffice(a)).slice(0, combien).toSorted(dansLOrdre);
   return { jours: desJours(choisis), matchs: choisis, total: tous.length, du: jourDeParis(choisis[0].debut), au: jourDeParis(choisis.at(-1).debut) };
 };

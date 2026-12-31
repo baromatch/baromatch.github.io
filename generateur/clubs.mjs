@@ -20,6 +20,7 @@
 //   que deux dates, et cent pages presque pareilles feraient des pages minces à grande échelle.
 import { DUREE_MATCH_MS, JOUR_MS } from './donnees.mjs';
 import { codeDuPays } from './insigne.mjs';
+import { dansLOrdre } from './ordre.mjs';
 
 // La page d’un club hors de la liste, après son dernier match connu.
 export const CONSERVATION_MS = 120 * JOUR_MS;
@@ -100,7 +101,7 @@ export const clubsDesPages = ({ matchs, maintenant, suivre, clubs = {}, anciens 
   }
   // Chaque club d’un match à venir d’une compétition suivie.
   const aVenir = matchs.filter((m) => m.debut + DUREE_MATCH_MS > maintenant && competitions.has(m.competition))
-    .sort((a, b) => a.debut - b.debut || a.slug.localeCompare(b.slug));
+    .sort(dansLOrdre);
   for (const m of aVenir) for (const c of [m.domicile, m.exterieur]) if (!sansPage(c)) ajouter(c);
   // Les clubs que l’état garde, tant que leur dernier match connu a moins de CONSERVATION_MS.
   for (const ancien of anciens) {

@@ -8,6 +8,7 @@ import { DOSSIER_GENERATEUR } from './contenu.mjs';
 import { heureDuJour, joursEntre } from './heure.mjs';
 import { desJours, jourEnClair, lesPlusSuivis, LE_SOIR } from './journee.mjs';
 import { heureALAnglaise, VOIX } from './langue.mjs';
+import { dansLOrdreDe } from './ordre.mjs';
 import { capitale, slug } from './texte.mjs';
 
 export const TEXTES_DU_COIN = JSON.parse(readFileSync(path.join(DOSSIER_GENERATEUR, 'contenu', 'coin.json'), 'utf8'));
@@ -67,7 +68,7 @@ const laPhrase = (m, { maintenant, langue, t }) => {
 // plus suivi au moins suivi ; auMoinsUnBar : un vrai bar a déjà donné un de ces matchs.
 export const leCoin = (matchs, { maintenant, langue = 'fr', suivis = [], auMoinsUnBar = false }) => {
   const t = TEXTES_DU_COIN[langue];
-  const aVoir = matchs.filter((m) => !m.statut && m.debut > maintenant).toSorted((a, b) => a.debut - b.debut || a.slug.localeCompare(b.slug));
+  const aVoir = matchs.filter((m) => !m.statut && m.debut > maintenant).toSorted(dansLOrdreDe(suivis));
   const jours = desJours(aVoir).slice(0, JOURS_AU_PLUS).map((jour) => unJour(jour, { maintenant, langue, t, premierJour: aVoir[0].debut }));
   const rienDeBars = auMoinsUnBar ? t.sansBarCeMatch : t.sansBar;
   if (!jours.length) return { match: null, jours, titre: t.sansMatch, colonne: '', heure: t.aucunMatch, verite: `${rienDeBars}.`, plaque: t.plaque, bars: [], autres: null, phrase: null, ecrans: [] };

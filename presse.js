@@ -1,21 +1,27 @@
 /* La page Presse, deux gestes plus courts. Sans ce fichier, tout y est : un texte se prend d’un toucher, un film est un
    lien vers son fichier.
-   1. « Copier » : un bouton à côté de chaque texte, seulement si le navigateur sait copier ; une copie refusée le dit, et le
-      texte reste à prendre à la main.
+   1. « Copier » : un bouton à côté de chaque texte, si le navigateur sait copier ; une copie refusée le dit.
    2. Un film : un toucher sur sa carte, ou sur « Voir le film », le joue dans la carte, sans quitter la page. */
 (() => {
   const dit = document.querySelector('[data-copie-dite]');
-  // Un texte qui a du gras (« pour ton site ») garde ses paragraphes et son gras dans un article ; ailleurs (un message), le texte seul.
-  // Nos balises de mise en page restent chez nous.
+  // Avec du gras (« pour ton site ») : ses paragraphes et son gras aussi, sans nos balises de mise en page.
+  const prise = (bloc) => [['text/plain', bloc.textContent.trim()], ...(bloc.querySelector('b') ? [['text/html', bloc.innerHTML.replace(/<\/?span[^>]*>/g, '').split('\n\n').map((p) => `<p>${p.replaceAll('\n', '<br>')}</p>`).join('')]] : [])];
   const copier = async (bloc) => {
-    const texte = bloc.textContent.trim();
-    if (window.ClipboardItem && bloc.querySelector('b')) {
-      const riche = bloc.innerHTML.replace(/<\/?span[^>]*>/g, '').trim().split('\n\n').map((p) => `<p>${p.replaceAll('\n', '<br>')}</p>`).join('');
-      const prise = { 'text/plain': new Blob([texte], { type: 'text/plain' }), 'text/html': new Blob([riche], { type: 'text/html' }) };
-      try { return await navigator.clipboard.write([new ClipboardItem(prise)]); } catch { /* le texte seul, juste après */ }
+    const [seul, riche] = prise(bloc);
+    if (window.ClipboardItem && riche) {
+      const blobs = [seul, riche].map(([type, mots]) => [type, new Blob([mots], { type })]);
+      try { return await navigator.clipboard.write([new ClipboardItem(Object.fromEntries(blobs))]); } catch { /* le texte seul */ }
     }
-    return navigator.clipboard.writeText(texte);
+    return navigator.clipboard.writeText(seul[1]);
   };
+  // Pris à la main, il part pareil, sans notre style.
+  const nu = (mots) => `${mots}`.replace(/\s/g, '');
+  document.addEventListener('copy', (geste) => {
+    const bloc = [...document.querySelectorAll('.a-copier')].find((b) => nu(b.textContent) === nu(getSelection()));
+    if (!bloc) return;
+    geste.preventDefault();
+    for (const [type, mots] of prise(bloc)) geste.clipboardData.setData(type, mots);
+  });
   if (navigator.clipboard?.writeText) {
     for (const bouton of document.querySelectorAll('[data-copie]')) {
       const mot = bouton.firstChild;

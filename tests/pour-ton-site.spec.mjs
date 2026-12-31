@@ -50,30 +50,43 @@ test.describe('la page, telle que le générateur l’écrit', () => {
       ['c', '2026-10-25T19:45:00Z', 'Ligue 1', 'Olympique de Marseille', 'AS Monaco', { heureProvisoire: true }],
       ['d', '2026-10-25T16:00:00Z', 'Ligue 1', 'RC Lens', 'LOSC Lille', { status: 'POSTPONED' }],
       ['e', '2026-10-27T20:00:00Z', 'Ligue 1', 'OGC Nice', 'Toulouse FC'],
+      ['f', '2026-10-23T18:45:00Z', 'Ligue 1', 'Stade Rennais FC', 'RC Strasbourg Alsace'],
+      ['g', '2026-10-24T14:00:00Z', 'Premier League', 'Liverpool FC', 'Everton FC'],
+      ['h', '2026-10-24T16:30:00Z', 'Premier League', 'Manchester City', 'Fulham FC'],
+      ['i', '2026-10-24T12:00:00Z', 'LaLiga', 'Real Madrid', 'Getafe CF'],
+      ['j', '2026-10-25T15:00:00Z', 'LaLiga', 'FC Barcelona', 'Villarreal CF'],
+      ['k', '2026-10-25T12:00:00Z', 'Ligue 1', 'Stade Brestois', 'Toulouse FC'],
     ].map(([id, startAt, league, homeTeam, awayTeam, plus = {}]) => ({ id, startAt, league, homeTeam, awayTeam, ...plus }));
     const p = laPage(await batir({ brut: listes(matches) }));
-    // Le dimanche 25 octobre, Paris a changé d’heure dans la nuit : 14 h UTC, c’est 15 h.
+    // Le dimanche 25 octobre, Paris a changé d’heure dans la nuit : 14 h UTC, c’est 15 h. Neuf matchs se jouent, huit y sont.
     expect(simple(leTexte(p))).toBe([
       'Les matchs du week-end, à l’heure de Paris',
       '',
+      'Vendredi 23 octobre',
+      '20:45 · Rennes – Strasbourg (Ligue 1)',
+      '',
       'Samedi 24 octobre',
+      '14:00 · Real Madrid – Getafe (LaLiga)',
+      '16:00 · Liverpool – Everton (Premier League)',
+      '18:30 · Man City – Fulham (Premier League)',
       '21:00 · PSG – OL (Ligue 1)',
       '',
       'Dimanche 25 octobre',
       '15:00 · Arsenal – Chelsea (Premier League)',
+      '16:00 · Barça – Villarreal (LaLiga)',
       'Heure à confirmer · OM – Monaco (Ligue 1)',
       '',
-      'Programme préparé par Baromatch le vendredi 23 octobre. Tous les matchs de la semaine : baromatch.fr/matchs',
+      'Un choix parmi les 9 matchs du week-end sur Baromatch, préparé le vendredi 23 octobre. Tous les matchs de la semaine : baromatch.fr/matchs',
     ].join('\n'));
   });
 
   test('quand il n’y a que huit matchs sur tous ceux du week-end, le texte collé le dit lui-même, du même nombre que la page', async () => {
     const p = laPage(await batir({ source: `capture:${CAPTURE}`, maintenant: MAINTENANT_DE_LA_CAPTURE }));
-    const [, total] = simple(texteVisible(p.contenu)).match(/On a choisi 8 matchs sur les (\d+) du week-end/);
+    const [, total] = simple(texteVisible(p.contenu)).match(/Baromatch suit (\d+) matchs du week-end\. On en a choisi 8/);
     expect(Number(total)).toBeGreaterThan(8);
     const lignes = simple(leTexte(p)).split('\n');
     expect(lignes.filter((l) => l.includes(' · '))).toHaveLength(8);
-    expect(lignes.at(-1)).toMatch(new RegExp(`^Un choix parmi les ${total} matchs du week-end, préparé par Baromatch le \\S+ \\d+ \\S+\\. Tous les matchs de la semaine : baromatch\\.fr/matchs$`));
+    expect(lignes.at(-1)).toMatch(new RegExp(`^Un choix parmi les ${total} matchs du week-end sur Baromatch, préparé le \\S+ \\d+ \\S+\\. Tous les matchs de la semaine : baromatch\\.fr/matchs$`));
   });
 
   test('une ligne étroite ne coupe ni « à l’heure », ni le nom d’une compétition, et ne commence pas par un tiret', async () => {
@@ -117,17 +130,25 @@ test.describe('la page, telle que le générateur l’écrit', () => {
     expect(simple(texteVisible(p.contenu))).toContain('pas encore ouverte');
   });
 
-  test('moins de trois matchs : lisible, mais hors de l’index ; aucun : elle le dit, et le lien reste', async () => {
-    const un = laPage(await batir({ brut: listes([{ id: 'a', startAt: '2026-10-24T19:00:00Z', league: 'Ligue 1', homeTeam: 'Paris Saint-Germain', awayTeam: 'Olympique Lyonnais' }]) }));
-    expect(un.indexable).toBe(false);
-    expect(leTexte(un)).toContain('PSG');
-    const aucun = laPage(await batir({ brut: listes([{ id: 'a', startAt: '2026-10-27T20:00:00Z', league: 'Ligue 1', homeTeam: 'OGC Nice', awayTeam: 'Toulouse FC' }]) }));
-    expect(aucun.indexable).toBe(false);
-    expect(aucun.contenu).not.toContain('id="a-copier"');
-    expect(aucun.contenu).not.toContain('data-copie="a-copier"');
-    expect(simple(texteVisible(aucun.contenu))).toContain('Aucun match annoncé ce week-end.');
-    expect(aucun.contenu).toContain('data-copie="adresse"');
-    expect(controlerLaPage(aucun)).toEqual([]);
+  test('trop peu de matchs connus, ou aucun : pas de texte, la page le dit, sort de l’index, et le lien reste', async () => {
+    const connus = [
+      ['a', '2026-10-24T19:00:00Z', 'Ligue 1', 'Paris Saint-Germain', 'Olympique Lyonnais'], ['b', '2026-10-25T14:00:00Z', 'Premier League', 'Arsenal FC', 'Chelsea FC'],
+      ['c', '2026-10-25T19:45:00Z', 'Ligue 1', 'Olympique de Marseille', 'AS Monaco'], ['d', '2026-10-31T20:00:00Z', 'Ligue 1', 'OGC Nice', 'Toulouse FC'],
+    ].map(([id, startAt, league, homeTeam, awayTeam]) => ({ id, startAt, league, homeTeam, awayTeam }));
+    for (const [n, matches] of [[3, connus], [1, connus.slice(0, 1)], [0, connus.slice(3)]]) {
+      const p = laPage(await batir({ brut: listes(matches) }));
+      expect(p.indexable, `${n} matchs`).toBe(false);
+      expect(p.contenu).not.toContain('id="a-copier"');
+      expect(p.contenu).not.toContain('data-copie="a-copier"');
+      expect(simple(texteVisible(p.contenu))).toContain('Pas assez de matchs annoncés ce week-end pour en faire un texte. Prends le lien : il reste à jour.');
+      // Le reste de la page ne parle pas d’un texte qui n’y est pas, et le lien est la première chose à prendre, pas un « ou ».
+      const visible = simple(texteVisible(p.contenu.replace(/<h2 [^>]*visuellement-cache[\s\S]*?<\/h2>/, '')));
+      expect(visible).toContain('Pas assez de matchs');
+      expect(visible).not.toMatch(/Comment faire|On en a choisi|Le texte|Ou juste/);
+      expect(p.contenu.match(/<section class="([^"]*)" aria-labelledby="titre-lien"/)[1]).toContain('chap--ouvre');
+      expect(p.contenu).toContain('class="scene__bouton" data-copie="adresse"');
+      expect(controlerLaPage(p)).toEqual([]);
+    }
   });
 
   test('la page de la semaine y mène, d’un lien', async () => {
@@ -145,7 +166,7 @@ test.describe('dans un navigateur', () => {
   let serveur;
   test.beforeAll(async () => {
     dossier = mkdtempSync(path.join(tmpdir(), 'pour-ton-site-'));
-    await construireLeSiteDExemple(dossier, { rendu: null });
+    await construireLeSiteDExemple(dossier, { rendu: null, source: `capture:${CAPTURE}`, maintenant: MAINTENANT_DE_LA_CAPTURE });
     serveur = await demarrerServeur(await portLibre(), -1, { dossier });
   });
   test.afterAll(async () => {
@@ -167,7 +188,7 @@ test.describe('dans un navigateur', () => {
     await expect(onglet.getByRole('status')).toHaveText('C’est copié.');
     const pris = simple(await onglet.evaluate(() => navigator.clipboard.readText()));
     expect(pris).toMatch(/^Les matchs du week-end, à l’heure de Paris\n\n/);
-    expect(pris).toMatch(/\n\nProgramme préparé par Baromatch le vendredi 23 octobre\. Tous les matchs de la semaine : baromatch\.fr\/matchs$/);
+    expect(pris).toMatch(/\n\nUn choix parmi les \d+ matchs du week-end sur Baromatch, préparé le jeudi 15 octobre\. Tous les matchs de la semaine : baromatch\.fr\/matchs$/);
     await expect(texte).toBeVisible();
     // Le même geste en haut de la page et à côté de l’adresse.
     const liens = onglet.getByRole('button', { name: 'Copier le lien' });
@@ -250,11 +271,31 @@ test.describe('dans un navigateur', () => {
     const { types, html } = await riche(onglet);
     expect(types).toEqual(['text/html', 'text/plain']);
     expect(html).toMatch(/<p><b>Les matchs du week-end,/);
-    expect(html).toMatch(/<p><b>Samedi 24 octobre<\/b><br>\d\d:\d\d · /);
+    expect(html).toMatch(/<p><b>Samedi 17 octobre<\/b><br>\d\d:\d\d · /);
     expect(html).not.toMatch(/<a\b|href|style=|class=|<span|<div/);
     // Les mêmes mots des deux côtés.
     const mots = (texte) => simple(texte).replace(/&nbsp;/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
     expect(mots(html)).toBe(mots(await onglet.evaluate(() => navigator.clipboard.readText())));
+    await contexte.close();
+  });
+
+  test('pris à la main, le texte part comme avec le bouton : ni notre police, ni nos couleurs, ni notre fond blanc', async ({ browser }) => {
+    const contexte = await browser.newContext({ viewport: { width: 390, height: 844 }, permissions: ['clipboard-read', 'clipboard-write'] });
+    const onglet = await contexte.newPage();
+    await ouvrir(onglet);
+    const bouton = onglet.getByRole('button', { name: 'Copier le texte' });
+    await bouton.click();
+    await expect(onglet.getByRole('button', { name: 'Copié' })).toBeVisible();
+    const duBouton = await riche(onglet);
+    await onglet.evaluate(() => navigator.clipboard.writeText('vide'));
+    await onglet.locator('#a-copier').click();
+    await onglet.keyboard.press('ControlOrMeta+C');
+    await expect.poll(() => onglet.evaluate(() => navigator.clipboard.readText())).not.toBe('vide');
+    expect(await riche(onglet)).toEqual(duBouton);
+    // Le reste de la page se copie comme partout.
+    await onglet.locator('h1').selectText();
+    await onglet.keyboard.press('ControlOrMeta+C');
+    await expect.poll(async () => simple(await onglet.evaluate(() => navigator.clipboard.readText())).trim()).toBe('Les matchs du week-end, sur ton site');
     await contexte.close();
   });
 

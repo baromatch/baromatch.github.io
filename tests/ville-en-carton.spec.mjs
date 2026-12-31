@@ -85,17 +85,19 @@ test('une pièce n’est allumée que si un bar publié est dans l’arrondissem
 
 test('la scène dit ce qui est vrai : aucun bar, ou combien ; et la même ligne que l’accueil à côté du bouton', () => {
   // Un arrondissement qui a des bars : combien, en haut du papier qui les nomme (tests/bar-chez-ses-voisines.spec.mjs).
-  const verite = (html) => sceneDe(html).match(/<p class="(?:scene__verite|chez__titre)">([^<]*)<\/p>/)?.[1] ?? null;
+  const verite = (html) => sceneDe(html).match(/<p class="(?:scene__verite|chez__titre)">([^<]*)<\/p>/)?.[1].replace(/\u00a0/g, ' ') ?? null;
   expect(verite(pageDe('sansBar', PARIS))).toBe('Aucun bar de Paris n’est encore sur Baromatch.');
   expect(verite(pageDe('avecBars', PARIS))).toBe('2 bars de Paris sont sur Baromatch.');
   expect(verite(pageDe('avecBars', CHEMINS[10]))).toBe('1 bar du 11e diffuse ce match.');
-  expect(verite(pageDe('avecBars', CHEMINS[11]))).toBe('Aucun bar du 12e n’est encore sur Baromatch.');
+  // Un arrondissement qui n’en a pas dit aussi où chercher le bar qu’on appelle, avec les mots de « Ce soir ».
+  expect(verite(pageDe('avecBars', CHEMINS[11]))).toBe('Quel bar ? Cherche « bar sportif » sur la carte de ton téléphone. Aucun bar du 12e n’est encore sur Baromatch.');
   expect(verite(pageDe('sansBar', '/regarder-le-match/'))).toBe('Aucun bar n’est encore sur Baromatch.');
   for (const chemin of [PARIS, CHEMINS[10], '/regarder-le-match/lyon/', '/regarder-le-match/']) {
     expect(sceneDe(pageDe('sansBar', chemin)), chemin).toMatch(/<a class="scene__bouton" href="#attente">Me prévenir<\/a>\s*<p class="scene__etat">On t’écrit quand l’appli ouvre dans ta ville\. Gratuite, en test sur iPhone et Android\.<\/p>/);
     expect(pageDe('sansBar', chemin).match(/<form class="attente" id="attente"/g), chemin).toHaveLength(1);
     // Une phrase dit ce qu’est Baromatch, ou où il commence, avant le bouton.
-    expect(texteDe(sceneDe(pageDe('sansBar', chemin))), chemin).toMatch(/Baromatch t’aidera à trouver un bar qui passe ton match|Baromatch commence à Paris/);
+    const quoi = chemin === CHEMINS[10] ? /Bientôt, plus besoin d’appeler : Baromatch te trouve le bar et garde ta place\. Me prévenir/ : /Baromatch t’aidera à trouver un bar qui passe ton match|Baromatch commence à Paris/;
+    expect(texteDe(sceneDe(pageDe('sansBar', chemin))), chemin).toMatch(quoi);
   }
 });
 
@@ -153,7 +155,8 @@ test('pendant un match : la première ligne est toujours celui que la scène com
   const lignes = (html) => html.split('<ul class="rangs')[1].split('\n</ul>\n')[0].split(/<li>(?=<(?:div|a|span) class="rang)/).slice(1).map((l) => ({
     match: l.match(/regarder-matchs__nom">([^<]+)</)[1].replace(/\u00a0/g, ' '), debut: Date.parse(l.match(/datetime="([^"]+)"/)[1]), commence: texteDe(l).includes('Commencé'),
   }));
-  const compteDe = (html) => sceneDe(html).match(/<p class="prochain">\s*<(?:a|strong)[^>]*>([^<]+)</)?.[1];
+  // Le match que la scène nomme : sur sa ligne quand un bar le passe ; sans bar, dans la phrase à dire au téléphone.
+  const compteDe = (html) => sceneDe(html).match(/<p class="prochain">\s*<(?:a|strong)[^>]*>([^<]+)</)?.[1] ?? texteDe(sceneDe(html)).match(/« Vous passez (.+?),? (?:(?:\p{L}+ \d+ )?à \d\d:\d\d,|avec le son)/u)?.[1];
   // Trente minutes après le premier coup d’envoi de la liste : sans bar (la semaine enregistrée), puis avec des bars (le scénario).
   const reglages = { sansBar: { source: `capture:${CAPTURE}`, contenu: chargerLeContenu(racine) }, avecBars: { source: `scenario:${SCENARIO}`, contenu: contenuDuScenario() } };
   for (const etat of ['sansBar', 'avecBars']) {
@@ -568,7 +571,7 @@ const lireLaPiece = () => {
   const bas = document.querySelector('.tranche use');
   const bord = Array.from({ length: 200 }, (_, i) => face.getPointAtLength((face.getTotalLength() * i) / 200)).flatMap((p) => [0, Number(bas.getAttribute('y'))].map((y) => poser(bas, p.x, p.y + y)));
   return {
-    piece: r('.en-main'), titre: r('.titre__h'), mots: r('.prochain'), ecran: innerWidth, dit: document.querySelector('.tenue clipPath text').textContent,
+    piece: r('.en-main'), titre: r('.titre__h'), mots: r('.scene__mots > :first-child'), ecran: innerWidth, dit: document.querySelector('.tenue clipPath text').textContent,
     rond: { g: rond.x - rond.r, d: rond.x + rond.r, h: rond.y - rond.r, b: rond.y + rond.r }, taille: 2 * rond.r,
     // Négatif : le sous-bock le touche, de tant de pixels.
     duBord: Math.min(...bord.map(([x, y]) => Math.hypot(x - rond.x, y - rond.y))) - rond.r,

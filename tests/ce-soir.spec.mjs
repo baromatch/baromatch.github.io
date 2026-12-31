@@ -488,9 +488,10 @@ test('un grand soir : les plus suivis se touchent, en quatre rangées ; un lien 
   expect(heuresDe(p)).toEqual(['13:30', '16:00', '18:30', '21:00']);
   expect(affiches).toHaveLength(5);
   expect(sceneDe(p)).toContain('<li class="choix__autres"><a href="#titre-matchs">Et 2 autres</a></li>');
-  // Le premier coup d’envoi est ouvert ; aucun ne compte le temps qui reste.
-  expect(affiches[0]).toEqual({ adresse: '/matchs/aston-villa-leeds-united-2026-12-26/', dit: 'Aston Villa – Leeds, 13:30, Premier League', colle: null, contre: `Appelle un bar, et demande : ${aDire('Aston Villa – Leeds', ' à 13:30')}`, bar: null, ouvert: true });
-  expect(affiches.slice(1).every((x) => !x.colle && !x.ouvert)).toBe(true);
+  // Le premier coup d’envoi est en tête de liste, sans aucun club suivi ; le premier match d’un club suivi est ouvert (generateur/ordre.mjs, enTete) ; aucun ne compte le temps qui reste.
+  expect(affiches[0]).toEqual({ adresse: '/matchs/aston-villa-leeds-united-2026-12-26/', dit: 'Aston Villa – Leeds, 13:30, Premier League', colle: null, contre: `Appelle un bar, et demande : ${aDire('Aston Villa – Leeds', ' à 13:30')}`, bar: null, ouvert: false });
+  expect(affiches[1]).toEqual({ adresse: '/matchs/tottenham-bournemouth-2026-12-26/', dit: 'Tottenham – Bournemouth, 16:00, Premier League', colle: null, contre: `Appelle un bar, et demande : ${aDire('Tottenham – Bournemouth', ' à 16:00')}`, bar: null, ouvert: true });
+  expect(affiches.slice(2).every((x) => !x.colle && !x.ouvert)).toBe(true);
   expect(p.contenu).not.toContain('data-decompte');
   const liste = sectionDe(p, 'titre-matchs');
   const lignes = rangsDe(liste);

@@ -5,7 +5,7 @@
 // l’affiche d’un match (deux-encres.mjs) et, contre elle, ce qu’il faut dire au téléphone pour le voir ; dessous, les matchs du soir. On
 // touche le sien : l’affiche, ses deux couleurs, son heure, la phrase et la lumière de la scène deviennent les siennes. Un vrai bar publié
 // passe ce match : son nom et sa rue prennent la place de la phrase. Des boutons radio et du CSS, aucun script (« matchs à toucher », plus bas).
-// Le match ouvert d’avance : un club français suivi, sinon le prochain coup d’envoi ; à la même heure, le club le plus suivi. Un grand
+// Le match ouvert d’avance : le plus attendu (ordre.mjs, enTete), comme sur la page d’un arrondissement sans bar. Un grand
 // soir (jusqu’à 24 matchs un samedi) : les plus suivis, en quatre rangées de deux au plus, et un lien vers tous les autres sur la feuille. Un
 // match commencé garde son affiche et ses couleurs ; un autocollant rond le dit : « Commencé », puis « Joué » (scene.mjs, etatDuMatch), même
 // sur une page qu’aucun passage n’a refaite (places.js). Tous commencés : sous le jour, un lien et sa petite affiche mènent au prochain coup
@@ -26,6 +26,7 @@
 // Ses données structurées : la page, son fil d’Ariane et la liste des matchs qu’elle montre, chacun vers sa page ; les soirées (Event)
 // restent sur les pages des matchs et des bars, où elles sont décrites. Comme une page de match, elle a le bloc « Partager » et son image
 // d’aperçu : le jour écrit en entier, ses matchs, le vrai nombre de vrais bars.
+import { auCoupDEnvoi, auTelephone, jusquA } from './au-telephone.mjs';
 import { DUREE_MATCH_MS, HEURE_MS, JOUR_MS } from './donnees.mjs';
 import { afficheDuMatch } from './deux-encres.mjs';
 import { pastille } from './pastille.mjs';
@@ -33,11 +34,12 @@ import { heureDeParis, heureDuJour, jourDeParis, jourEnLettres } from './heure.m
 import { accorder, capitale, echapper as e, enumerer } from './texte.mjs';
 import { adresseDe, ancreDeLaSoiree, cheminDuBar, cheminDuMatch, debutDe, filDAriane, pageWeb } from './jsonld.mjs';
 import { appel, appelSurPlace, carteDuBar, commentCaMarche, enAttenteDesBars, fil, page, REPERE_DU_PARTAGE, SCRIPT_DES_PLACES } from './gabarits.mjs';
+import { dansLOrdre, enTete, rangDeSuivi } from './ordre.mjs';
 import { grouperParLieu, programmeIndexable, titre } from './pages.mjs';
 import { afficheDeLaPage } from './partage.mjs';
 import { planDeCarton } from './plan-de-carton.mjs';
 import { CHAMPIONNATS, etatDuMatch, feuille, finDuMatch, lieux, lumiere, motsDeLaScene, pageDeLaFeuille, rangDuMatch, SANS_EXTRAIT, scene, titreEnLignes } from './scene.mjs';
-import { dansLOrdre, depuisSonDebut, rangDeSuivi, enChapitre, enLarge, enPli, FEUILLE_DES_PILES, lesVilles, lignesDuJour, parJour, piles, PLANCHE_DES_TOURS, versWhatsApp } from './semaine.mjs';
+import { depuisSonDebut, enChapitre, enLarge, enPli, FEUILLE_DES_PILES, lesVilles, lignesDuJour, parJour, piles, PLANCHE_DES_TOURS, versWhatsApp } from './semaine.mjs';
 import { TEXTES_SUIVRE } from './suivre.mjs';
 
 // La vie d’une page « Ce soir » : l’écart le plus long entre deux passages qui refont les pages (celui des 3 heures,
@@ -170,7 +172,6 @@ export const fabriquerCeSoir = ({ donnees, contenu, cadre, avecPresse = false, p
   const aUnePage = (m) => avecPage.has(cheminDuMatch(m));
   const commence = (m) => Boolean(etatDuMatch(m, maintenant));
   const duJour = (m) => jourDeParis(m.debut) === aujourdhui;
-  const parDebut = dansLOrdre();
 
   // ---------- Ce soir, et la suite ----------
   // D’abord ce qui vient, puis ce qui se joue déjà, puis un match reporté ou annulé : le même ordre partout sur la page.
@@ -179,8 +180,8 @@ export const fabriquerCeSoir = ({ donnees, contenu, cadre, avecPresse = false, p
   const pasFinis = donnees.matchs.filter((m) => m.debut + DUREE_MATCH_MS > maintenant && !joue(m) && (duJour(m) || commence(m)));
   // Tous les matchs du jour sont joués : ils restent sur la feuille jusqu’à minuit, le dernier parti devant ; la scène donne les prochains.
   const fini = !pasFinis.some((m) => !m.statut) && donnees.matchs.some((m) => duJour(m) && joue(m));
-  const ceSoir = fini ? [...donnees.matchs.filter((m) => duJour(m) && joue(m)).sort((a, b) => b.debut - a.debut || parDebut(a, b)), ...pasFinis]
-    : pasFinis.sort((a, b) => etape(a) - etape(b) || parDebut(a, b));
+  const ceSoir = fini ? [...donnees.matchs.filter((m) => duJour(m) && joue(m)).sort((a, b) => b.debut - a.debut || dansLOrdre(a, b)), ...pasFinis]
+    : pasFinis.sort((a, b) => etape(a) - etape(b) || dansLOrdre(a, b));
   // « Ce soir », dès 17 h, sauf un jour qui a encore un match de l’après-midi : « aujourd’hui », « Les matchs du jour ».
   const deJour = ceSoir.some((m) => m.heureConfirmee && duJour(m) && heureDuJour(m.debut) < 17);
   const leSoir = heureDuJour(maintenant) >= 17 && !deJour ? 'soir' : 'jour';
@@ -199,9 +200,9 @@ export const fabriquerCeSoir = ({ donnees, contenu, cadre, avecPresse = false, p
   const titreDuSoir = deJour ? (avecBars.length ? t.titreDuJour : t.duJour) : avecBars.length ? t.titre : t.titreSansBar;
   // Tous les coups d’envoi sont passés : la scène le dit, et montre où est la suite.
   const entame = joues.length > 0 && joues.every(commence);
-  const prochains = donnees.matchs.filter((m) => !ceSoir.includes(m) && m.debut > maintenant && !m.statut && aUnePage(m)).sort(parDebut).slice(0, PROCHAINS);
+  const prochains = donnees.matchs.filter((m) => !ceSoir.includes(m) && m.debut > maintenant && !m.statut && aUnePage(m)).sort(dansLOrdre).slice(0, PROCHAINS);
   // Les matchs à venir (après ce soir) qu’un vrai bar diffuse : la page ne parle de « bars qui les diffusent » qu’avec eux.
-  const aVenirAvecBars = donnees.matchs.filter((m) => !ceSoir.includes(m) && m.debut > maintenant && !m.statut && m.soirees.length > 0).sort(parDebut);
+  const aVenirAvecBars = donnees.matchs.filter((m) => !ceSoir.includes(m) && m.debut > maintenant && !m.statut && m.soirees.length > 0).sort(dansLOrdre);
 
   // ---------- Les places ----------
   const placesDe = placesEnMots({ nuits, maintenant, marque, textes });
@@ -215,8 +216,6 @@ export const fabriquerCeSoir = ({ donnees, contenu, cadre, avecPresse = false, p
   // Où en est un match : rien s’il vient ; « commencé à 21:00 » (la veille : « commencé hier à 23:30 ») s’il se joue ; son statut s’il
   // ne se joue pas.
   const depuis = (m) => (duJour(m) ? s.commence : s.commenceHier);
-  // Ce qui n’est vrai qu’un temps, et ce qui le remplace sur une page restée en ligne (places.js).
-  const jusquA = (fin, sinon) => ` data-jusqua="${new Date(fin).toISOString()}" data-sinon="${e(sinon)}"`;
   // Ce que l’affiche ne dit qu’à l’œil, ou pas du tout : son jour (un autre soir), son heure ou son statut, sa compétition.
   const ditAussi = (m) => `, ${[duJour(m) ? '' : jourEnLettres(m.debut), m.statut ? textes.match[m.statut] : m.heureConfirmee ? heureDeParis(m.debut) : textes.match.aConfirmer, m.competition].filter(Boolean).join(', ')}`;
   const jourCourt = (m) => jourEnLettres(m.debut).split(' ').slice(0, 2).join(' ');
@@ -232,13 +231,12 @@ export const fabriquerCeSoir = ({ donnees, contenu, cadre, avecPresse = false, p
   const aRegarder = joues.filter((m) => !joue(m));
   const sujet = aRegarder.length ? aRegarder : prochains;
   // Deux ordres. Ceux qu’on garde un grand soir : un vrai bar, puis à venir, puis les clubs les plus suivis. Celui qu’on ouvre d’avance : un
-  // vrai bar, à venir, un club français suivi, puis le premier coup d’envoi.
+  // vrai bar, à venir, puis le match qu’on met en avant partout (enTete).
   const auBar = (m) => (m.soirees.length ? 0 : 1);
-  const [francais, suivi] = [rangDeSuivi({ francais: true }), rangDeSuivi()];
-  const parAttente = (a, b) => auBar(a) - auBar(b) || etape(a) - etape(b) || suivi(a) - suivi(b) || parDebut(a, b);
-  const parUrgence = (a, b) => auBar(a) - auBar(b) || etape(a) - etape(b) || francais(a) - francais(b) || a.debut - b.debut || suivi(a) - suivi(b) || parDebut(a, b);
+  const parAttente = (a, b) => auBar(a) - auBar(b) || etape(a) - etape(b) || rangDeSuivi(a) - rangDeSuivi(b) || dansLOrdre(a, b);
+  const parUrgence = (a, b) => auBar(a) - auBar(b) || etape(a) - etape(b) || enTete(a, b);
   // Un paquet par coup d’envoi ; la place de « Et 13 autres » compte dans le dernier.
-  const parHeure = (matchs) => [...Map.groupBy([...matchs].sort((a, b) => a.debut - b.debut || etape(a) - etape(b) || suivi(a) - suivi(b) || parDebut(a, b)), (m) => `${m.debut} ${m.heureConfirmee}`).values()];
+  const parHeure = (matchs) => [...Map.groupBy([...matchs].sort((a, b) => a.debut - b.debut || etape(a) - etape(b) || dansLOrdre(a, b)), (m) => `${m.debut} ${m.heureConfirmee}`).values()];
   const rangees = (matchs) => parHeure(matchs).reduce((n, paquet, i, tous) => n + Math.ceil((paquet.length + (i === tous.length - 1 && matchs.length < sujet.length)) / 2), 0);
   // Un soir sans match : les premiers à se jouer, et d’abord celui que le jour annonce (« Prochain match : vendredi 1er à 21:00 »).
   const parOrdre = aRegarder.length ? parAttente : (a, b) => a.debut - b.debut || parAttente(a, b);
@@ -248,24 +246,13 @@ export const fabriquerCeSoir = ({ donnees, contenu, cadre, avecPresse = false, p
   const numeros = new Map(paquets.flat().map((m, i) => [m, i + 1]));
   const reste = sujet.length - aToucher.length;
 
-  // Avant son coup d’envoi, puis après, même sur une page qu’aucun passage n’a refaite (places.js).
-  const puis = (m, avant, apres) => (commence(m) ? ['', apres] : m.heureConfirmee ? [jusquA(m.debut, apres), avant] : ['', avant]);
-  // Les mots qu’il remplacera, et la place des plus longs des deux (soir.css, .place) : rien ne bouge autour.
-  const change = (m, avant, apres, { place = true } = {}) => {
-    const [quand, dit] = puis(m, avant, apres);
-    if (!quand) return e(dit);
-    const mots = `<span${quand}>${e(dit)}</span>`;
-    return place ? `<span class="place" data-avant="${e(avant)}" data-apres="${e(apres)}">${mots}</span>` : mots;
-  };
+  const { puis, change } = auCoupDEnvoi(maintenant);
   const affiche = (m) => {
     const colle = commence(m) ? pastilleDe(m) : m.heureConfirmee && duJour(m) ? `<span${jusquA(m.debut, s.commenceSeul)}></span>` : '';
     const dessin = `${afficheDuMatch(m, { niveau: 'span', jours: 0, classe: 'belle--petite', suite: ditAussi(m) })}${colle ? ` <span class="affiche__pastille">${colle}</span>` : ''}`;
     return `<div class="affiche">${aUnePage(m) ? `<a href="${cheminDuMatch(m)}">${dessin}</a>` : dessin}</div>`;
   };
   // Contre l’affiche : un vrai bar qui passe ce match, son nom et sa rue ; sinon, ce qu’on demande à un bar au téléphone.
-  const quandLeDire = (m) => ` ${[(duJour(m) ? (m.heureConfirmee ? '' : moment.moment) : jourCourt(m)).replaceAll(' ', '\u00a0'), m.heureConfirmee ? `à\u00a0${heureDeParis(m.debut)}` : ''].filter(Boolean).join(' ')}`;
-  // Deux noms courts ne se séparent pas ; plus longs, ils passent à la ligne après le tiret, jamais avant.
-  const bienCoupe = (texte, m) => e(texte).replace(e(nomCourt(m)), (deux) => (deux.length < 22 ? `<span class="paire">${deux}</span>` : deux.split(' – ').map((nom) => nom.replaceAll(' ', '\u00a0')).join('\u00a0– '))).replace(' son\u00a0?', '\u00a0son\u00a0?');
   const barsDe = (m) => new Set(m.soirees.map((x) => x.bar.id)).size;
   const papier = (m) => {
     const [x] = [...m.soirees].sort((a, b) => (b.bar.ville.cle === 'paris') - (a.bar.ville.cle === 'paris') || parLieu(a, b));
@@ -275,14 +262,7 @@ export const fabriquerCeSoir = ({ donnees, contenu, cadre, avecPresse = false, p
       const passe = change(m, ...(n > 1 ? [s.desBars, s.desBarsEnCours] : [s.unBar, s.unBarEnCours]).map((dit) => remplir(dit, { n })));
       return `<a class="papier papier--bar" href="${cheminDuBar(x.bar)}#${ancreDeLaSoiree(m)}"><small>${passe}</small> <b>${e(x.bar.nom)}</b> <span>${e(x.bar.adresse).replace(/(\d{5}) (?=\S+$)/, '$1\u00a0')}</span></a>`;
     }
-    // « à 21:00 », puis « ce soir », aussi long : la phrase ne se recoupe pas. L’après-midi, l’heure s’en va, sans rien à sa place.
-    const phrase = (quand) => remplir(s.demande, { match: nomCourt(m), quand });
-    const [avant, leSoirMeme] = [quandLeDire(m), duJour(m) && heureDuJour(m.debut) >= 17];
-    const quand = leSoirMeme ? ` ${change(m, `${avant.trim()},`, `${t.soir.moment.replaceAll(' ', '\u00a0')},`)}` : change(m, `${avant},`, ',', { place: false });
-    // Une longue phrase s’écrit plus petit : elle tient contre l’affiche (soir.css).
-    const longueur = phrase(avant).length;
-    const taille = longueur > 72 ? ' class="tres-long"' : longueur > 57 ? ' class="long"' : '';
-    return `<div class="papier"><small>${change(m, s.appelle, s.appelleEnCours)}</small><p${taille}>${bienCoupe(phrase('{quand}'), m).replace('{quand},', () => quand)}</p></div>`;
+    return auTelephone(m, { textes, maintenant, moment: moment.moment });
   };
   const vue = (m) => `<div class="vue">\n${affiche(m)}\n${papier(m)}\n</div>`;
   const aToucherUn = (m) => {
@@ -447,7 +427,7 @@ ${lesVilles(villes.map((v) => ({ ...v, note: v.bars ? accorder(v.bars, 'bar') : 
   // Son affiche : les matchs de ce jour-là, finis ou pas (pas celui de la veille qui se joue encore après minuit) : elle
   // reste la même toute la journée, tant que les matchs et les bars du jour ne changent pas. Un jour dont aucun match ne
   // s’écrit avec les polices de l’affiche (un seul match, en cyrillique) : l’image générale du site.
-  const partage = { sorte: 'ce-soir', jour: maintenant, maintenant, matchs: donnees.matchs.filter((m) => jourDeParis(m.debut) === aujourdhui).sort(parDebut), message: question };
+  const partage = { sorte: 'ce-soir', jour: maintenant, maintenant, matchs: donnees.matchs.filter((m) => jourDeParis(m.debut) === aujourdhui).sort(dansLOrdre), message: question };
   const { carte, image } = afficheDeLaPage(chemin, partage, { images, textes });
 
   // Les bars que la page nomme (leurs cartes, et ceux des prochains soirs au bar), gardés dans l’état comme pour toute

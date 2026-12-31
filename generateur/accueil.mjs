@@ -21,6 +21,7 @@ import { DUREE_MATCH_MS, MOTS_INTERDITS } from './donnees.mjs';
 import { heureDeParis, isoDeParis, jourDeParis, jourEnLettres, joursEntre } from './heure.mjs';
 import { dessinDe, insigne, slugDe } from './insigne.mjs';
 import { cheminDuMatch } from './jsonld.mjs';
+import { dansLOrdre } from './ordre.mjs';
 import { accorder, capitale, echapper as e, insecables } from './texte.mjs';
 
 export const ACCUEIL = 'index.html';
@@ -65,10 +66,6 @@ export const jourDit = (debut, maintenant, t) => {
 // Un match que l’accueil compte : ni reporté ni annulé, pas fini, à l’heure confirmée (sans elle, on ne peut dire ni
 // « 21:00 » ni « ce soir »).
 const aVenir = (m, maintenant) => m.debut + DUREE_MATCH_MS > maintenant && !m.statut && m.heureConfirmee !== false;
-// À l’heure égale, un club de Paris d’abord (le site est celui de Paris), puis l’ordre des adresses.
-const CLUBS_DE_PARIS = ['psg', 'paris-fc'];
-const rangDeParis = (m) => (CLUBS_DE_PARIS.some((c) => m.domicile.cle === c || m.exterieur.cle === c) ? 0 : 1);
-const dansLOrdre = (a, b) => a.debut - b.debut || rangDeParis(a) - rangDeParis(b) || a.slug.localeCompare(b.slug);
 
 // Les matchs du jour que la page montre : ceux du premier jour qui n’a pas fini d’en jouer, du premier au dernier.
 export const matchsDeLAccueil = (donnees, maintenant) => {

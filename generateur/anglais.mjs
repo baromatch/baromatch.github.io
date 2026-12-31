@@ -39,6 +39,7 @@ import { heureDuJour, jourDeParis } from './heure.mjs';
 import { adresseDe, cheminDuBar, cheminDuMatch, debutDe, filDAriane, IMAGE, listeDesBars, pageWeb } from './jsonld.mjs';
 import { cheminEnAnglais, heureALAnglaise, jourALAnglaise, jourEntierALAnglaise, VOIX } from './langue.mjs';
 import { corpsDuMatch, FEUILLE_DU_MATCH } from './match.mjs';
+import { dansLOrdreDe } from './ordre.mjs';
 import { couper, grouperParLieu, SEUILS } from './pages.mjs';
 import { chapitre, etatDuMatch as ouEnEst, feuille, lieux, motsDeLaScene, pageDeLaFeuille, rangDuMatch, rangs, resteSurCarton, SANS_EXTRAIT, scene, sommaire, surLesDeuxPages, titreEnLignes } from './scene.mjs';
 import { cheminDeLaCompetition, dansLIndex, feuillesDUneCompetition, TEXTES_SUIVRE } from './suivre.mjs';
@@ -92,7 +93,8 @@ export const nomAnglais = (club, t = TEXTES_EN) => {
 // « PSG v Barcelona ».
 const nomDuMatch = (m) => `${m.domicile.court}${VOIX.en.entre}${m.exterieur.court}`;
 const parLieu = (a, b) => (a.arrondissement?.numero ?? 0) - (b.arrondissement?.numero ?? 0) || a.nom.localeCompare(b.nom, 'fr');
-const parDebut = (a, b) => a.debut - b.debut || a.slug.localeCompare(b.slug);
+// Les clubs que le visiteur anglais vient voir (en.json) : ceux que la page de la Premier League met en avant.
+const parDebut = dansLOrdreDe(TEXTES_EN.competition.journee.dAbord);
 
 // Le premier texte dont la longueur va (un titre de 15 à 60 caractères, une description de 70 à 155) ; sinon le dernier,
 // coupé proprement : les bornes que le contrôle vérifie.
@@ -275,7 +277,7 @@ ${apres}`;
     const quand = quandALAnglaise(match, t);
     const clubs = [match.domicile.cle, match.exterieur.cle];
     const prochains = tous.filter((m) => m.slug !== match.slug && m.debut > Math.max(match.debut, maintenant - DUREE_MATCH_MS) && enCoursOuAVenir(m)
-      && [m.domicile.cle, m.exterieur.cle].some((cle) => clubs.includes(cle))).sort((a, b) => a.debut - b.debut);
+      && [m.domicile.cle, m.exterieur.cle].some((cle) => clubs.includes(cle))).sort(parDebut);
     const soirees = vivant && !passe ? match.soirees.filter(deParis) : [];
     const bars = soirees.map((s) => s.bar).sort(parLieu);
     const ailleurs = vivant && match.soirees.length > soirees.length

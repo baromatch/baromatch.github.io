@@ -12,8 +12,16 @@ import { couleurVive } from './tableau.mjs';
 import { auBoutDeLaLigne, avecSonChiffre, capitale, echapper as e } from './texte.mjs';
 import { HEURE_MS } from './donnees.mjs';
 
+// Les deux feuilles servies partout où il y a une scène : leurs longs commentaires sont ici, elles pèsent sur chaque page.
+// carton.css, après styles.css, sur <body class="carton"> : une table la nuit (.scene), une feuille de papier (.feuille). Le comptoir, c’est deux
+// planches répétées (--planche : leur largeur), éclairées en --lampe. Un grand titre posé sur la nuit ou sur le bois est éclairé par la même
+// lampe que les objets : la crème de « Ici. » (à l’écran ; sur papier, il garde l’encre). « Pas encore de bar », déjà dit par la scène : une
+// ligne calme ; l’invitation prend le grand titre. À l’ordinateur, le bois rentre dans la nuit en haut et en bas : aucun bord net de part et
+// d’autre d’une feuille. À l’impression, « Imprimer les arrière-plans » coché : la nuit du bas de la scène ne sort pas non plus.
 export const FEUILLE_DU_CARTON = '/carton.css';
-// Ce qu’une page générée pose sur sa feuille (les bars, la liste d’attente, le partage…) : à la place de regarder.css.
+// programme.css : ce qu’une page générée pose sur sa feuille (les bars, la liste d’attente, le partage…), à la place de regarder.css. Le grain
+// du papier (img/carton/grain.svg) y est écrit : une demande de moins sur chaque page générée, dont la politique de sécurité l’admet. Un mot
+// court du fil (« Paris ») s’y touche sur 44 px : jusqu’aux barres qui l’entourent.
 export const FEUILLES_DU_CARTON = [FEUILLE_DU_CARTON, '/programme.css'];
 // Ce qu’un club, une compétition et l’agenda ont en commun ; chacun charge en plus sa feuille, et elle seule.
 export const FEUILLE_COMMUNE = '/suivre.css';

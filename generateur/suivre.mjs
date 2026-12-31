@@ -34,6 +34,7 @@ import { clubsDesPages, deDuNom, memoireDuClub } from './clubs.mjs';
 import { heureDeParis, jourDeParis, jourEnLettres } from './heure.mjs';
 import { horaires, horairesEnTexte, lesPlusSuivis } from './journee.mjs';
 import { adresseDe, cheminDeLaVille, cheminDuBar, cheminDuMatch, debutDe, filDAriane, listeDesBars, pageWeb } from './jsonld.mjs';
+import { dansLOrdre } from './ordre.mjs';
 import { lesMoisDuClub, ancreDuMatch } from './mois.mjs';
 import { lireLEtatDeLAppli, texteSelonLEtat, TEXTES_DE_L_APPLI } from './appli.mjs';
 import { afficheDeLaPage, TEXTES as TEXTES_DU_PARTAGE } from './partage.mjs';
@@ -143,7 +144,7 @@ export const fabriquerLesPagesSuivies = ({ donnees, contenu, cadre, avecPresse =
   const clubsAvecPage = clubsDesPages({ matchs: donnees.matchs, maintenant: donnees.maintenant, suivre: t, clubs, anciens: anciens.clubs ?? [] });
   const { maintenant } = donnees;
   const enCoursOuAVenir = (m) => m.debut + DUREE_MATCH_MS > maintenant && etatDuMatch(m, maintenant) !== 'joue';
-  const aVenir = donnees.matchs.filter(enCoursOuAVenir).sort((a, b) => a.debut - b.debut || a.slug.localeCompare(b.slug));
+  const aVenir = donnees.matchs.filter(enCoursOuAVenir).sort(dansLOrdre);
   // Le dernier jour connu de chaque championnat (« 31 janvier », « 11 janvier » pour LaLiga, dont la suite n’est pas annoncée) : au-delà, on ne
   // sait pas encore.
   const dernierJour = new Map(aVenir.filter((m) => CHAMPIONNATS.has(m.competition)).map((m) => [m.competition, m.debut]));

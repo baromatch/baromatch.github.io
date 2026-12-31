@@ -50,6 +50,8 @@ const COMPETITIONS_EN_ANGLAIS = ['/en/champions-league/', '/en/premier-league/',
 const titreDe = (p) => p.contenu.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1].replace(/<[^>]+>/g, '').trim();
 // Ce qu’on lit dans un morceau de page, sans dessin ni balise (texteVisible, controle.mjs), et ses liens : [adresse, ce qu’on y lit].
 const dit = (html) => texteVisible(html.includes('<body') ? html : `<body>${html}`);
+// Ce qu’un arrondissement sans bar dit de Baromatch, sous « Appelle un bar, et demande : … » : ce qui n’y est pas encore, « Bientôt » en tête.
+const BIENTOT = /Bientôt, plus besoin d’appeler\s: Baromatch te trouve le bar et garde ta place\./;
 const liensDe = (html) => [...html.matchAll(/<a\b[^>]*? href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].map(([, adresse, dedans]) => [adresse, dit(dedans)]);
 // La scène d’une page (la table, le titre, l’objet, la phrase et le bouton) : le premier écran, avant la feuille.
 const sceneDe = (p) => p.contenu.match(/<section class="scene scene--[\s\S]*?<\/section>/)[0];
@@ -723,32 +725,38 @@ test.describe('les pages', () => {
       expect(p.contenu, p.chemin).not.toMatch(/\bscores?\b|\b3 – 1\b|places? restantes?|Réserve ta place/i);
       expect(p.contenu, p.chemin).not.toContain('Les places qui restent sont dans l’appli.');
       // Ni place gardée, ni places, ni réservation dans ce que lit le visiteur : « Avec l’appli, tu pourras… ».
-      // (« Maintiens pour garder ta place », à l’essai, et « rien n’est réservé » : le geste de l’appli en démo, qui le dit.)
-      expect(texteVisible(p.contenu).replace(/Maintiens pour garder ta place/g, '').replace(/Place gardée\./g, '').replace(/rien n’est réservé/g, ''), p.chemin).not.toMatch(/garde ta place|places|réserv/i);
+      // (« Maintiens pour garder ta place », à l’essai, et « rien n’est réservé » : le geste de l’appli en démo, qui le dit. BIENTOT, mot pour mot, et
+      // seulement là où l’arrondissement n’a aucun bar.)
+      const vu = p.type === 'arrondissement' && !p.contenu.includes('<div class="chez">') ? texteVisible(p.contenu).replace(BIENTOT, '') : texteVisible(p.contenu);
+      expect(vu.replace(/Maintiens pour garder ta place/g, '').replace(/Place gardée\./g, '').replace(/rien n’est réservé/g, ''), p.chemin).not.toMatch(/garde ta place|places|réserv/i);
     }
     expect(pageDe('/matchs/').contenu).toContain(insecables('<p>Avec l’appli, tu pourras :</p>'));
   });
 
   // La troisième relecture (22 décembre 2026) : « l’appli te trouve un bar » à côté de « Pas encore de bar pour ce match » se contredit.
-  test('la promesse de l’appli : au futur tant qu’aucun bar n’est publié, au présent dès le premier bar ou le jour des stores ; la même sur toutes les pages, en français et en anglais', async () => {
+  test('la promesse de l’appli : au futur tant qu’aucun bar n’est publié, au présent dès le premier bar ou le jour des stores ; la même sur toutes les pages, en français et en anglais ; « Bientôt » sur un arrondissement sans bar, et là seulement', async () => {
     const aujourdhui = chargerLeContenu(racine);
     const promesses = async (contenuDuPassage) => {
       const { pages } = await construireEnMemoire({ source: `scenario:${SCENARIO}`, maintenant: VENDREDI, racine, contenu: contenuDuPassage });
       const qui = (motif) => pages.filter((p) => motif.test(dit(p.contenu))).map((p) => p.chemin);
       const texteDe = pages.map((p) => dit(p.contenu)).join('\n');
-      return { nommes: pages.filter((p) => p.contenu.includes('<div class="chez">')).map((p) => p.chemin), present: qui(/Baromatch te trouve un bar|Baromatch app finds you a bar/), futur: qui(/Baromatch t’aidera à trouver un bar|Baromatch will help you find a bar/), dites: aujourdhui.auFutur.map((paire) => paire.map((phrase) => texteDe.includes(phrase))) };
+      return { nommes: pages.filter((p) => p.contenu.includes('<div class="chez">')).map((p) => p.chemin), present: qui(/Baromatch te trouve un bar|Baromatch app finds you a bar/), futur: qui(/Baromatch t’aidera à trouver un bar|Baromatch will help you find a bar/), bientot: qui(BIENTOT), dites: aujourdhui.auFutur.map((paire) => paire.map((phrase) => texteDe.includes(phrase))) };
     };
+    const ARRONDISSEMENTS = Array.from({ length: 20 }, (_, i) => `/regarder-le-match/paris/${i === 0 ? '1er' : `${i + 1}e`}/`);
     const sansBar = await promesses(aujourdhui);
     expect(sansBar.present, 'aucun bar : jamais au présent').toEqual([]);
     // Les guides des villes, des clubs et des compétitions (au-futur.json) : chaque phrase y est au futur, jamais au présent.
     expect(aujourdhui.auFutur.length).toBeGreaterThan(4);
     expect(sansBar.dites, 'aucun bar : les guides au futur').toEqual(aujourdhui.auFutur.map(() => [false, true]));
-    for (const chemin of ['/matchs/', '/matchs/psg-ol-2026-10-25/', '/matchs/club/psg/', '/matchs/competition/ligue-1/', '/regarder-le-match/paris/', '/regarder-le-match/paris/11e/', '/en/']) expect(sansBar.futur, chemin).toContain(chemin);
+    for (const chemin of ['/matchs/', '/matchs/psg-ol-2026-10-25/', '/matchs/club/psg/', '/matchs/competition/ligue-1/', '/regarder-le-match/paris/', '/en/']) expect(sansBar.futur, chemin).toContain(chemin);
+    expect(sansBar.bientot.toSorted(), 'aucun bar : les vingt arrondissements, et eux seuls').toEqual(ARRONDISSEMENTS.toSorted());
     for (const [quand, contenuDuPassage] of [['un premier bar', { ...aujourdhui, publies: ['b-zinc'] }], ['le jour des stores', { ...aujourdhui, marque: { ...aujourdhui.marque, appli: { ouverte: true, android: MAGASIN, iphone: '' } } }]]) {
       const lues = await promesses(contenuDuPassage);
       expect(lues.futur, `${quand} : plus rien au futur`).toEqual([]);
       expect(lues.dites, `${quand} : les guides au présent`).toEqual(aujourdhui.auFutur.map(() => [true, false]));
-      expect(sansBar.futur.filter((chemin) => !lues.present.includes(chemin)), `${quand} : chaque page la dit au présent, sauf un match dont elle nomme les bars`).toEqual(lues.nommes);
+      expect(sansBar.futur.filter((chemin) => !lues.present.includes(chemin)), `${quand} : chaque page la dit au présent, sauf un match dont elle nomme les bars`).toEqual(lues.nommes.filter((chemin) => !ARRONDISSEMENTS.includes(chemin)));
+      // Un arrondissement dit « Bientôt » tant qu’il n’a pas de bar, et plus du tout dès qu’il en nomme un.
+      expect(lues.bientot.toSorted(), `${quand} : « Bientôt »`).toEqual(ARRONDISSEMENTS.filter((chemin) => !lues.nommes.includes(chemin)).toSorted());
     }
   });
 

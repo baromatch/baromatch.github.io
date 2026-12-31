@@ -4,6 +4,7 @@
 import { createHash } from 'node:crypto';
 import { nettoyer, pourComparer, sansAccents, slug } from './texte.mjs';
 import { heureDuJour, jourDeParis } from './heure.mjs';
+import { dansLOrdre } from './ordre.mjs';
 import { boissonAvecUnPrix, caractereNonPermis, incitationABoire, motDAlcool, prixOffert } from './alcool.mjs';
 
 export const HEURE_MS = 3_600_000;
@@ -376,8 +377,7 @@ export const preparer = (brut, { maintenant, clubs, competitions, villes, publie
     bar.soirees.push(soiree);
   }
   for (const match of matchs) match.soirees = soirees.filter((s) => s.match === match);
-  const parDebut = (a, b) => a.match.debut - b.match.debut || a.bar.nom.localeCompare(b.bar.nom, 'fr');
-  for (const bar of bars) bar.soirees.sort(parDebut);
+  for (const bar of bars) bar.soirees.sort((a, b) => dansLOrdre(a.match, b.match));
   for (const match of matchs) match.soirees.sort((a, b) => a.bar.nom.localeCompare(b.bar.nom, 'fr'));
 
   // recus : la taille des listes reçues, pour reconnaître une liste vide ou tronquée (construire.mjs).

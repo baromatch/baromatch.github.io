@@ -225,7 +225,7 @@
   "/ce-soir/": {
    "type": "ce-soir",
    "cle": "ce-soir",
-   "empreinte": "bX4FReCGORJqWLiLkzi3jQ",
+   "empreinte": "KloZvZEzK3yT0RSBFXxs6w",
    "change": "2026-12-31",
    "indexable": true,
    "bars": []
@@ -248,7 +248,7 @@
   "/en/": {
    "type": "guide-en",
    "cle": "paris",
-   "empreinte": "qnGQDrRP1D9DR8o_PDCw4g",
+   "empreinte": "iaM-YBVR3PPimgpBNY7d6g",
    "change": "2026-12-31",
    "indexable": false,
    "bars": []
@@ -256,8 +256,8 @@
   "/en/champions-league/": {
    "type": "guide-en",
    "cle": "champions-league",
-   "empreinte": "mvB_85QFWQLvlKRbEwYk9w",
-   "change": "2026-12-30",
+   "empreinte": "CcNxFSabCuNAgtFqPpUrTg",
+   "change": "2026-12-31",
    "indexable": true,
    "bars": []
   },
@@ -490,7 +490,7 @@
    "type": "match-en",
    "cle": "coventry-city-brentford-2026-12-30",
    "date": "2026-12-30T19:30:00.000Z",
-   "empreinte": "wfYENE8QL4iNt444dEozPg",
+   "empreinte": "6CF0jeNCj1k3pq2SZPIdZw",
    "change": "2026-12-31",
    "indexable": false,
    "bars": []
@@ -526,8 +526,8 @@
    "type": "match-en",
    "cle": "crystal-palace-chelsea-2027-01-06",
    "date": "2027-01-06T19:30:00.000Z",
-   "empreinte": "xrKevBIaWiKai5SaFyULRA",
-   "change": "2026-12-28",
+   "empreinte": "tAB6rR-DASaxg2IfeJ-Rtg",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -994,8 +994,8 @@
    "type": "match-en",
    "cle": "sunderland-hull-city-2027-01-02",
    "date": "2027-01-02T15:00:00.000Z",
-   "empreinte": "gQwHNfAkQWjaHeKPAfvWag",
-   "change": "2026-12-28",
+   "empreinte": "7wZfvWVnCAlKmepYwYJF9g",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -1003,8 +1003,8 @@
    "type": "match-en",
    "cle": "sunderland-liverpool-2027-01-05",
    "date": "2027-01-05T20:15:00.000Z",
-   "empreinte": "2b4mK4isvxOQpmjHynArug",
-   "change": "2026-12-28",
+   "empreinte": "geNf_v3Oo_1T42FOh8VbbQ",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -1064,15 +1064,15 @@
   "/en/premier-league/pubs-in-paris/": {
    "type": "coin",
    "cle": "premier-league",
-   "empreinte": "gFPUqdYPTOYRcYo5XLIDyg",
-   "change": "2026-12-30",
+   "empreinte": "E-Mgxj9ExOWbn9SvJUy27g",
+   "change": "2026-12-31",
    "indexable": true,
    "bars": []
   },
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "hadodWV0n_y6rbQjyHjH6w",
+   "empreinte": "htq3zfO_V54EmJtJ__23HA",
    "change": "2026-12-31",
    "indexable": true,
    "bars": []
@@ -1450,7 +1450,7 @@
   "/matchs/affiche/": {
    "type": "affiche",
    "cle": "affiche",
-   "empreinte": "Q3D0zyPCxLfyPrJDv9EgGw",
+   "empreinte": "GJrk6ky5aAiSV7-OcOX0Gg",
    "change": "2026-12-31",
    "indexable": true,
    "bars": []
@@ -1481,14 +1481,14 @@
   "/matchs/affiche/story-apercu.png": {
    "type": "story",
    "cle": "affiche-apercu",
-   "empreinte": "ZyhxvlGqMHfOoiSZnF21JQ",
+   "empreinte": "3bCZPGDC98PdBH2SBmcpJQ",
    "change": "2026-12-31",
    "indexable": false
   },
   "/matchs/affiche/story.png": {
    "type": "story",
    "cle": "affiche",
-   "empreinte": "7XMxMP6TWxUN2dynqlWZ7w",
+   "empreinte": "EVRPPFD9_YuHijStEiqLyg",
    "change": "2026-12-31",
    "indexable": false
   },
@@ -2284,8 +2284,8 @@
    "type": "match",
    "cle": "augsburg-borussia-monchengladbach-2027-01-12",
    "date": "2027-01-12T19:30:00.000Z",
-   "empreinte": "Z2q-xZFHH-_m44kIn8K4bg",
-   "change": "2026-12-30",
+   "empreinte": "iwCv4zIj3-D55NjNqnTw6Q",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -5849,8 +5849,8 @@
   "/matchs/competition/ligue-1/": {
    "type": "competition",
    "cle": "ligue-1",
-   "empreinte": "lO4HuY2qz2fkHwx3H87T3A",
-   "change": "2026-12-28",
+   "empreinte": "Y7f5IRAE8HZIOS341YhLxA",
+   "change": "2026-12-31",
    "indexable": true,
    "bars": [],
    "memoire": {
@@ -5925,8 +5925,8 @@
   "/matchs/competition/premier-league/bars-a-paris/": {
    "type": "coin",
    "cle": "premier-league",
-   "empreinte": "R1hFJhxuLMYd4sONiIaOhQ",
-   "change": "2026-12-30",
+   "empreinte": "PsWQNCKHT-5hKalBpte7Sg",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -6107,7 +6107,7 @@
    "type": "match",
    "cle": "coventry-city-brentford-2026-12-30",
    "date": "2026-12-30T19:30:00.000Z",
-   "empreinte": "dkTUfGbWOgo_JlJlJCaTeA",
+   "empreinte": "oFb_W2P-KqH193aWwwOJOw",
    "change": "2026-12-31",
    "indexable": false,
    "bars": [],
@@ -6259,8 +6259,8 @@
    "type": "match",
    "cle": "crystal-palace-chelsea-2027-01-06",
    "date": "2027-01-06T19:30:00.000Z",
-   "empreinte": "cXXQLy_TSCQwL2DqVV3LEQ",
-   "change": "2026-12-30",
+   "empreinte": "FDYy0aOiiRvuWnXjW_crqA",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -8661,8 +8661,8 @@
    "type": "match",
    "cle": "lecce-parma-calcio-1913-2027-01-06",
    "date": "2027-01-06T14:00:00.000Z",
-   "empreinte": "e0PyeaEYwzVTHwvKharENw",
-   "change": "2026-12-30",
+   "empreinte": "ONY1WgIr9qbnSCaH7Af62g",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -8979,8 +8979,8 @@
    "type": "match",
    "cle": "lens-auxerre-2027-01-09",
    "date": "2027-01-09T17:00:00.000Z",
-   "empreinte": "R53PM1ZTD-cX-yAUIgPYUQ",
-   "change": "2026-12-30",
+   "empreinte": "J18ZJV4EHL0Cdr00-azLfg",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -10191,8 +10191,8 @@
    "type": "match",
    "cle": "monaco-nice-2027-01-02",
    "date": "2027-01-02T20:00:00.000Z",
-   "empreinte": "QJEicjKUz6cMumAW00UJkQ",
-   "change": "2026-12-30",
+   "empreinte": "5QpM46qJkHfu_8qRXtA8Qw",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -11003,8 +11003,8 @@
    "type": "match",
    "cle": "paderborn-07-07-elversberg-2026-12-12",
    "date": "2026-12-12T14:30:00.000Z",
-   "empreinte": "1FUX1TyHDebRM2D1StxvDg",
-   "change": "2026-12-30",
+   "empreinte": "q-JQe-Ozsqt7hZXbuLb-6g",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -11033,8 +11033,8 @@
    "type": "match",
    "cle": "paderborn-07-leipzig-2027-01-09",
    "date": "2027-01-09T14:30:00.000Z",
-   "empreinte": "K1Cj6Z3LY1lj6jDnK3xL3w",
-   "change": "2026-12-30",
+   "empreinte": "CEDlNyUjTjPaa0jRn9IQyw",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -11077,8 +11077,8 @@
    "type": "match",
    "cle": "paris-fc-le-havre-2027-01-03",
    "date": "2027-01-03T16:15:00.000Z",
-   "empreinte": "eKPthX1vhrHqOWdSmlaBvg",
-   "change": "2026-12-30",
+   "empreinte": "7x9RYGZZx3SE-KxiTxKdhA",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -11395,7 +11395,7 @@
   "/matchs/pour-ton-site/": {
    "type": "pour-ton-site",
    "cle": "pour-ton-site",
-   "empreinte": "Rae5ZVBIscfagvijjI01DQ",
+   "empreinte": "tNFY_tyd7h1ude03uo3log",
    "change": "2026-12-31",
    "indexable": true,
    "bars": []
@@ -12660,8 +12660,8 @@
    "type": "match",
    "cle": "stuttgart-augsburg-2027-01-09",
    "date": "2027-01-09T14:30:00.000Z",
-   "empreinte": "Rpte9sjv4U08lgkfCqLhLQ",
-   "change": "2026-12-30",
+   "empreinte": "gJt8gTYqHw0A8BQAz2Po0A",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -12764,8 +12764,8 @@
    "type": "match",
    "cle": "sunderland-hull-city-2027-01-02",
    "date": "2027-01-02T15:00:00.000Z",
-   "empreinte": "v4-BtoMuipnBIJwnP6SUfA",
-   "change": "2026-12-30",
+   "empreinte": "9_6lIq5_b50-qpDw7l5svQ",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -12816,8 +12816,8 @@
    "type": "match",
    "cle": "sunderland-liverpool-2027-01-05",
    "date": "2027-01-05T20:15:00.000Z",
-   "empreinte": "veqhDcN0-rvDpy_Hr1_Wgg",
-   "change": "2026-12-30",
+   "empreinte": "H2ybkJNoMMSODEPauHVvTw",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -13224,8 +13224,8 @@
    "type": "match",
    "cle": "toulouse-angers-2027-01-02",
    "date": "2027-01-02T20:00:00.000Z",
-   "empreinte": "WLcEqXadPb3P4kqxnVpTHA",
-   "change": "2026-12-30",
+   "empreinte": "njKvkw6yJ-5s8PFUBqJ_TA",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -13276,8 +13276,8 @@
    "type": "match",
    "cle": "troyes-rennes-2027-01-02",
    "date": "2027-01-02T20:00:00.000Z",
-   "empreinte": "R6dopFshhRJOGvJaSnhCuA",
-   "change": "2026-12-30",
+   "empreinte": "t5BWvFA58u00YaL8GEgJJg",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -14092,8 +14092,8 @@
   "/regarder-le-match/paris/10e/": {
    "type": "arrondissement",
    "cle": "paris-10",
-   "empreinte": "IOvHY_1Gvu6V0BNYr8JL9Q",
-   "change": "2026-12-30",
+   "empreinte": "kG4EFZ-jk1RduM_XWBuS5g",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -14107,8 +14107,8 @@
   "/regarder-le-match/paris/11e/": {
    "type": "arrondissement",
    "cle": "paris-11",
-   "empreinte": "1IQIrXISsj_csO6sdeYxGg",
-   "change": "2026-12-30",
+   "empreinte": "PsV39h96D-R8QP1sWNzB6w",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -14122,8 +14122,8 @@
   "/regarder-le-match/paris/12e/": {
    "type": "arrondissement",
    "cle": "paris-12",
-   "empreinte": "CjtRYBnJfjJgkEr_oXdP_Q",
-   "change": "2026-12-30",
+   "empreinte": "r2E0ls2kE-Ntlc0UKtjgFw",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -14137,8 +14137,8 @@
   "/regarder-le-match/paris/13e/": {
    "type": "arrondissement",
    "cle": "paris-13",
-   "empreinte": "MQPVkTGUWU8-hDaQvVHM-w",
-   "change": "2026-12-30",
+   "empreinte": "0TXA6ZXOoEMtNpleyZuE7A",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -14152,8 +14152,8 @@
   "/regarder-le-match/paris/14e/": {
    "type": "arrondissement",
    "cle": "paris-14",
-   "empreinte": "6MYVTyJ2h7ErRbnSbYZzPw",
-   "change": "2026-12-30",
+   "empreinte": "csoQ5jzkGNUKsLpa1WJMkg",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -14167,8 +14167,8 @@
   "/regarder-le-match/paris/15e/": {
    "type": "arrondissement",
    "cle": "paris-15",
-   "empreinte": "Z2CbDWqELCmPvd9vQsI8Qg",
-   "change": "2026-12-30",
+   "empreinte": "QzVFWeEkJ8JTgzzAGO63ag",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -14182,8 +14182,8 @@
   "/regarder-le-match/paris/16e/": {
    "type": "arrondissement",
    "cle": "paris-16",
-   "empreinte": "2Q6-B24k6GWL4G0h7mwXZQ",
-   "change": "2026-12-30",
+   "empreinte": "2IEexfx9reRyJO67f-xKtQ",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -14197,8 +14197,8 @@
   "/regarder-le-match/paris/17e/": {
    "type": "arrondissement",
    "cle": "paris-17",
-   "empreinte": "Fl0lwAjBsGV3GLSZHxK79A",
-   "change": "2026-12-30",
+   "empreinte": "wCXXDnJV6Qa7w5xL4oHqcA",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -14212,8 +14212,8 @@
   "/regarder-le-match/paris/18e/": {
    "type": "arrondissement",
    "cle": "paris-18",
-   "empreinte": "NjB-74_GSb3fri1gO1gKKg",
-   "change": "2026-12-30",
+   "empreinte": "muJhtBSLshabyPynMZY25Q",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -14227,8 +14227,8 @@
   "/regarder-le-match/paris/19e/": {
    "type": "arrondissement",
    "cle": "paris-19",
-   "empreinte": "PlSTt39RAhvvDxfhhjdbyA",
-   "change": "2026-12-30",
+   "empreinte": "HFt8xe8_BdT6oPKKcDJU4Q",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -14242,8 +14242,8 @@
   "/regarder-le-match/paris/1er/": {
    "type": "arrondissement",
    "cle": "paris-1",
-   "empreinte": "mh3rGki19IhKBAm2_GxwnA",
-   "change": "2026-12-30",
+   "empreinte": "xvk9T0B66xOyeQuTsnKeww",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -14257,8 +14257,8 @@
   "/regarder-le-match/paris/20e/": {
    "type": "arrondissement",
    "cle": "paris-20",
-   "empreinte": "PAOax3I0PekLFTlin_1OVA",
-   "change": "2026-12-30",
+   "empreinte": "OU6IvhfzqsROPuEYdTfXfg",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -14272,8 +14272,8 @@
   "/regarder-le-match/paris/2e/": {
    "type": "arrondissement",
    "cle": "paris-2",
-   "empreinte": "BvODdZXzTwroYcx4NHLQew",
-   "change": "2026-12-30",
+   "empreinte": "vz4dxSy53DIec0FOMrnbyw",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -14287,8 +14287,8 @@
   "/regarder-le-match/paris/3e/": {
    "type": "arrondissement",
    "cle": "paris-3",
-   "empreinte": "tln-tRzKH3gJ9N8CfKnJZQ",
-   "change": "2026-12-30",
+   "empreinte": "JwuSqgbxbLHjbdpySFIcnA",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -14302,8 +14302,8 @@
   "/regarder-le-match/paris/4e/": {
    "type": "arrondissement",
    "cle": "paris-4",
-   "empreinte": "QXqheZynIguxNXnf9obgIA",
-   "change": "2026-12-30",
+   "empreinte": "Fawc_bhq7134hnYZAHBtdg",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -14317,8 +14317,8 @@
   "/regarder-le-match/paris/5e/": {
    "type": "arrondissement",
    "cle": "paris-5",
-   "empreinte": "iDQnPZKzc5eAI8vUhRe1Qw",
-   "change": "2026-12-30",
+   "empreinte": "d4kFgJlXU8LvbGdZAJK7ww",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -14332,8 +14332,8 @@
   "/regarder-le-match/paris/6e/": {
    "type": "arrondissement",
    "cle": "paris-6",
-   "empreinte": "JVs0zi0lInLf8OG1VU6AFA",
-   "change": "2026-12-30",
+   "empreinte": "BrP3iL-HotVsR9d-t5v2PQ",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -14347,8 +14347,8 @@
   "/regarder-le-match/paris/7e/": {
    "type": "arrondissement",
    "cle": "paris-7",
-   "empreinte": "a7PAzcxDV-U9tqP_TUZi8Q",
-   "change": "2026-12-30",
+   "empreinte": "Yne9YU6_cqVtaAJO8gf3Sw",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -14362,8 +14362,8 @@
   "/regarder-le-match/paris/8e/": {
    "type": "arrondissement",
    "cle": "paris-8",
-   "empreinte": "BknpVsW8XEvlbrsUYEfIpg",
-   "change": "2026-12-30",
+   "empreinte": "-CgOtVgeex8zqAcDeiYQqQ",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -14377,8 +14377,8 @@
   "/regarder-le-match/paris/9e/": {
    "type": "arrondissement",
    "cle": "paris-9",
-   "empreinte": "pmmtMmfEE6FxSt9V0rVvvQ",
-   "change": "2026-12-30",
+   "empreinte": "SQnf0FjXGUaAL1Pc4grRtA",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },

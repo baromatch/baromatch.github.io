@@ -225,16 +225,16 @@
   "/ce-soir/": {
    "type": "ce-soir",
    "cle": "ce-soir",
-   "empreinte": "eT1g2n2SyvnJg-s48KzU3g",
-   "change": "2026-12-30",
+   "empreinte": "bX4FReCGORJqWLiLkzi3jQ",
+   "change": "2026-12-31",
    "indexable": true,
    "bars": []
   },
   "/ce-soir/partage.jpg": {
    "type": "partage",
    "cle": "ce-soir",
-   "empreinte": "pUsm_ZP9f9wSU2zC6ySklQ",
-   "change": "2026-12-30",
+   "empreinte": "TbS29e_u5g8dagMzf4leyA",
+   "change": "2026-12-31",
    "indexable": false
   },
   "/ce-soir/partage.png": {
@@ -248,8 +248,8 @@
   "/en/": {
    "type": "guide-en",
    "cle": "paris",
-   "empreinte": "KpSeU2HRTJy0gBNHxA8heA",
-   "change": "2026-12-30",
+   "empreinte": "qnGQDrRP1D9DR8o_PDCw4g",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -265,8 +265,8 @@
    "type": "match-en",
    "cle": "arsenal-bournemouth-2026-12-13",
    "date": "2026-12-13T14:00:00.000Z",
-   "empreinte": "nEWJHCD136mI0tOTw95kWw",
-   "change": "2026-12-28",
+   "empreinte": "6odMJlRbJJpT_aZn9NFamQ",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -292,8 +292,8 @@
    "type": "match-en",
    "cle": "arsenal-man-united-2026-12-20",
    "date": "2026-12-20T16:30:00.000Z",
-   "empreinte": "BHFCQ3PlPNXeeJIQQcNNSw",
-   "change": "2026-12-28",
+   "empreinte": "n_7e6QaYaswQ0v7WC2xeGg",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -301,8 +301,8 @@
    "type": "match-en",
    "cle": "arsenal-real-madrid-2026-12-09",
    "date": "2026-12-09T20:00:00.000Z",
-   "empreinte": "BQH05CUzJQjtATIxlUQYug",
-   "change": "2026-12-28",
+   "empreinte": "gTwp8sfICKiS64BC782I2Q",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -310,8 +310,8 @@
    "type": "match-en",
    "cle": "aston-villa-leeds-united-2026-12-26",
    "date": "2026-12-26T12:30:00.000Z",
-   "empreinte": "l98jQZVq7JZjNJ3tjH1LKA",
-   "change": "2026-12-30",
+   "empreinte": "NMDzULj4CBnl08wxmpakLg",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -319,8 +319,8 @@
    "type": "match-en",
    "cle": "aston-villa-liverpool-2026-12-30",
    "date": "2026-12-30T20:15:00.000Z",
-   "empreinte": "VqU9wzj9ipFVg85zs_3ynw",
-   "change": "2026-12-30",
+   "empreinte": "gLBEu6UWfC6-tz-Zn0oPWw",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -328,8 +328,8 @@
    "type": "match-en",
    "cle": "aston-villa-psg-2026-12-08",
    "date": "2026-12-08T20:00:00.000Z",
-   "empreinte": "TIxoSvpVLqjA3sMGeL5FRw",
-   "change": "2026-12-26",
+   "empreinte": "BvXFWEvzVZO1p6cxbC8gqQ",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -382,8 +382,8 @@
    "type": "match-en",
    "cle": "bournemouth-coventry-city-2026-12-19",
    "date": "2026-12-19T15:00:00.000Z",
-   "empreinte": "MN-n1I3Ijz99iXN9bTTkqg",
-   "change": "2026-12-28",
+   "empreinte": "YovpIZ25sSWoajSmp-SX-w",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -400,8 +400,8 @@
    "type": "match-en",
    "cle": "brentford-newcastle-2026-12-19",
    "date": "2026-12-19T12:30:00.000Z",
-   "empreinte": "IlRKoK5pLzJT_IQ_XkGtVw",
-   "change": "2026-12-28",
+   "empreinte": "-TwyaefEE36nMFtLNLr6lw",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -427,8 +427,8 @@
    "type": "match-en",
    "cle": "brighton-hove-albion-ipswich-town-2026-12-20",
    "date": "2026-12-20T14:00:00.000Z",
-   "empreinte": "ucFM1vduzkGIDAQWNlQ4lA",
-   "change": "2026-12-30",
+   "empreinte": "ugdxFhQxM2TbxVen7xVpsw",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -454,8 +454,8 @@
    "type": "match-en",
    "cle": "chelsea-aston-villa-2026-12-21",
    "date": "2026-12-21T20:00:00.000Z",
-   "empreinte": "7YqsPDgCkc-ebuH27NI45w",
-   "change": "2026-12-27",
+   "empreinte": "H9YOk3jLf9ipqD9HmHFQKw",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -481,8 +481,8 @@
    "type": "match-en",
    "cle": "coventry-city-aston-villa-2026-12-13",
    "date": "2026-12-13T16:30:00.000Z",
-   "empreinte": "mWjCAB_0LSeE-5auAapOzg",
-   "change": "2026-12-28",
+   "empreinte": "MS8xSNRxZx35HKrLtwMbeg",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -490,8 +490,8 @@
    "type": "match-en",
    "cle": "coventry-city-brentford-2026-12-30",
    "date": "2026-12-30T19:30:00.000Z",
-   "empreinte": "GDaBt9wxBcR2eQXtKBxMRQ",
-   "change": "2026-12-30",
+   "empreinte": "wfYENE8QL4iNt444dEozPg",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -499,8 +499,8 @@
    "type": "match-en",
    "cle": "coventry-city-chelsea-2026-12-27",
    "date": "2026-12-27T14:00:00.000Z",
-   "empreinte": "xQGW4idK6YdTYF7WGdJnrA",
-   "change": "2026-12-28",
+   "empreinte": "3tgx59HjI8nehrcX-e0s_A",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -508,8 +508,8 @@
    "type": "match-en",
    "cle": "crystal-palace-arsenal-2026-12-27",
    "date": "2026-12-27T19:00:00.000Z",
-   "empreinte": "lDEx7EJgOZYriBWJ2baF4w",
-   "change": "2026-12-28",
+   "empreinte": "he914WTeVYbRybc5-uoGmw",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -517,8 +517,8 @@
    "type": "match-en",
    "cle": "crystal-palace-bournemouth-2026-12-30",
    "date": "2026-12-30T19:30:00.000Z",
-   "empreinte": "Q3DrNkL17YLFBKd04ZHwng",
-   "change": "2026-12-30",
+   "empreinte": "f6FmxxuW4YAcpTAVn-UAmg",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -535,8 +535,8 @@
    "type": "match-en",
    "cle": "crystal-palace-man-united-2026-12-13",
    "date": "2026-12-13T19:00:00.000Z",
-   "empreinte": "kot6uCVYtZlVafyJ-lEN3w",
-   "change": "2026-12-28",
+   "empreinte": "oAhclZ-lqj7-yAJohkMmog",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -580,8 +580,8 @@
    "type": "match-en",
    "cle": "everton-sunderland-2026-12-26",
    "date": "2026-12-26T15:00:00.000Z",
-   "empreinte": "Ua_g3pn49sl7nVWXfMzz_w",
-   "change": "2026-12-30",
+   "empreinte": "Fh2potCldBsrHnHYeG_ezQ",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -589,8 +589,8 @@
    "type": "match-en",
    "cle": "fulham-arsenal-2026-12-30",
    "date": "2026-12-30T19:30:00.000Z",
-   "empreinte": "PtpLF_ncPi2rwcACP_mbag",
-   "change": "2026-12-30",
+   "empreinte": "QQ6f780LvlRW4USBZYT44g",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -598,8 +598,8 @@
    "type": "match-en",
    "cle": "fulham-brentford-2026-12-12",
    "date": "2026-12-12T15:00:00.000Z",
-   "empreinte": "Qvd5ZgSvbRdJOXM9Au_0PQ",
-   "change": "2026-12-28",
+   "empreinte": "4cTzf7cmjH0F201Bi1jQNw",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -607,8 +607,8 @@
    "type": "match-en",
    "cle": "fulham-brighton-hove-albion-2026-12-26",
    "date": "2026-12-26T15:00:00.000Z",
-   "empreinte": "XUGaX4UzNqSpueETLHLjSw",
-   "change": "2026-12-30",
+   "empreinte": "QDilFundFncr2TSmxWfVqw",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -634,8 +634,8 @@
    "type": "match-en",
    "cle": "hull-city-liverpool-2026-12-26",
    "date": "2026-12-26T17:30:00.000Z",
-   "empreinte": "_jO--B9818hrNB_8yU6b1A",
-   "change": "2026-12-30",
+   "empreinte": "JryLGNm1R_EPtjaCM5oRpw",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -652,8 +652,8 @@
    "type": "match-en",
    "cle": "ipswich-town-brentford-2026-12-26",
    "date": "2026-12-26T15:00:00.000Z",
-   "empreinte": "etAiq7iDtB1Z-ZipmhuOAQ",
-   "change": "2026-12-28",
+   "empreinte": "KdcNaLVC06VKCRliXY-GPA",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -661,8 +661,8 @@
    "type": "match-en",
    "cle": "ipswich-town-chelsea-2026-12-30",
    "date": "2026-12-30T20:15:00.000Z",
-   "empreinte": "4ZNC7qARKoHwBltSmBGAEQ",
-   "change": "2026-12-30",
+   "empreinte": "FBL9eyjtgTIPPEmagiQDNw",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -679,8 +679,8 @@
    "type": "match-en",
    "cle": "ipswich-town-newcastle-2026-12-12",
    "date": "2026-12-12T15:00:00.000Z",
-   "empreinte": "6gQFtKC0fM00joS3cO8LEw",
-   "change": "2026-12-28",
+   "empreinte": "l5OKCi0KDmp03ZS3znYwnQ",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -715,8 +715,8 @@
    "type": "match-en",
    "cle": "leeds-united-fulham-2026-12-19",
    "date": "2026-12-19T15:00:00.000Z",
-   "empreinte": "R6IcJPOc9N5LRRNeTe1ZKg",
-   "change": "2026-12-30",
+   "empreinte": "mMDX8vOMoMNIC1c1wTkVOw",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -760,8 +760,8 @@
    "type": "match-en",
    "cle": "liverpool-leeds-united-2026-12-12",
    "date": "2026-12-12T15:00:00.000Z",
-   "empreinte": "LZFXJeUqE5fE6Xuj9bWg_g",
-   "change": "2026-12-30",
+   "empreinte": "nLpCFUvDbN5enWf--uFCxA",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -769,8 +769,8 @@
    "type": "match-en",
    "cle": "liverpool-porto-2026-12-09",
    "date": "2026-12-09T20:00:00.000Z",
-   "empreinte": "rKR3zUKWm9FcVffz0pTO4w",
-   "change": "2026-12-26",
+   "empreinte": "pNs9HvGXn_i8OC9-5bk4_A",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -778,8 +778,8 @@
    "type": "match-en",
    "cle": "liverpool-tottenham-2026-12-19",
    "date": "2026-12-19T17:30:00.000Z",
-   "empreinte": "PkGHvpIvKK_PBOu00Iup3g",
-   "change": "2026-12-30",
+   "empreinte": "yaB6Di_MCZxUUNmW_8cdqQ",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -787,8 +787,8 @@
    "type": "match-en",
    "cle": "man-city-chelsea-2026-12-12",
    "date": "2026-12-12T17:30:00.000Z",
-   "empreinte": "de33VK8xKjswKYbUHS2dAA",
-   "change": "2026-12-30",
+   "empreinte": "dlPpJllkm9j3ZYkmZjwlsw",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -814,8 +814,8 @@
    "type": "match-en",
    "cle": "man-united-leipzig-2026-12-08",
    "date": "2026-12-08T20:00:00.000Z",
-   "empreinte": "AgWUiWzwiygwYNi_yVXZ8A",
-   "change": "2026-12-27",
+   "empreinte": "uW8YdgnA0CJgO7IVReNg3Q",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -832,8 +832,8 @@
    "type": "match-en",
    "cle": "man-united-nottingham-forest-2026-12-27",
    "date": "2026-12-27T16:30:00.000Z",
-   "empreinte": "midq1R7itgthkGmKKcpiuA",
-   "change": "2026-12-27",
+   "empreinte": "wzoTyBC3pD3BzXpS44-7Lw",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -841,8 +841,8 @@
    "type": "match-en",
    "cle": "man-united-sunderland-2026-12-30",
    "date": "2026-12-30T19:30:00.000Z",
-   "empreinte": "pv4aqdAFnUA2HaaW8XdUOw",
-   "change": "2026-12-30",
+   "empreinte": "7ezgpxPLtMlkDJ0K4yYmkg",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -868,8 +868,8 @@
    "type": "match-en",
    "cle": "newcastle-man-city-2026-12-26",
    "date": "2026-12-26T20:00:00.000Z",
-   "empreinte": "RA-YZY5zdYlnulLNKgVtqQ",
-   "change": "2026-12-30",
+   "empreinte": "guIqYnNAbnSLbYV0qjwsIg",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -877,8 +877,8 @@
    "type": "match-en",
    "cle": "newcastle-nottingham-forest-2026-12-30",
    "date": "2026-12-30T19:30:00.000Z",
-   "empreinte": "WXLXiJ9g-Bunmwdbh7vZ6Q",
-   "change": "2026-12-30",
+   "empreinte": "C3qILaaRX0e406rwD5jKSw",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -886,8 +886,8 @@
    "type": "match-en",
    "cle": "nottingham-forest-everton-2026-12-19",
    "date": "2026-12-19T15:00:00.000Z",
-   "empreinte": "dSo8Sh80faGBFssj5yMktw",
-   "change": "2026-12-30",
+   "empreinte": "l-gq1hDpROy4y8N7jeJyWg",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -895,8 +895,8 @@
    "type": "match-en",
    "cle": "nottingham-forest-everton-2026-12-20",
    "date": "2026-12-20T14:00:00.000Z",
-   "empreinte": "qQDeL996zf980IG5vg20EA",
-   "change": "2026-12-30",
+   "empreinte": "4D9dRURbRDa_rw-UNk8H3A",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -985,8 +985,8 @@
    "type": "match-en",
    "cle": "sunderland-crystal-palace-2026-12-20",
    "date": "2026-12-20T14:00:00.000Z",
-   "empreinte": "_A2wM82Gtxll4xIFnfC3iQ",
-   "change": "2026-12-28",
+   "empreinte": "jOEkIy3wHDruit0s7ZDbiA",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -1012,8 +1012,8 @@
    "type": "match-en",
    "cle": "sunderland-nottingham-forest-2026-12-13",
    "date": "2026-12-13T14:00:00.000Z",
-   "empreinte": "8qCxjYmOsNE6iCE9zF8OvA",
-   "change": "2026-12-27",
+   "empreinte": "iXWz2-ZkdWKGYInZLAF2ew",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -1021,8 +1021,8 @@
    "type": "match-en",
    "cle": "tottenham-bournemouth-2026-12-26",
    "date": "2026-12-26T15:00:00.000Z",
-   "empreinte": "hgttoKhg2PmSJtHga1KT9Q",
-   "change": "2026-12-30",
+   "empreinte": "4DqmHewcnl6PiHZAn-nFqg",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
@@ -1056,8 +1056,8 @@
   "/en/premier-league/": {
    "type": "guide-en",
    "cle": "premier-league",
-   "empreinte": "qSvCTcztPYS1y1Fg-6VTIA",
-   "change": "2026-12-30",
+   "empreinte": "bK3-LvmpogAIXl3jCin7HA",
+   "change": "2026-12-31",
    "indexable": true,
    "bars": []
   },
@@ -1072,8 +1072,8 @@
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "CPEk3P3uvDMyRwhgJVBHQA",
-   "change": "2026-12-30",
+   "empreinte": "hadodWV0n_y6rbQjyHjH6w",
+   "change": "2026-12-31",
    "indexable": true,
    "bars": []
   },
@@ -1450,16 +1450,16 @@
   "/matchs/affiche/": {
    "type": "affiche",
    "cle": "affiche",
-   "empreinte": "_W9_T6fbojKI9Fat4PyHxQ",
-   "change": "2026-12-30",
+   "empreinte": "Q3D0zyPCxLfyPrJDv9EgGw",
+   "change": "2026-12-31",
    "indexable": true,
    "bars": []
   },
   "/matchs/affiche/partage.jpg": {
    "type": "partage",
    "cle": "affiche",
-   "empreinte": "k9eAtTHTErP5DbD2exmjXw",
-   "change": "2026-12-30",
+   "empreinte": "0YKxjOC6ZOkgX038J8BB8A",
+   "change": "2026-12-31",
    "indexable": false
   },
   "/matchs/affiche/partage.png": {
@@ -1473,23 +1473,23 @@
   "/matchs/affiche/pour-le-patron/": {
    "type": "affiche-patron",
    "cle": "pour-le-patron",
-   "empreinte": "B0Ud1y9TrG8pFqbfe_eEKw",
-   "change": "2026-12-30",
+   "empreinte": "i5BTgt6ZL41T1R4-ERV21A",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": []
   },
   "/matchs/affiche/story-apercu.png": {
    "type": "story",
    "cle": "affiche-apercu",
-   "empreinte": "72VUoeKgoj7XOG80VrMIMg",
-   "change": "2026-12-30",
+   "empreinte": "ZyhxvlGqMHfOoiSZnF21JQ",
+   "change": "2026-12-31",
    "indexable": false
   },
   "/matchs/affiche/story.png": {
    "type": "story",
    "cle": "affiche",
-   "empreinte": "0QLA9YlUnizzXJ3UxGJE-g",
-   "change": "2026-12-30",
+   "empreinte": "7XMxMP6TWxUN2dynqlWZ7w",
+   "change": "2026-12-31",
    "indexable": false
   },
   "/matchs/ajax-feyenoord-2027-01-13/": {
@@ -1614,8 +1614,8 @@
    "type": "match",
    "cle": "arsenal-bournemouth-2026-12-13",
    "date": "2026-12-13T14:00:00.000Z",
-   "empreinte": "bN606MrDeWGa_rLvPAMhqw",
-   "change": "2026-12-30",
+   "empreinte": "9m_6pjkCmS_DmwdseuA7Uw",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -1740,8 +1740,8 @@
    "type": "match",
    "cle": "arsenal-man-united-2026-12-20",
    "date": "2026-12-20T16:30:00.000Z",
-   "empreinte": "hp6F40QSZSrRnl1UsJEvgQ",
-   "change": "2026-12-30",
+   "empreinte": "e7B0Hlk8JGamhLd0iIF86w",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -1770,8 +1770,8 @@
    "type": "match",
    "cle": "arsenal-real-madrid-2026-12-09",
    "date": "2026-12-09T20:00:00.000Z",
-   "empreinte": "rWjUeyLwn83nU7-m28itnQ",
-   "change": "2026-12-30",
+   "empreinte": "ujrWUlDq46inQklV8ZVFRw",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -1844,8 +1844,8 @@
    "type": "match",
    "cle": "aston-villa-leeds-united-2026-12-26",
    "date": "2026-12-26T12:30:00.000Z",
-   "empreinte": "X_5PtyVrS0gKKO7ZeuQmOA",
-   "change": "2026-12-30",
+   "empreinte": "n5HQExJsYXVlM0s843c4cw",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -1882,8 +1882,8 @@
    "type": "match",
    "cle": "aston-villa-liverpool-2026-12-30",
    "date": "2026-12-30T20:15:00.000Z",
-   "empreinte": "Z3keqiecQFRCE5lfRqxnOw",
-   "change": "2026-12-30",
+   "empreinte": "vwi6veSmX1XCF9wmHGwsgg",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -1908,13 +1908,6 @@
     }
    }
   },
-  "/matchs/aston-villa-liverpool-2026-12-30/partage.jpg": {
-   "type": "partage",
-   "cle": "aston-villa-liverpool-2026-12-30",
-   "empreinte": "d_Q7a3YM4WZugCgtGZiqVQ",
-   "change": "2026-12-30",
-   "indexable": false
-  },
   "/matchs/aston-villa-liverpool-2026-12-30/partage.png": {
    "type": "partage",
    "cle": "aston-villa-liverpool-2026-12-30",
@@ -1927,8 +1920,8 @@
    "type": "match",
    "cle": "aston-villa-psg-2026-12-08",
    "date": "2026-12-08T20:00:00.000Z",
-   "empreinte": "0mNkAiVx8Crv_Ir91VYLow",
-   "change": "2026-12-30",
+   "empreinte": "Yp3fJ9jQ96tNKjmjrx-T4A",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -3011,8 +3004,8 @@
    "type": "match",
    "cle": "bournemouth-coventry-city-2026-12-19",
    "date": "2026-12-19T15:00:00.000Z",
-   "empreinte": "W4q8Mhi9NVJySMjuoEhAjg",
-   "change": "2026-12-30",
+   "empreinte": "2rvnFr3xdZnU5jdM4IBckw",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -3181,8 +3174,8 @@
    "type": "match",
    "cle": "brentford-newcastle-2026-12-19",
    "date": "2026-12-19T12:30:00.000Z",
-   "empreinte": "T01lVUGgxlueD4bpsTt4mw",
-   "change": "2026-12-30",
+   "empreinte": "nLvz5MUekXatbgJtTloCoQ",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -3411,8 +3404,8 @@
    "type": "match",
    "cle": "brighton-hove-albion-ipswich-town-2026-12-20",
    "date": "2026-12-20T14:00:00.000Z",
-   "empreinte": "eHerlN6QWlWSpetajNgmzg",
-   "change": "2026-12-30",
+   "empreinte": "lv7NRxglSRIK6uBBB3yBbg",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -3849,8 +3842,8 @@
    "type": "match",
    "cle": "chelsea-aston-villa-2026-12-21",
    "date": "2026-12-21T20:00:00.000Z",
-   "empreinte": "XKYkJ42nW_I0PpkVe-n7Lw",
-   "change": "2026-12-30",
+   "empreinte": "42JeOSaGtlHMM-4I56fVLg",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -4066,8 +4059,8 @@
   "/matchs/club/arsenal/": {
    "type": "club",
    "cle": "arsenal",
-   "empreinte": "rx4ahWbU2ZCq_xkfVLQ0bw",
-   "change": "2026-12-30",
+   "empreinte": "PDeV7jiPSUPYRYOCtcjDLA",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -4080,8 +4073,8 @@
   "/matchs/club/aston-villa/": {
    "type": "club",
    "cle": "aston-villa",
-   "empreinte": "naCHMbWkClLupc3r_NbD3w",
-   "change": "2026-12-30",
+   "empreinte": "YePvcQfoPhhDBJe74UBqmw",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -4262,8 +4255,8 @@
   "/matchs/club/bournemouth/": {
    "type": "club",
    "cle": "bournemouth",
-   "empreinte": "q3Zet_E2XfMH4O-l3T7A7w",
-   "change": "2026-12-30",
+   "empreinte": "vNlkBC9y2qAVOuvYcvc2sA",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -4276,8 +4269,8 @@
   "/matchs/club/brentford/": {
    "type": "club",
    "cle": "brentford",
-   "empreinte": "hN2XwJeETcOdBVZcANE8YQ",
-   "change": "2026-12-30",
+   "empreinte": "30DYLavIo2JNGMaySD8lMg",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -4374,8 +4367,8 @@
   "/matchs/club/chelsea/": {
    "type": "club",
    "cle": "chelsea",
-   "empreinte": "eQsGtZ_nDrOYZrTZ-xrEJA",
-   "change": "2026-12-30",
+   "empreinte": "xqY9OhCLTYGgaMp65Bo5NA",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -4402,8 +4395,8 @@
   "/matchs/club/coventry-city/": {
    "type": "club",
    "cle": "coventry-city",
-   "empreinte": "YLtJRlFIG56q8oLhW-JRGA",
-   "change": "2026-12-30",
+   "empreinte": "0WuZjxD2QFotaobk34H-bw",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -4416,8 +4409,8 @@
   "/matchs/club/crystal-palace/": {
    "type": "club",
    "cle": "crystal-palace",
-   "empreinte": "WUv3jMLtZAZeLZng3XKhIQ",
-   "change": "2026-12-30",
+   "empreinte": "FauAp-SCtfOiXdryUTzoTA",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -4612,8 +4605,8 @@
   "/matchs/club/fulham/": {
    "type": "club",
    "cle": "fulham",
-   "empreinte": "Swl6ApmXdh9JZRlcckOfLw",
-   "change": "2026-12-30",
+   "empreinte": "N27j-mt0a5GfpqxqC-otWQ",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -4724,8 +4717,8 @@
   "/matchs/club/ipswich-town/": {
    "type": "club",
    "cle": "ipswich-town",
-   "empreinte": "n2If5rBThym-z13sRfTakA",
-   "change": "2026-12-30",
+   "empreinte": "pKtiFP6rXVrupWLej28f3A",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -4948,8 +4941,8 @@
   "/matchs/club/liverpool/": {
    "type": "club",
    "cle": "liverpool",
-   "empreinte": "f5o4W4fqq3-GktCqIAOi0Q",
-   "change": "2026-12-30",
+   "empreinte": "YKeoWaK-6mpfneNqtr36kw",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -5004,8 +4997,8 @@
   "/matchs/club/man-united/": {
    "type": "club",
    "cle": "man-united",
-   "empreinte": "Aw4uOSW17yr6s1Vdb8GZKA",
-   "change": "2026-12-30",
+   "empreinte": "apEe11qClSAGKRmeJd-iGg",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -5081,8 +5074,8 @@
   "/matchs/club/newcastle/": {
    "type": "club",
    "cle": "newcastle",
-   "empreinte": "Dnvb-9xy9rbqHuRbViYLNw",
-   "change": "2026-12-30",
+   "empreinte": "VEs1WxStqqo2icHP5ykweg",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -5116,8 +5109,8 @@
   "/matchs/club/nottingham-forest/": {
    "type": "club",
    "cle": "nottingham-forest",
-   "empreinte": "grUxA2b9GtcPuxHgTUW5ig",
-   "change": "2026-12-30",
+   "empreinte": "R5BqH1AZNqISg6K_K3OMuw",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -5522,8 +5515,8 @@
   "/matchs/club/sunderland/": {
    "type": "club",
    "cle": "sunderland",
-   "empreinte": "rL-quupVdbbdzONcyMCaQw",
-   "change": "2026-12-30",
+   "empreinte": "y6Cz7kkD4m6H3TH8xOBTyQ",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -5921,8 +5914,8 @@
   "/matchs/competition/premier-league/": {
    "type": "competition",
    "cle": "premier-league",
-   "empreinte": "WnoDu52AAMUGYH8XMKmweA",
-   "change": "2026-12-30",
+   "empreinte": "Wyau4z_6iI-uKTi5kibhxQ",
+   "change": "2026-12-31",
    "indexable": true,
    "bars": [],
    "memoire": {
@@ -5940,8 +5933,8 @@
   "/matchs/competition/premier-league/partage.jpg": {
    "type": "partage",
    "cle": "premier-league",
-   "empreinte": "RBVaVB82ocoppx5l5gs6fw",
-   "change": "2026-12-30",
+   "empreinte": "QLBCSuXlRPvogphpbPQVWw",
+   "change": "2026-12-31",
    "indexable": false
   },
   "/matchs/competition/serie-a/": {
@@ -6040,8 +6033,8 @@
    "type": "match",
    "cle": "coventry-city-aston-villa-2026-12-13",
    "date": "2026-12-13T16:30:00.000Z",
-   "empreinte": "b4HgW3MGHI9932GokVYa5Q",
-   "change": "2026-12-30",
+   "empreinte": "Fx-XjmOMF-Ie8b2Y7DyC3A",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -6114,8 +6107,8 @@
    "type": "match",
    "cle": "coventry-city-brentford-2026-12-30",
    "date": "2026-12-30T19:30:00.000Z",
-   "empreinte": "Bm5deKElT7_J5Rb0-RMffQ",
-   "change": "2026-12-30",
+   "empreinte": "dkTUfGbWOgo_JlJlJCaTeA",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -6140,13 +6133,6 @@
     }
    }
   },
-  "/matchs/coventry-city-brentford-2026-12-30/partage.jpg": {
-   "type": "partage",
-   "cle": "coventry-city-brentford-2026-12-30",
-   "empreinte": "RU02WhbyWuUPE_F7pVIY2Q",
-   "change": "2026-12-30",
-   "indexable": false
-  },
   "/matchs/coventry-city-brentford-2026-12-30/partage.png": {
    "type": "partage",
    "cle": "coventry-city-brentford-2026-12-30",
@@ -6159,8 +6145,8 @@
    "type": "match",
    "cle": "coventry-city-chelsea-2026-12-27",
    "date": "2026-12-27T14:00:00.000Z",
-   "empreinte": "wpryB_kl7MRUJZCNcTbGLw",
-   "change": "2026-12-30",
+   "empreinte": "sXj2Tgtethlg0M-WnYLy2g",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -6197,8 +6183,8 @@
    "type": "match",
    "cle": "crystal-palace-arsenal-2026-12-27",
    "date": "2026-12-27T19:00:00.000Z",
-   "empreinte": "F2xYmaNSdskYMD2IQ9nK-w",
-   "change": "2026-12-30",
+   "empreinte": "3cnZuVE1uIgrxrpwH-36vA",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -6235,8 +6221,8 @@
    "type": "match",
    "cle": "crystal-palace-bournemouth-2026-12-30",
    "date": "2026-12-30T19:30:00.000Z",
-   "empreinte": "39oZDJaftv8H-gnqQjOSgA",
-   "change": "2026-12-30",
+   "empreinte": "Oqx1f1rFSGUkx-irzM-NHQ",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -6260,13 +6246,6 @@
      "slug": "afc-bournemouth"
     }
    }
-  },
-  "/matchs/crystal-palace-bournemouth-2026-12-30/partage.jpg": {
-   "type": "partage",
-   "cle": "crystal-palace-bournemouth-2026-12-30",
-   "empreinte": "59P0sx0OSPH2uiPjSgOXoQ",
-   "change": "2026-12-30",
-   "indexable": false
   },
   "/matchs/crystal-palace-bournemouth-2026-12-30/partage.png": {
    "type": "partage",
@@ -6324,8 +6303,8 @@
    "type": "match",
    "cle": "crystal-palace-man-united-2026-12-13",
    "date": "2026-12-13T19:00:00.000Z",
-   "empreinte": "vqY7sIcy77N2HdjyKOtPsg",
-   "change": "2026-12-30",
+   "empreinte": "K8_BvDBv5OJXMQuvdRXMcQ",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -6992,8 +6971,8 @@
    "type": "match",
    "cle": "everton-sunderland-2026-12-26",
    "date": "2026-12-26T15:00:00.000Z",
-   "empreinte": "Yb1Op6vGyw0TWO1Jx5DJhg",
-   "change": "2026-12-30",
+   "empreinte": "eUkgXPoLtnstMbfP6l_rkA",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -7392,8 +7371,8 @@
    "type": "match",
    "cle": "fulham-arsenal-2026-12-30",
    "date": "2026-12-30T19:30:00.000Z",
-   "empreinte": "_KUH06UvqM8P1LbrM7ZpJQ",
-   "change": "2026-12-30",
+   "empreinte": "sGu9GOk45NC1Ld_Fe8rA2A",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -7418,13 +7397,6 @@
     }
    }
   },
-  "/matchs/fulham-arsenal-2026-12-30/partage.jpg": {
-   "type": "partage",
-   "cle": "fulham-arsenal-2026-12-30",
-   "empreinte": "adnW16yjMbDM36xyycstKw",
-   "change": "2026-12-30",
-   "indexable": false
-  },
   "/matchs/fulham-arsenal-2026-12-30/partage.png": {
    "type": "partage",
    "cle": "fulham-arsenal-2026-12-30",
@@ -7437,8 +7409,8 @@
    "type": "match",
    "cle": "fulham-brentford-2026-12-12",
    "date": "2026-12-12T15:00:00.000Z",
-   "empreinte": "soiyE-fMFUXu279cJb1Y7w",
-   "change": "2026-12-30",
+   "empreinte": "PSUgwvv3PtVgxBDNd7mKiw",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -7467,8 +7439,8 @@
    "type": "match",
    "cle": "fulham-brighton-hove-albion-2026-12-26",
    "date": "2026-12-26T15:00:00.000Z",
-   "empreinte": "-Y9yUKor6PSkadwQ70FF-w",
-   "change": "2026-12-30",
+   "empreinte": "TvnG_lTeQUi7SI4Dqfrr7A",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -7883,8 +7855,8 @@
    "type": "match",
    "cle": "hull-city-liverpool-2026-12-26",
    "date": "2026-12-26T17:30:00.000Z",
-   "empreinte": "XyXoedaMfyG7BYiB_vgLYQ",
-   "change": "2026-12-30",
+   "empreinte": "cC2GkkJ45_e4amOfLcb_vQ",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -8159,8 +8131,8 @@
    "type": "match",
    "cle": "ipswich-town-brentford-2026-12-26",
    "date": "2026-12-26T15:00:00.000Z",
-   "empreinte": "ZdtRDC6JpYpIZzeRxjuDNQ",
-   "change": "2026-12-30",
+   "empreinte": "c7kFru3VS-nVE1zuN0yVow",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -8197,8 +8169,8 @@
    "type": "match",
    "cle": "ipswich-town-chelsea-2026-12-30",
    "date": "2026-12-30T20:15:00.000Z",
-   "empreinte": "l0jbB2Oa0ZLRFpOKIm_G9w",
-   "change": "2026-12-30",
+   "empreinte": "XrQ0qtwQh8-6MB73mdEecQ",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -8222,13 +8194,6 @@
      "slug": "chelsea-fc"
     }
    }
-  },
-  "/matchs/ipswich-town-chelsea-2026-12-30/partage.jpg": {
-   "type": "partage",
-   "cle": "ipswich-town-chelsea-2026-12-30",
-   "empreinte": "fOqaC55CvOHwJVmerG0ZZQ",
-   "change": "2026-12-30",
-   "indexable": false
   },
   "/matchs/ipswich-town-chelsea-2026-12-30/partage.png": {
    "type": "partage",
@@ -8286,8 +8251,8 @@
    "type": "match",
    "cle": "ipswich-town-newcastle-2026-12-12",
    "date": "2026-12-12T15:00:00.000Z",
-   "empreinte": "ErF0cpDn6q3Bdo5xHt4l-w",
-   "change": "2026-12-30",
+   "empreinte": "TM3SD17Fo7LTmsp8fJtAkg",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -8866,8 +8831,8 @@
    "type": "match",
    "cle": "leeds-united-fulham-2026-12-19",
    "date": "2026-12-19T15:00:00.000Z",
-   "empreinte": "JGymtTTK-0T16Faj-HfNgA",
-   "change": "2026-12-30",
+   "empreinte": "wvUEUn4D7kHgxRnh94yDwQ",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -9444,8 +9409,8 @@
    "type": "match",
    "cle": "liverpool-leeds-united-2026-12-12",
    "date": "2026-12-12T15:00:00.000Z",
-   "empreinte": "eYXoAnt2vxqZIma319w9eg",
-   "change": "2026-12-30",
+   "empreinte": "PMHa3duaSaNcBUzQ_l_z-Q",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -9474,8 +9439,8 @@
    "type": "match",
    "cle": "liverpool-porto-2026-12-09",
    "date": "2026-12-09T20:00:00.000Z",
-   "empreinte": "3GHvelbaEZG-h1zb3h_SXQ",
-   "change": "2026-12-30",
+   "empreinte": "WewycxxdyqUmBsHTEH2Zxw",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -9504,8 +9469,8 @@
    "type": "match",
    "cle": "liverpool-tottenham-2026-12-19",
    "date": "2026-12-19T17:30:00.000Z",
-   "empreinte": "3juC2eKUjYqppk9fm8huMg",
-   "change": "2026-12-30",
+   "empreinte": "xaQ0BPlgv9wRwm94knmJxg",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -9728,8 +9693,8 @@
    "type": "match",
    "cle": "man-city-chelsea-2026-12-12",
    "date": "2026-12-12T17:30:00.000Z",
-   "empreinte": "JGx35P9f8GNdZRGMqEM8PQ",
-   "change": "2026-12-30",
+   "empreinte": "13rodt7AOF6LL8Q0rmYGIQ",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -9840,8 +9805,8 @@
    "type": "match",
    "cle": "man-united-leipzig-2026-12-08",
    "date": "2026-12-08T20:00:00.000Z",
-   "empreinte": "II5pRdJDp2tjAJ0jfPacuA",
-   "change": "2026-12-30",
+   "empreinte": "ycudKOBqnw-NGEMeoRm96w",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -9914,8 +9879,8 @@
    "type": "match",
    "cle": "man-united-nottingham-forest-2026-12-27",
    "date": "2026-12-27T16:30:00.000Z",
-   "empreinte": "7oSAHKT5zGnvYBeZ5A1FFQ",
-   "change": "2026-12-30",
+   "empreinte": "7bHGxqsEduUqcV1gPy0rcQ",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -9952,8 +9917,8 @@
    "type": "match",
    "cle": "man-united-sunderland-2026-12-30",
    "date": "2026-12-30T19:30:00.000Z",
-   "empreinte": "0U_K7xauxvxe1b5h3JUbHA",
-   "change": "2026-12-30",
+   "empreinte": "5rZ8s9c7HjMmxo9yp1xR5A",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -9977,13 +9942,6 @@
      "slug": "sunderland-afc"
     }
    }
-  },
-  "/matchs/man-united-sunderland-2026-12-30/partage.jpg": {
-   "type": "partage",
-   "cle": "man-united-sunderland-2026-12-30",
-   "empreinte": "d6amCVkx-qWuab56qMLBNw",
-   "change": "2026-12-30",
-   "indexable": false
   },
   "/matchs/man-united-sunderland-2026-12-30/partage.png": {
    "type": "partage",
@@ -10485,8 +10443,8 @@
    "type": "match",
    "cle": "newcastle-man-city-2026-12-26",
    "date": "2026-12-26T20:00:00.000Z",
-   "empreinte": "sF1kKqxfOnKwG3WT8mnhEw",
-   "change": "2026-12-30",
+   "empreinte": "BvkFD6L2Z5CvBEzekbLceA",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -10523,8 +10481,8 @@
    "type": "match",
    "cle": "newcastle-nottingham-forest-2026-12-30",
    "date": "2026-12-30T19:30:00.000Z",
-   "empreinte": "2MPl19CH3JDs3ZWtuw_gGw",
-   "change": "2026-12-30",
+   "empreinte": "lWg34ezmpQ5Myi-KUG15Zg",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -10548,13 +10506,6 @@
      "slug": "nottingham-forest-fc"
     }
    }
-  },
-  "/matchs/newcastle-nottingham-forest-2026-12-30/partage.jpg": {
-   "type": "partage",
-   "cle": "newcastle-nottingham-forest-2026-12-30",
-   "empreinte": "TVHqyMHVdTeP0160str1jQ",
-   "change": "2026-12-30",
-   "indexable": false
   },
   "/matchs/newcastle-nottingham-forest-2026-12-30/partage.png": {
    "type": "partage",
@@ -10628,8 +10579,8 @@
    "type": "match",
    "cle": "nottingham-forest-everton-2026-12-19",
    "date": "2026-12-19T15:00:00.000Z",
-   "empreinte": "z7iK9PB0NcKvclDcZnzFRA",
-   "change": "2026-12-30",
+   "empreinte": "epcOUqSoZqZJgJuzKmsC9Q",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -10658,8 +10609,8 @@
    "type": "match",
    "cle": "nottingham-forest-everton-2026-12-20",
    "date": "2026-12-20T14:00:00.000Z",
-   "empreinte": "eX6UiQxYbyTJnGdd9VC3yw",
-   "change": "2026-12-30",
+   "empreinte": "Gj5_QHd2WFdCiork-2h77w",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -11363,8 +11314,8 @@
   "/matchs/partage.jpg": {
    "type": "partage",
    "cle": "semaine",
-   "empreinte": "pbN4zxkUbL0o0w2WuutpnA",
-   "change": "2026-12-30",
+   "empreinte": "K34uRZBYYScAa1K47vYwMQ",
+   "change": "2026-12-31",
    "indexable": false
   },
   "/matchs/pontarlier-saint-etienne-2026-12-18/": {
@@ -11444,8 +11395,8 @@
   "/matchs/pour-ton-site/": {
    "type": "pour-ton-site",
    "cle": "pour-ton-site",
-   "empreinte": "pIKzzk6IchmF6BlnlkOZGQ",
-   "change": "2026-12-30",
+   "empreinte": "Rae5ZVBIscfagvijjI01DQ",
+   "change": "2026-12-31",
    "indexable": true,
    "bars": []
   },
@@ -12783,8 +12734,8 @@
    "type": "match",
    "cle": "sunderland-crystal-palace-2026-12-20",
    "date": "2026-12-20T14:00:00.000Z",
-   "empreinte": "Si4cALCcktkLmhuPnoSNag",
-   "change": "2026-12-30",
+   "empreinte": "9KtIM0sjGSETpl8Pif14hA",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -12953,8 +12904,8 @@
    "type": "match",
    "cle": "sunderland-nottingham-forest-2026-12-13",
    "date": "2026-12-13T14:00:00.000Z",
-   "empreinte": "FqfbFEvH4u8NJ0XG__XWJw",
-   "change": "2026-12-30",
+   "empreinte": "d6vAgzJHLsftG7nEC8eZNQ",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -13197,8 +13148,8 @@
    "type": "match",
    "cle": "tottenham-bournemouth-2026-12-26",
    "date": "2026-12-26T15:00:00.000Z",
-   "empreinte": "nt9TzWbpE8sy1args8nmtQ",
-   "change": "2026-12-30",
+   "empreinte": "bSk4HJapJ13onCGYEW8E8A",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -18242,7 +18193,7 @@
   }
  },
  "accueil": {
-  "empreinte": "jBXDKQJSL79py9wnG9PNUQ",
-  "change": "2026-12-30"
+  "empreinte": "HEJLsofu9aJlbafJ0UIdfw",
+  "change": "2026-12-31"
  }
 }

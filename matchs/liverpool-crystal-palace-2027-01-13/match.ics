@@ -1,0 +1,20 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmybgfzq90005j887oqkpibqs@baromatch.fr
+DTSTAMP:20261231T110622Z
+SEQUENCE:0
+DTSTART:20270113T200000Z
+DTEND:20270113T220000Z
+SUMMARY:Liverpool – Crystal Palace
+DESCRIPTION:Coupe de la Ligue anglaise · Liverpool FC – Crystal Palace F
+ C\nCoup d’envoi mercredi 13 janvier à 21:00\, heure de Paris.\nLa page 
+ du match : https://baromatch.fr/matchs/liverpool-crystal-palace-2027-01-1
+ 3/
+URL:https://baromatch.fr/matchs/liverpool-crystal-palace-2027-01-13/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

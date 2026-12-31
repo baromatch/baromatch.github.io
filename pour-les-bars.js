@@ -1039,9 +1039,9 @@
   if (tables.children.length !== 20) return;
   var calme = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
-  // L’ordre de la soirée, le même que dans le HTML : les tables du milieu d’abord, un groupe par table ([table, combien ils
-  // sont]) ; puis les tabourets restés vides. Une salle de 40 garde les deux rangs du milieu, une de 120 a un rang de plus de
-  // chaque côté.
+  // L’ordre de la soirée, le même que dans le HTML : le milieu de la salle d’abord, un groupe d’amis par bande de quatre ([bande,
+  // combien ils sont]) ; puis ce qui reste de libre. Une salle de 40 garde les deux rangs du milieu, une de 120 a un rang de plus
+  // de chaque côté.
   var GROUPES = [[7, 4], [12, 3], [6, 2], [8, 4], [2, 2], [11, 4], [13, 4], [1, 4], [3, 3], [17, 3],
     [5, 2], [9, 4], [16, 3], [18, 2], [10, 4], [14, 3], [0, 2], [4, 4], [15, 4], [19, 4],
     [-3, 4], [22, 3], [-4, 2], [21, 4], [-2, 4], [23, 2], [-5, 3], [24, 4], [-1, 4], [20, 3]];
@@ -1189,16 +1189,9 @@
   var tailles = figure.querySelectorAll("[data-taille]");
   tailles.forEach(function (b) {
     b.addEventListener("click", function () {
-      var changer = function () {
-        tailles.forEach(function (t) { t.setAttribute("aria-pressed", t === b); });
-        installer(Number(b.getAttribute("data-taille")));
-        ouvrir(Number(b.getAttribute("data-ouvre")));
-      };
-      if (salle.children.length > 2) return changer();
-      // La même photo, posée une seconde fois (pour-les-bars.css) : demandée au premier toucher, montrée une fois prête.
-      var photo = salle.insertBefore(salle.firstElementChild.cloneNode(true), tables).lastElementChild;
-      photo.loading = "eager";
-      photo.decode().then(changer, changer);
+      tailles.forEach(function (t) { t.setAttribute("aria-pressed", t === b); });
+      installer(Number(b.getAttribute("data-taille")));
+      ouvrir(Number(b.getAttribute("data-ouvre")));
     });
   });
   lieux.jouer.addEventListener("click", function () {

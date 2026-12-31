@@ -1386,8 +1386,8 @@ test.describe('le mouvement', () => {
 
   // Tant que le script de la page n’est pas là (il met du temps, ou n’arrive pas), la salle a déjà son état de 21:00 :
   // un siège pris, gardé, en ligne ou sans réservation porte le même aspect que la pastille de la légende de son état,
-  // et ne change pas tout seul quand le script arrive. (« l », le reste de la salle, est le tabouret de la photo, sans rien
-  // dessus : sa pastille est comparée à ce qui est peint, dans pour-les-bars-objet.spec.mjs.)
+  // et ne change pas tout seul quand le script arrive. (« l », le reste de la salle, est un point sur le sol : il est
+  // aussi comparé à ce qui est peint, dans pour-les-bars-objet.spec.mjs.)
   test('avec le script de la page retenu, les sièges de la salle ont déjà l’aspect de leur état de 21:00, comme la légende', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     // Retient le script sans jamais lui répondre, ni en erreur : l’amorce ne le sait pas arrivé ni perdu.
@@ -1406,7 +1406,7 @@ test.describe('le mouvement', () => {
           return `${s.backgroundImage} | ${s.backgroundColor} | ${s.boxShadow}`;
         };
         const sieges = {};
-        for (const etat of ['a', 'g', 'e', 's']) {
+        for (const etat of ['a', 'g', 'e', 's', 'l']) {
           const siege = document.querySelector(`.salle__tables i[data-e=${etat}]`);
           const pastille = document.querySelector(`.salle-soir__legende i[data-e=${etat}]`);
           sieges[etat] = { siege: siege && aspect(siege), legende: pastille && aspect(pastille) };
@@ -1444,76 +1444,70 @@ test.describe('le mouvement', () => {
     expect(await mots(page), 'à 10 places, plus personne n’est attendu à 21:30 : le mot passe au singulier').toEqual(['arrivés', 'attendu']);
   });
 
-  // 22 décembre 2026 : « j’ai 45 places, un comptoir et un coin sous l’écran ; ça, c’est une cantine, pas mon bar » (un juré). La salle
-  // prend trois tailles, avec les mêmes tabourets : la même photo, deux rangs de tables en moins ou en plus. Les chiffres suivent.
+  // 22 décembre 2026 : la salle prend trois tailles, et les chiffres suivent. 30 décembre 2026 : dans beaucoup de bars, on regarde le
+  // match debout ; ce sont donc 40, 80 ou 120 personnes dans la même salle, plus ou moins pleine : une seule photo, et chacun garde sa place.
   const TAILLES = {
     40: { heure: '21:00', dit: '19 dans le bar à 21:00. 10 arrivés avec Baromatch, 9 sans réservation, 3 encore attendus.', chiffres: ['19', '10', '9', '3'], volets: '19', ouverte: '17:00 Tu ouvres 15 places sur Baromatch. Les 25 autres restent à toi.', etats: { a: 10, g: 3, e: 2, s: 9, l: 16 } },
     120: { heure: '21:00', dit: '60 dans le bar à 21:00. 33 arrivés avec Baromatch, 27 sans réservation, 10 encore attendus.', chiffres: ['60', '33', '27', '10'], volets: '60', ouverte: '17:00 Tu ouvres 50 places sur Baromatch. Les 70 autres restent à toi.', etats: { a: 33, g: 10, e: 7, s: 27, l: 43 } },
   };
   for (const [largeur, hauteur] of [[390, 844], [1440, 900]]) {
-    test(`à ${largeur} px, la salle prend trois tailles, 40, 80 et 120 places : chaque place sur son tabouret, les chiffres justes, et la page ne bouge pas`, async ({ page }) => {
+    test(`à ${largeur} px, la salle prend trois tailles, 40, 80 et 120 personnes : une seule photo, chacun garde sa place, les chiffres justes, et la page ne bouge pas`, async ({ page }) => {
       const photos = [];
-      page.on('request', (r) => { if (/\/img\/carton\/salle\./.test(r.url())) photos.push(r.url()); });
+      page.on('request', (r) => { if (/\/img\/carton\/salle[-.]/.test(r.url())) photos.push(r.url()); });
       await page.setViewportSize({ width: largeur, height: hauteur });
       await page.goto(PAGE);
       await pret(page);
       await page.waitForFunction(laPoliceEstLa);
       await page.locator('.salle').scrollIntoViewIfNeeded();
-      await expect.poll(() => page.locator('.salle img').evaluateAll((l) => l.length === 1 && l.every((i) => i.complete && i.naturalWidth > 0))).toBe(true);
-      // La seconde pose attend qu’on touche une taille : avant, la photo n’est demandée qu’une fois (Chrome 141 la redemandait au chargement).
+      const laPhoto = () => page.locator('.salle img').evaluateAll((l) => l.map((i) => i.complete && i.naturalWidth > 0));
+      await expect.poll(laPhoto).toEqual([true]);
+      // La photo n’est demandée qu’une fois (Chrome 141 la redemandait au chargement).
       expect(photos).toHaveLength(1);
       const boutons = page.locator('[data-taille]');
-      await expect(boutons).toHaveText(['40 places', '80 places', '120 places']);
+      await expect(boutons).toHaveText(['40 personnes', '80 personnes', '120 personnes']);
       expect(await boutons.evaluateAll((l) => l.map((b) => b.getAttribute('aria-pressed')))).toEqual(['false', 'true', 'false']);
       for (const b of await boutons.all()) expect((await b.boundingBox()).height, 'on le touche du pouce').toBeGreaterThanOrEqual(44);
-      // Où sont les places, comptées depuis les bords de la photo (en largeurs de photo) : le haut de la photo pour les deux premiers rangs, le
-      // bas pour les deux derniers. À 80 places, une seule photo ; à 40 et 120, les deux morceaux ; les distances doivent être les mêmes.
+      // Les trois tailles se lisent d’un coup d’œil : sur une seule ligne, chaque nom d’une traite.
+      expect(await boutons.evaluateAll((l) => new Set(l.map((b) => Math.round(b.getBoundingClientRect().top))).size), 'les trois boutons sur une ligne').toBe(1);
+      expect(await boutons.evaluateAll((l) => l.map((b) => { const r = document.createRange(); r.selectNodeContents(b); return r.getClientRects().length; })), 'chaque nom sur une ligne').toEqual([1, 1, 1]);
+      // Où se tient chacun, compté depuis le coin de la photo, en largeurs de photo : le centre de sa boîte, et sa taille posée (sans
+      // l’échelle de son état, ni son mouvement). Autour, rien ne bouge.
       const relever = () => page.evaluate(() => {
         const r = (e) => e.getBoundingClientRect();
-        const [haut, bas] = [...document.querySelectorAll('.salle img')].map(r);
-        const petite = document.querySelector('.salle').dataset.places !== '80';
-        const pied = petite ? bas : haut;
-        // Le centre d’une place, et sa taille posée (sans l’échelle d’une place vide, ni son mouvement).
-        const places = [...document.querySelectorAll('.salle__tables i')].map((i) => { const b = r(i); return [b.left + b.width / 2, b.top + b.height / 2, parseFloat(getComputedStyle(i).width)]; });
-        const l = haut.width;
+        const photo = r(document.querySelector('.salle img')); const l = photo.width;
         const page = r(document.documentElement);
-        const boites = ['.salle', '.salle-soir__legende', '.tailles', '.heures', '#outils'].map((s) => { const b = r(document.querySelector(s)); return [b.left, b.top - page.top, b.width, b.height].map(Math.round); });
         return {
-          boites,
-          debut: places.slice(0, 40).map(([x, y, d]) => [(x - haut.left) / l, (y - haut.top) / l, d / l]),
-          fin: places.slice(-40).map(([x, y, d]) => [(x - pied.left) / l, (pied.bottom - y) / l, d / l]),
-          // Les deux morceaux se recouvrent (le fondu), et tiennent dans le cadre.
-          raccord: petite ? haut.bottom - bas.top : null,
-          dedans: haut.top >= r(document.querySelector('.salle')).top - 1 && pied.bottom <= r(document.querySelector('.salle')).bottom + 1,
+          gens: [...document.querySelectorAll('.salle__tables i')].map((i) => { const b = r(i); return [(b.left + b.width / 2 - photo.left) / l, (b.top + b.height / 2 - photo.top) / l, parseFloat(getComputedStyle(i).width) / l]; }),
+          boites: ['.salle', '.salle img', '.salle-soir__legende', '.tailles', '.heures', '#outils'].map((s) => { const b = r(document.querySelector(s)); return [b.left, b.top - page.top, b.width, b.height].map(Math.round); }),
         };
       });
       const a80 = await relever();
-      const proches = (lu, attendu, quoi) => lu.forEach((p, k) => p.forEach((v, n) => expect(Math.abs(v - attendu[k][n]), `${quoi}, place ${k}, ${['x', 'y', 'taille'][n]}`).toBeLessThanOrEqual(0.004)));
+      expect(a80.gens).toHaveLength(80);
       for (const taille of [40, 120, 80]) {
         await page.locator(`[data-taille="${taille}"]`).click();
         await expect(page.locator('.salle__tables i')).toHaveCount(taille);
-        // Quand la salle change, les deux morceaux de la photo sont là, prêts à peindre : jamais une demi-salle.
-        expect(await page.locator('.salle img').evaluateAll((l) => l.map((i) => i.complete && i.naturalWidth > 0))).toEqual([true, true]);
-        expect(await salle(page), `${taille} places`).toEqual(TAILLES[taille] ?? A_21_H);
+        // Quand la salle change, sa photo est là, entière, déjà peinte : jamais une demi-salle.
+        expect(await laPhoto()).toEqual([true]);
+        expect(await salle(page), `${taille} personnes`).toEqual(TAILLES[taille] ?? A_21_H);
         await expect(page.locator('#salle-quota')).toHaveText(`${{ 40: 15, 80: 35, 120: 50 }[taille]} places sur Baromatch`);
         expect(await boutons.evaluateAll((l) => l.map((b) => [b.dataset.taille, b.getAttribute('aria-pressed')]))).toEqual(['40', '80', '120'].map((t) => [t, String(t === String(taille))]));
         const lu = await relever();
-        proches(lu.debut, a80.debut, `${taille} places, les premiers rangs`);
-        proches(lu.fin, a80.fin, `${taille} places, les derniers rangs`);
-        expect(lu.dedans, `${taille} places : la salle tient dans son cadre`).toBe(true);
-        if (lu.raccord !== null) expect(lu.raccord, 'les deux morceaux se fondent').toBeGreaterThan(5);
-        expect(lu.boites, `${taille} places : rien ne bouge autour`).toEqual(a80.boites);
+        for (let k = 0; k < Math.min(taille, 80); k += 1) {
+          for (const n of [0, 1, 2]) expect(Math.abs(lu.gens[k][n] - a80.gens[k][n]), `${taille} personnes, la place ${k} n’a pas bougé (${['x', 'y', 'taille'][n]})`).toBeLessThanOrEqual(0.004);
+        }
+        expect(lu.boites, `${taille} personnes : rien ne bouge autour`).toEqual(a80.boites);
       }
+      expect(photos, 'une seule photo pour les trois tailles, jamais redemandée').toHaveLength(1);
     });
   }
 
-  test('dans une salle de 40 places, la soirée se joue aussi, et les places en ligne vont de 10 à 30 ; dans une de 120, jusqu’à 90', async ({ page }) => {
+  test('dans une salle de 40 personnes, la soirée se joue aussi, et les places en ligne vont de 10 à 30 ; dans une de 120, jusqu’à 90', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(PAGE);
     await pret(page);
     const plus = page.getByRole('button', { name: '5 places en ligne de plus' });
     const moins = page.getByRole('button', { name: '5 places en ligne de moins' });
-    await page.getByRole('group', { name: 'La taille de ta salle' }).getByRole('button', { name: '40 places' }).press('Enter');
+    await page.getByRole('group', { name: 'La taille de ta salle' }).getByRole('button', { name: '40 personnes' }).press('Enter');
     await page.locator('#salle-jouer').click();
     await expect.poll(async () => (await salle(page)).heure, { timeout: 15_000 }).toBe('21:30');
     const fin = await salle(page);

@@ -1,4 +1,4 @@
-// « Pour les bars » et sa jumelle anglaise, B2 (21 et 22 décembre 2026) : la salle vue d’en haut et ses 80 places, le premier écran qui
+// « Pour les bars » et sa jumelle anglaise, B2 (21 et 22 décembre 2026) : la salle vue d’en haut et ses 80 personnes debout, le premier écran qui
 // dit ce que le bar gagne, « Scanner un pass » qui ne jette plus la page, la dernière question, le vrai QR de l’affiche.
 // Chaque règle a son essai, qui échouait avant et passe après. Le serveur est simulé (page.route) : aucun essai n’écrit à
 // l’API de production.
@@ -171,45 +171,111 @@ test.describe('« Scanner un pass » ne jette pas la page', () => {
   }
 });
 
-// Une photo de maquette, le toit ôté : la caméra regarde droit d’en haut (à peine penchée), un rond y reste un rond. Les places sont posées
-// dessus en pourcentages ; ces nombres viennent de la caméra de l’image (sa première place, sa dernière, en % de l’image).
-const PLACES_DE_LA_PHOTO = { premiere: [13.42, 32.62], derniere: [71.33, 83.59] };
+// Une photo de maquette, le toit ôté : la caméra regarde droit d’en haut (à peine penchée), un rond y reste un rond. Le sol est nu, et
+// les gens sont posés dessus en pourcentages : dans beaucoup de bars, on regarde le match debout. Ces nombres sont ceux de la photo, en %
+// de sa largeur et de sa hauteur : le sol, des murs au comptoir, et le passage, de la porte (en bas à gauche) au bout du comptoir.
+const SOL = { gauche: 7.9, droite: 79.8, haut: 21.8, bas: 87 };
+const PASSAGE = { gauche: 11.9, droite: 79.8, haut: 76, bas: 87 };
+
+// Où se tient chacun, sans l’échelle de son état (0,82 ou 0,42) : sa boîte posée.
+const lireLesGens = (page) => page.evaluate(() => {
+  const boite = document.querySelector('.salle').getBoundingClientRect();
+  const image = document.querySelector('.salle img');
+  const gens = [...document.querySelectorAll('.salle i')].map((i) => {
+    i.style.transform = 'none'; const r = i.getBoundingClientRect(); i.style.transform = '';
+    return { x: r.left + r.width / 2 - boite.left, y: r.top + r.height / 2 - boite.top, l: r.width, h: r.height };
+  });
+  return { largeur: boite.width, hauteur: boite.height, proportion: (boite.width / boite.height) / (image.naturalWidth / image.naturalHeight), gens };
+});
+
+// Combien se tiennent entre deux voisins, sur la même ligne droite (en travers ou en long) : dans une grille, presque tout le monde.
+const enRang = (gens) => gens.filter((p) => [['x', 'y'], ['y', 'x']].some(([long, travers]) => {
+  const cotes = gens.filter((q) => q !== p && Math.abs(q[travers] - p[travers]) < 0.1 * p.l && Math.abs(q[long] - p[long]) < 3 * p.l).map((q) => Math.sign(q[long] - p[long]));
+  return cotes.includes(1) && cotes.includes(-1);
+})).length;
+
+const verifierLesGens = ({ largeur, hauteur, proportion, gens }, combien) => {
+  expect(proportion, 'la photo n’est pas étirée').toBeGreaterThan(0.99);
+  expect(proportion).toBeLessThan(1.01);
+  expect(gens).toHaveLength(combien);
+  for (const [i, p] of gens.entries()) {
+    expect(Math.abs(p.l - p.h), `${combien}, la personne ${i} : ronde`).toBeLessThan(0.6);
+    const [gauche, droite] = [100 * (p.x - p.l / 2) / largeur, 100 * (p.x + p.l / 2) / largeur];
+    const [haut, bas] = [100 * (p.y - p.h / 2) / hauteur, 100 * (p.y + p.h / 2) / hauteur];
+    const ou = `${combien}, la personne ${i} : ${[gauche, haut, droite, bas].map((n) => n.toFixed(1))}`;
+    expect(gauche >= SOL.gauche && droite <= SOL.droite && haut >= SOL.haut && bas <= SOL.bas, `${ou}, sur le sol, ni sur un mur, ni sur l’écran, ni sur le comptoir`).toBe(true);
+    expect(droite <= PASSAGE.gauche || gauche >= PASSAGE.droite || bas <= PASSAGE.haut || haut >= PASSAGE.bas, `${ou}, hors du passage de la porte au comptoir`).toBe(true);
+    for (const [j, q] of gens.entries()) if (j > i) expect(Math.hypot(p.x - q.x, p.y - q.y), `${combien}, les personnes ${i} et ${j} ne se touchent pas`).toBeGreaterThan(p.l * 1.25);
+  }
+  expect(enRang(gens), `${combien} : une foule, jamais des rangs`).toBeLessThanOrEqual(combien / 10);
+};
 
 test.describe('la salle, vue d’en haut', () => {
   for (const [nom, page_, tailles] of [['en français', FR, [[320, 700], [390, 844], [768, 1024], [1440, 900], [1920, 1080]]], ['en anglais', EN, [[390, 844], [1440, 900]]]]) {
     for (const [largeur, hauteur] of tailles) {
-      test(`${nom}, à ${largeur} × ${hauteur} : 80 places rondes, chacune sur son tabouret, aucune ne sort ni n’en couvre une autre`, async ({ page }) => {
+      test(`${nom}, à ${largeur} × ${hauteur} : 80 personnes debout, chacune sur le sol, personne ne se touche ni ne se range, et un passage libre de la porte au comptoir`, async ({ page }) => {
         await ouvrir(page, page_, largeur, hauteur);
         await page.locator('.salle').scrollIntoViewIfNeeded();
         await expect.poll(() => page.locator('.salle img').first().evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
         await page.waitForTimeout(600);
-        const lu = await page.evaluate(() => {
-          const boite = document.querySelector('.salle').getBoundingClientRect();
-          const image = document.querySelector('.salle img');
-          const places = [...document.querySelectorAll('.salle i')].map((i) => {
-            // Sans l’échelle d’une place vide (0,82) : sa boîte posée.
-            const t = getComputedStyle(i).transform; i.style.transform = 'none'; const r = i.getBoundingClientRect(); i.style.transform = '';
-            return { x: r.left + r.width / 2 - boite.left, y: r.top + r.height / 2 - boite.top, l: r.width, h: r.height, t };
-          });
-          return { largeur: boite.width, hauteur: boite.height, proportion: (boite.width / boite.height) / (image.naturalWidth / image.naturalHeight), places };
-        });
-        expect(lu.proportion, 'la photo n’est pas étirée').toBeGreaterThan(0.99);
-        expect(lu.proportion).toBeLessThan(1.01);
-        expect(lu.places).toHaveLength(80);
-        for (const [i, p] of lu.places.entries()) {
-          expect(Math.abs(p.l - p.h), `place ${i} : ronde`).toBeLessThan(0.6);
-          expect(p.x - p.l / 2 >= 0 && p.y - p.h / 2 >= 0 && p.x + p.l / 2 <= lu.largeur && p.y + p.h / 2 <= lu.hauteur, `place ${i} : dans la salle`).toBe(true);
-          for (const [j, q] of lu.places.entries()) if (j > i) expect(Math.hypot(p.x - q.x, p.y - q.y), `places ${i} et ${j}`).toBeGreaterThan(p.l * 0.98);
-        }
-        const enPourcents = (p) => [100 * p.x / lu.largeur, 100 * p.y / lu.hauteur];
-        for (const [quoi, place] of [['premiere', lu.places[0]], ['derniere', lu.places[79]]]) {
-          const [x, y] = enPourcents(place);
-          expect(Math.abs(x - PLACES_DE_LA_PHOTO[quoi][0]), `${quoi} place, à gauche : ${x}`).toBeLessThan(0.7);
-          expect(Math.abs(y - PLACES_DE_LA_PHOTO[quoi][1]), `${quoi} place, en haut : ${y}`).toBeLessThan(0.7);
+        verifierLesGens(await lireLesGens(page), 80);
+        // La page française a trois tailles : la même règle pour les trois.
+        for (const taille of page_ === FR ? [40, 120] : []) {
+          await page.locator(`[data-taille="${taille}"]`).click();
+          await expect(page.locator('.salle i')).toHaveCount(taille);
+          await page.waitForTimeout(600);
+          verifierLesGens(await lireLesGens(page), taille);
         }
       });
     }
   }
+
+  test('à 80 personnes, la foule s’éclaircit au lieu de s’arrêter : serrée devant l’écran, encore du monde vers la porte, et tout le long du comptoir', async ({ page }) => {
+    for (const chemin of [FR, EN]) {
+      await ouvrir(page, chemin, 390, 844);
+      await page.locator('.salle').scrollIntoViewIfNeeded();
+      await page.waitForTimeout(600);
+      // Le « reste de ta salle » (l) n’est que des places vides : on ne compte que les autres.
+      const gens = await page.evaluate(() => {
+        const boite = document.querySelector('.salle').getBoundingClientRect();
+        return [...document.querySelectorAll('.salle i:not([data-e=l])')].map((i) => {
+          const r = i.getBoundingClientRect();
+          return { x: 100 * (r.left + r.width / 2 - boite.left) / boite.width, y: 100 * (r.top + r.height / 2 - boite.top) / boite.height };
+        });
+      });
+      const combien = (haut, bas, gauche = 0) => gens.filter((p) => p.y >= haut && p.y < bas && p.x >= gauche).length;
+      const [devant, milieu, fond] = [combien(20, 42), combien(42, 58.5), combien(58.5, 76)];
+      expect(devant, `${chemin} : ${devant} devant l’écran, ${milieu} au milieu, ${fond} au fond`).toBeGreaterThan(milieu);
+      expect(milieu, `${chemin} : ${devant} devant l’écran, ${milieu} au milieu, ${fond} au fond`).toBeGreaterThan(fond);
+      expect(fond, `${chemin} : le fond de la salle n’est pas vide`).toBeGreaterThanOrEqual(8);
+      expect(combien(20, 50, 67.5), `${chemin} : du monde au comptoir, côté écran`).toBeGreaterThanOrEqual(2);
+      expect(combien(50, 76, 67.5), `${chemin} : du monde au comptoir, côté porte`).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  test('le sol de la photo est nu : ni table, ni tabouret, dans les deux formats et les deux langues', async ({ page }) => {
+    for (const chemin of [FR, EN]) {
+      await ouvrir(page, chemin, 390, 844);
+      const sauts = await page.evaluate(async () => {
+        const sources = [document.querySelector('.salle source').srcset, document.querySelector('.salle img').getAttribute('src')];
+        return Promise.all(sources.map(async (src) => {
+          const image = new Image(); image.src = src; await image.decode();
+          // Le sol, des murs au comptoir, sous le reflet de l’écran : sa clarté, carreau par carreau (1 % de la largeur).
+          const [l, h] = [image.naturalWidth, image.naturalHeight]; const pas = Math.floor(l / 100);
+          const [colonnes, rangs] = [Math.floor(0.69 * l / pas), Math.floor(0.46 * h / pas)];
+          const toile = document.createElement('canvas'); toile.width = colonnes; toile.height = rangs;
+          const c = toile.getContext('2d'); c.imageSmoothingQuality = 'high';
+          c.drawImage(image, 0.09 * l, 0.4 * h, colonnes * pas, rangs * pas, 0, 0, colonnes, rangs);
+          const p = c.getImageData(0, 0, colonnes, rangs).data; const clarte = (x, y) => { const o = 4 * (y * colonnes + x); return 0.2126 * p[o] + 0.7152 * p[o + 1] + 0.0722 * p[o + 2]; };
+          let saut = 0;
+          for (let y = 1; y < rangs; y += 1) for (let x = 1; x < colonnes; x += 1) saut = Math.max(saut, Math.abs(clarte(x, y) - clarte(x - 1, y)), Math.abs(clarte(x, y) - clarte(x, y - 1)));
+          return { src, saut: Math.round(saut) };
+        }));
+      });
+      expect(sauts).toHaveLength(2);
+      for (const { src, saut } of sauts) expect(saut, `${src} : le plus grand saut de clarté d’un carreau du sol au suivant (0 à 255)`).toBeLessThanOrEqual(24);
+    }
+  });
 
   test('au téléphone la salle prend toute la largeur ; à l’ordinateur la moitié droite, au moins 600 px, avec le chiffre, les boutons et les heures à côté, dans un écran', async ({ page }) => {
     await ouvrir(page, FR, 390, 844);

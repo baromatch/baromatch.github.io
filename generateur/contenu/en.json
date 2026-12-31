@@ -150,7 +150,7 @@
     "titreConseils": "Match night in a Paris bar",
     "conseils": [
       "Times on these pages are Paris time. Paris is one hour ahead of the UK all year round, so a 3 pm kick-off in England is 4 pm here.",
-      "Big matches draw a crowd. If you want a seat facing a screen, get there well before kick-off.",
+      "Big matches draw a crowd. If you want a spot facing a screen, get there well before kick-off.",
       "Commentary is usually in French. Matches in France are shown by French channels.",
       "Baromatch only lists what bars tell us. If you want to be sure a match is on, ask the bar before you go."
     ],
@@ -359,14 +359,14 @@
     "chapeau": "With the app, a match night goes like this.",
     "titreJour": "Your match, hour by hour",
     "chapeauJour": "With the app, a match day goes like this.",
-    "avant": { "mot": "Before", "titre": "You pick your bar.", "texte": "The ones showing the match, near you. You hold the button: your seat is kept, for you or for the group." },
-    "rappel": { "mot": "One hour before", "titre": "The reminder.", "texte": "If you allow notifications: on Android, your seat shows on your lock screen; on iPhone, it arrives silently, among your notifications." },
+    "avant": { "mot": "Before", "titre": "You pick your bar.", "texte": "The ones showing the match, near you. You hold the button: your spot is kept, for you or for the group." },
+    "rappel": { "mot": "One hour before", "titre": "The reminder.", "texte": "If you allow notifications: on Android, your spot shows on your lock screen; on iPhone, it arrives silently, among your notifications." },
     "envoi": { "mot": "Kick-off", "titre": "Kick-off. You’re there.", "texte": "One scan at the door, and the bar knows you’re there." },
     "apres": { "mot": "After", "titre": "The evening stays.", "titreJour": "The match stays.", "texte": "In your album, as a coaster, in the colours of both clubs." }
   },
   "match": {
-    "quoi": "The Baromatch app finds you a bar in Paris showing your match, and holds your seat.",
-    "quoiBientot": "Baromatch will help you find a bar in Paris showing your match, and help you keep your seat there.",
+    "quoi": "The Baromatch app finds you a bar in Paris showing your match, and holds your spot.",
+    "quoiBientot": "Baromatch will help you find a bar in Paris showing your match, and help you keep your spot there.",
     "prevenir": "Notify me",
     "telecharger": "Get the app",
     "coupDEnvoi": "Kick-off",

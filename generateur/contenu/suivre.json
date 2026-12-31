@@ -319,7 +319,7 @@
       "introSuite": "Voici quoi demander, et à quoi faire attention.",
       "phrase": "Vous passez {match}, {jour} à {heure}, avec le son ?",
       "demande": "Demande ton match, pas « le foot ».",
-      "demandeSuite": "« {phrase} » À plusieurs, demande aussi une table.",
+      "demandeSuite": "« {phrase} » À plusieurs, dis combien vous serez.",
       "ensemble": "{Jour} à {heure}, {n} matchs en même temps.",
       "ensembleSuite": "Un écran n’en montre qu’un, et le bar choisit : appelle avant de partir.",
       "ferie": "Le {date} est férié.",

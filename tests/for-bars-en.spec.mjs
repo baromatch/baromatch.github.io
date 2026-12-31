@@ -427,6 +427,7 @@ test.describe('what the page says', () => {
     expect(await salle.getAttribute('aria-label')).toContain('those arrived with Baromatch, those still expected, those without a booking, those still open on Baromatch, and the rest of the room');
     await expect(page.locator('#evening .salle-soir__legende li')).toHaveText(['open on Baromatch', 'held', 'arrived, checked', 'walk-in', 'rest of your room']);
     await expect(page.locator('#evening .veillee__exemple')).toHaveText('Example');
+    await expect(page.locator('#evening .veillee__lieu')).toHaveText('Example a standing-room bar, invented, not a promised result');
     // Une salle à regarder : aucun bouton (la lecture de la soirée est en français, avec ses mots).
     await expect(page.locator('#evening button')).toHaveCount(0);
   });

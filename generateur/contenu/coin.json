@@ -102,8 +102,8 @@
       ["Oui, mais sans le son.", "wee, may sahn luh sohn", "Yes, but with the sound off."],
       ["Non, on passe un autre match.", "nohn, ohn pahss uhn oh-truh match", "No, they’re showing another match."],
       ["C’est complet.", "say kohn-pleh", "They’re full."],
-      ["C’est à quel nom ?", "set ah kel nohn", "What name? They’re keeping you a table."]
+      ["C’est à quel nom ?", "set ah kel nohn", "What name? They’re keeping you a spot."]
     ],
-    "aDemander": ["Une table pour deux, s’il vous plaît.", "oon tah-bluh poor duh, seel voo pleh", "And to ask for one: a table for two, please."]
+    "aDemander": ["On est deux, vous nous gardez de la place ?", "ohn ay duh, voo noo gar-day duh lah plahss", "And to ask for one: there are two of us, can you keep us a spot?"]
   }
 }

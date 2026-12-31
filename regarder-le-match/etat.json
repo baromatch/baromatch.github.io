@@ -225,7 +225,7 @@
   "/ce-soir/": {
    "type": "ce-soir",
    "cle": "ce-soir",
-   "empreinte": "KloZvZEzK3yT0RSBFXxs6w",
+   "empreinte": "30sdSPUnqWC2hiSxGq1I7Q",
    "change": "2026-12-31",
    "indexable": true,
    "bars": []
@@ -1072,7 +1072,7 @@
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "gACqFCjS999Li-yeQqluiw",
+   "empreinte": "XXHk6GmSW_6cLH57Q82i7g",
    "change": "2026-12-31",
    "indexable": true,
    "bars": []
@@ -7223,8 +7223,8 @@
    "type": "match",
    "cle": "francfort-schalke-04-2027-01-09",
    "date": "2027-01-09T14:30:00.000Z",
-   "empreinte": "LxC1vYJwTA3IEzK8hfBnMQ",
-   "change": "2026-12-30",
+   "empreinte": "ise9BtisyuuWJktrSqEMzA",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -12550,6 +12550,50 @@
     }
    }
   },
+  "/matchs/schalke-04-werder-bremen-2027-01-14/": {
+   "type": "match",
+   "cle": "schalke-04-werder-bremen-2027-01-14",
+   "date": "2027-01-14T19:30:00.000Z",
+   "empreinte": "uurdPxKA98unfrC9z3xr3g",
+   "change": "2026-12-31",
+   "indexable": false,
+   "bars": [],
+   "memoire": {
+    "slug": "schalke-04-werder-bremen-2027-01-14",
+    "ids": [
+     "cmxeoy1uf0096qxcbat07xjd7"
+    ],
+    "debut": "2027-01-14T19:30:00.000Z",
+    "heureConfirmee": true,
+    "competition": "Bundesliga",
+    "domicile": {
+     "cle": "schalke-04",
+     "court": "Schalke 04",
+     "nom": "FC Schalke 04",
+     "slug": "fc-schalke-04"
+    },
+    "exterieur": {
+     "cle": "werder-bremen",
+     "court": "Werder Brême",
+     "nom": "SV Werder Bremen",
+     "slug": "sv-werder-bremen"
+    }
+   }
+  },
+  "/matchs/schalke-04-werder-bremen-2027-01-14/match.ics": {
+   "type": "evenement",
+   "cle": "schalke-04-werder-bremen-2027-01-14",
+   "empreinte": "8eizlvQEvT6km4gw447VNg",
+   "change": "2026-12-31",
+   "indexable": false
+  },
+  "/matchs/schalke-04-werder-bremen-2027-01-14/partage.jpg": {
+   "type": "partage",
+   "cle": "schalke-04-werder-bremen-2027-01-14",
+   "empreinte": "i8RtLEq6eh36B1FS02Rwjw",
+   "change": "2026-12-31",
+   "indexable": false
+  },
   "/matchs/servette-chenois-feminines-paris-feminines-2026-12-16/": {
    "type": "match",
    "cle": "servette-chenois-feminines-paris-feminines-2026-12-16",
@@ -13966,8 +14010,8 @@
    "type": "match",
    "cle": "werder-bremen-1-union-berlin-2027-01-10",
    "date": "2027-01-10T14:30:00.000Z",
-   "empreinte": "MNL7sXJjc8Utv7Un_Ok-XA",
-   "change": "2026-12-30",
+   "empreinte": "QadXSwOd6j7G9n5Ts21ncg",
+   "change": "2026-12-31",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -16166,6 +16210,28 @@
    "empreinte": "Fg9WGR3YDJ5njqLQSYLIAg",
    "sequence": 0,
    "modifie": "2026-12-30T19:54:53Z"
+  },
+  "cmxeoy1uf0096qxcbat07xjd7@baromatch.fr": {
+   "ids": [
+    "cmxeoy1uf0096qxcbat07xjd7"
+   ],
+   "slug": "schalke-04-werder-bremen-2027-01-14",
+   "debut": "2027-01-14T19:30:00.000Z",
+   "heureConfirmee": true,
+   "competition": "Bundesliga",
+   "domicile": {
+    "cle": "schalke-04",
+    "court": "Schalke 04",
+    "nom": "FC Schalke 04"
+   },
+   "exterieur": {
+    "cle": "werder-bremen",
+    "court": "Werder Brême",
+    "nom": "SV Werder Bremen"
+   },
+   "empreinte": "EaPW4gam1E1e3Uy5RS2A9g",
+   "sequence": 0,
+   "modifie": "2026-12-31T20:14:08Z"
   },
   "cmxeoy1ui009aqxcbbzvvieor@baromatch.fr": {
    "ids": [

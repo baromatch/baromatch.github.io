@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1uf0096qxcbat07xjd7@baromatch.fr
+DTSTAMP:20261231T201408Z
+SEQUENCE:0
+DTSTART:20270114T193000Z
+DTEND:20270114T213000Z
+SUMMARY:Schalke 04 – Werder Brême
+DESCRIPTION:Bundesliga · FC Schalke 04 – SV Werder Bremen\nCoup d’envo
+ i jeudi 14 janvier à 20:30\, heure de Paris.\nLa page du match : https:/
+ /baromatch.fr/matchs/schalke-04-werder-bremen-2027-01-14/
+URL:https://baromatch.fr/matchs/schalke-04-werder-bremen-2027-01-14/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

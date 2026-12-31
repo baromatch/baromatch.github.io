@@ -1,4 +1,4 @@
-/* Le temps qui reste avant le coup d'envoi : une phrase, ou des chiffres (b, i) et leur phrase, dite une fois ; en anglais sur une page en anglais. Commencé, illisible, à plus de cent jours : pas de phrase, et les chiffres redisent ce que la page disait. La scène d'un match (j7) prend le vrai jour (j0 à j14), et « eclipse » les deux heures du match, où son sous-bock dit « Commencé à 20:45 ». Dans le mois d'un club, aujourd'hui (à Paris) est cerclé. */
+/* Le temps qui reste : generateur/gabarits.mjs, SCRIPT_DU_DECOMPTE. */
 (function () {
   var d = document, e = d.querySelector("[data-decompte]"), s, q, v, p, o, a, k, en = d.documentElement.lang == "en",
     w = en ? ["Kick-off in ", "d", "Kicked off", "at "] : ["Coup d\u2019envoi dans ", "j", "Commencé", "à "];

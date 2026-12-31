@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { racine } from './outils/environnement.mjs';
 import { aParis, CHEZ_UN_AMI } from './outils/reponses-invite.mjs';
+import { API_PRODUCTION } from './outils/invitation.mjs';
 import { ouvrirUnReseau } from './outils/reseau.mjs';
 import { suivi, titre } from './outils/gestes-invite.mjs';
 import { CLE_DES_ESSAIS, jouerLeServeur, LIEN, retenir } from './outils/serveur-invite.mjs';
@@ -173,12 +174,16 @@ test('la page gagne un fichier : l’ancien gardien, qui refaisait sa copie, ne 
   await placeGardee(page);
   await vieillir(page, 2);
   await endormir(page);
-  await page.reload();
-  await expect(titre(page)).toHaveText('Montre ce QR à la porte');
   // Le même gardien, avec un fichier de plus dans sa liste, et une autre adresse pour que le navigateur le prenne pour un neuf.
   const gardienDApres = readFileSync(path.join(racine, 'invite-hors-ligne.js'), 'utf8').replace('"/favicon.svg",', '"/favicon.svg", "/img/carton/bar.webp",');
   expect(gardienDApres).toContain('bar.webp');
   reseau.donner('/invite-hors-ligne.js?neuf', gardienDApres);
+  // Le site est à jour : la page aussi pose le neuf, plus tard, une fois la réponse du serveur lue. Sans quoi elle remettait l’ancien par-dessus quand
+  // cette réponse tardait (elle tarde ici, exprès), ce qui n’arrive pas en vrai : le gardien n’a qu’une adresse.
+  await page.addInitScript(() => { const garde = navigator.serviceWorker; const poser = garde.register.bind(garde); garde.register = (_, reglages) => poser('/invite-hors-ligne.js?neuf', reglages); });
+  await page.route(API_PRODUCTION, async (route) => { await new Promise((suite) => { setTimeout(suite, 1500); }); await route.fallback(); });
+  await page.reload();
+  await expect(titre(page)).toHaveText('Montre ce QR à la porte');
   await page.evaluate(async () => {
     const garde = await navigator.serviceWorker.register('/invite-hors-ligne.js?neuf', { scope: '/t/' });
     const neuf = garde.installing ?? garde.waiting ?? garde.active;

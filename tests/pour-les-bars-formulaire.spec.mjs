@@ -258,8 +258,10 @@ test.describe('une seule adresse : https://baromatch.fr', () => {
   // Les adresses du site, servies ici par le serveur local : le serveur Baromatch refuse toute autre origine que
   // https://baromatch.fr (403 ORIGINE_REFUSEE, et le navigateur bloque la réponse).
   async function servirLeSite(page, baseURL) {
+    // Les pages demandées au réseau, l’une après l’autre, sans leur ancre. `framenavigated` compterait aussi `history.replaceState`, par lequel l’amorce
+    // note la place 200 ms après un défilement (aller à l’ancre en est un) : sur une machine lente, une page de trop.
     const pages = [];
-    page.on('framenavigated', (cadre) => { if (cadre === page.mainFrame()) pages.push(cadre.url()); });
+    page.on('request', (demande) => { if (demande.isNavigationRequest() && demande.frame() === page.mainFrame()) pages.push(demande.url()); });
     await page.route(/^https?:\/\/(www\.)?baromatch\.fr\.?\//, async (route) => {
       const url = new URL(route.request().url());
       try {
@@ -280,7 +282,10 @@ test.describe('une seule adresse : https://baromatch.fr', () => {
       await page.goto(`${depart}/pour-les-bars.html?depuis=affiche#proposer`);
       await page.waitForURL('https://baromatch.fr/pour-les-bars.html?depuis=affiche#proposer');
       await expect(page.locator('#demande')).toBeVisible();
-      expect(pages).toEqual([`${depart}/pour-les-bars.html?depuis=affiche#proposer`, 'https://baromatch.fr/pour-les-bars.html?depuis=affiche#proposer']);
+      // La place est notée, ou une page de trop est venue : ce que la page fait en arrivant est fait, quelle que soit la machine.
+      await expect.poll(async () => pages.length > 2 || (await page.evaluate(() => window.history.state?.y ?? 0)) > 0).toBe(true);
+      expect(pages).toEqual([`${depart}/pour-les-bars.html?depuis=affiche`, 'https://baromatch.fr/pour-les-bars.html?depuis=affiche']);
+      expect(page.url()).toBe('https://baromatch.fr/pour-les-bars.html?depuis=affiche#proposer');
     });
   }
 

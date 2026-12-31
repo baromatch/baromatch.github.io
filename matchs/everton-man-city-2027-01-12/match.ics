@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmybgfzq20003j887z0sytn6v@baromatch.fr
+DTSTAMP:20261231T110622Z
+SEQUENCE:0
+DTSTART:20270112T200000Z
+DTEND:20270112T220000Z
+SUMMARY:Everton – Man City
+DESCRIPTION:Coupe de la Ligue anglaise · Everton FC – Manchester City\nC
+ oup d’envoi mardi 12 janvier à 21:00\, heure de Paris.\nLa page du matc
+ h : https://baromatch.fr/matchs/everton-man-city-2027-01-12/
+URL:https://baromatch.fr/matchs/everton-man-city-2027-01-12/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

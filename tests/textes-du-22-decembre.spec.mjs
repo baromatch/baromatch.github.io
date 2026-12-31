@@ -77,7 +77,7 @@ test('les mentions légales : la ligne des insignes et le point de contact', asy
   const texte = await texteDe(page, '/mentions-legales.html');
   expect(texte).toContain('Les insignes des clubs sont des créations Baromatch. Baromatch n’est lié à aucun club ni à aucune compétition.');
   expect(texte).toContain('C’est aussi le point de contact pour les autorités et pour les utilisateurs (règlement européen sur les services numériques), en français ou en anglais.');
-  await expect(page.locator('.document__date')).toHaveText('Mises à jour le 23 décembre 2026');
+  await expect(page.locator('.document__date')).toHaveText('Mises à jour le 31 décembre 2026');
 });
 
 test('la ligne des insignes, en bas des pages d’un club, d’une compétition et de l’affiche, en français et en anglais', async ({ page }) => {

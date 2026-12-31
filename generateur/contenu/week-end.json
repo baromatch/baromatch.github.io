@@ -1,32 +1,33 @@
 {
-  "_lisezMoi": "« Les matchs du week-end », à coller sur le site d’un autre (week-end.mjs). toujours : les clubs dont le match y est d’office, les mêmes que ceux que nomme page.choix ; suivis : ceux dont on montre les matchs ensuite, du plus suivi en France au moins suivi ; les clés de clubs.json. Une affiche entre deux clubs suivis passe devant. page : la page qui le donne (/matchs/pour-ton-site/, pour-ton-site.mjs) ; texte : ce que le bouton copie, du texte seul, sans lien tout fait (Google tient pour artificiels les liens qu’on fait poser par les autres) ; il finit par « choisi » quand il y a plus de matchs que ceux qu’il montre, par « prepare » quand tous y sont. Garde les mots entre accolades. Tutoiement, présent, aucun point d’exclamation ; rien sur l’alcool, rien qui n’existe pas encore.",
+  "_lisezMoi": "« Les matchs du week-end », à coller sur le site d’un autre (week-end.mjs). toujours : les clubs dont le match y est d’office, les mêmes que ceux que nomme page.choix ; suivis : ceux dont on montre les matchs ensuite, du plus suivi en France au moins suivi ; les clés de clubs.json. Une affiche entre deux clubs suivis passe devant. page : la page qui le donne (/matchs/pour-ton-site/, pour-ton-site.mjs) ; texte : ce que le bouton copie, du texte seul, sans lien tout fait (Google tient pour artificiels les liens qu’on fait poser par les autres) ; « choisi » le finit : le week-end a toujours plus de matchs que ceux qu’il montre, sinon la page ne donne pas de texte et dit « sansMatch ». Garde les mots entre accolades. Tutoiement, présent, aucun point d’exclamation ; rien sur l’alcool, rien qui n’existe pas encore.",
   "toujours": ["psg", "om", "ol"],
   "suivis": ["psg", "om", "ol", "real-madrid", "barca", "arsenal", "liverpool", "man-city", "lens", "lille", "monaco", "bayern", "man-united", "chelsea", "juventus", "inter", "milan", "rennes", "nice", "strasbourg", "paris-fc", "atletico", "dortmund", "naples"],
   "texte": {
     "titre": "Les matchs du week-end, à l’heure de Paris",
     "match": "{heure} · {match} ({competition})",
     "aConfirmer": "Heure à confirmer",
-    "prepare": "Programme préparé par Baromatch le {jour}. Tous les matchs de la semaine : baromatch.fr/matchs",
-    "choisi": "Un choix parmi les {total} matchs du week-end, préparé par Baromatch le {jour}. Tous les matchs de la semaine : baromatch.fr/matchs"
+    "choisi": "Un choix parmi les {total} matchs du week-end sur Baromatch, préparé le {jour}. Tous les matchs de la semaine : baromatch.fr/matchs"
   },
   "page": {
     "fil": "Pour ton site",
     "lien": "Tu tiens un site ? Les matchs du week-end, à copier",
     "titrePage": "Les matchs de foot du week-end, à copier sur ton site",
-    "description": "Le programme du week-end à l’heure de Paris, en texte prêt à coller sur le site de ton club, de ton école ou de ton asso. Gratuit, sans compte.",
+    "description": "Le programme du week-end à l’heure de Paris, en texte prêt à coller sur le site de ton club ou de ton asso, ou sur ton blog. Gratuit, sans compte.",
     "titre": "Les matchs du week-end, sur ton site",
     "mot": "Le texte est à toi : une fois collé, il ne bouge plus. Le lien, lui, reste à jour. Gratuit, sans compte.",
+    "motSansTexte": "Un lien vers les matchs de la semaine, toujours à jour. Gratuit, sans compte.",
     "copierLeTexte": "Copier le texte",
     "titreTexte": "Le texte à copier",
-    "sansMatch": "Aucun match annoncé ce week-end. Le texte revient dès qu’il y en a.",
+    "sansMatch": "Pas assez de matchs annoncés ce week-end pour en faire un texte. Prends le lien : il reste à jour.",
     "titreAvant": "Comment faire",
-    "choix": "On a choisi {montres} matchs sur les {total} du week-end : ceux du PSG, de l’OM et de l’OL quand ils jouent, puis les plus gros.",
+    "choix": "Baromatch suit {total} matchs du week-end. On en a choisi {montres} : ceux du PSG, de l’OM et de l’OL quand ils jouent, puis les plus gros.",
     "etapes": [
       "Colle le texte dans ta page, relis-le, enlève ou ajoute des matchs.",
       "Chez toi, il ne bouge plus : si un horaire change, c’est à toi de le corriger.",
       "La fois d’après, reviens : dès le lundi, le week-end suivant est ici."
     ],
     "titreLien": "Ou juste un lien",
+    "titreLienSeul": "Un lien vers la semaine",
     "lienIntro": "Rien à surveiller : tous les matchs de la semaine, à l’heure de Paris, sur une page refaite plusieurs fois par jour. Écris autour les mots que tu veux.",
     "copierLeLien": "Copier le lien",
     "titreQui": "Qui prépare ça",

@@ -58,6 +58,16 @@ test('au téléphone, un toucher sur « Partager » envoie l’adresse de l’af
   await contexte.close();
 });
 
+test('sans script, l’affiche part quand même : WhatsApp et son adresse restent, aucun bouton mort', async ({ browser }) => {
+  const contexte = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false });
+  const onglet = await contexte.newPage();
+  await onglet.goto(`${serveur.adresse}${AFFICHE}`);
+  await expect(onglet.getByRole('link', { name: 'Envoyer sur WhatsApp' })).toBeVisible();
+  await expect(onglet.locator('.partage__lien')).toBeVisible();
+  await expect(onglet.locator('main button:visible')).toHaveCount(0);
+  await contexte.close();
+});
+
 test('elle dit pourquoi garder son adresse, et mène à la page de ceux qui tiennent un site', async ({ page: onglet }) => {
   await ouvrir(onglet);
   await expect(onglet.getByText('L’adresse de cette page ne change pas : l’affiche s’y refait toute seule avec les matchs des sept jours suivants.')).toHaveCount(1);

@@ -21,6 +21,7 @@ import { afficheDuMatch } from './deux-encres.mjs';
 import { heureDeParis, jourDeParis, jourEnLettres } from './heure.mjs';
 import { clubDuDisque, dessinDe, insigne, paireDInsignes, TAILLES } from './insigne.mjs';
 import { ancreDeLaSoiree, cheminDeLaVille, cheminDuBar, cheminDuMatch, debutDe } from './jsonld.mjs';
+import { dansLOrdre } from './ordre.mjs';
 import { encre, etatDuMatch, feuille, galet, jourEnBloc, lieux, rangDuMatch, rangs, scene, sommaire, titreEnLignes } from './scene.mjs';
 import { accorder, auBoutDeLaLigne, avecSonChiffre, capitale, echapper as e } from './texte.mjs';
 import { villeATOucher } from './ville-en-carton.mjs';
@@ -88,10 +89,11 @@ export const etatDeLAppli = ({ appli }) => {
 };
 // Les mots de la scène : ce qu’est Baromatch, ce qui est vrai aujourd’hui (aucun bar encore, ou combien), l’action de la page,
 // puis où en est l’appli. L’appli fermée, le seul bouton ambre mène à la liste d’attente de la page ; ouverte, les magasins.
-// lesBars : les bars par leur nom (chezEux, gabarits.mjs), à la place de la phrase ; etat : sous le bouton, ce qu’on dit alors de la place.
-export const motsDeLaVille = ({ avant = '', phrase, verite = '', lesBars = '', etat = '', marque, textes, sansBar }) => `<div class="scene__mots page">
+// lesBars : les bars par leur nom (chezEux, gabarits.mjs), ou ce qu’on demande à un bar au téléphone, à la place de la phrase ; promesse : juste
+// au-dessus du bouton, ce que Baromatch fera à la place de cet appel ; etat : sous le bouton, ce qu’on dit alors de la place.
+export const motsDeLaVille = ({ avant = '', phrase, verite = '', promesse = '', lesBars = '', etat = '', marque, textes, sansBar }) => `<div class="scene__mots page">
 ${avant ? `${avant}\n` : ''}${lesBars || `<p class="scene__phrase">${e(phrase)}</p>`}
-${verite ? `<p class="scene__verite">${e(verite)}</p>\n` : ''}<div class="scene__geste">
+${verite ? `<p class="scene__verite">${e(verite)}</p>\n` : ''}${promesse ? `<p class="scene__phrase">${e(promesse).replace(/ : (.+)$/, '\u00a0: <span class="paire">$1</span>')}</p>\n` : ''}<div class="scene__geste">
 ${marque.appli?.ouverte ? appel(marque, textes, { note: false, sansBar }) : `<a class="scene__bouton" href="#attente">${e(textes.match.prevenir)}</a>`}
 <p class="scene__etat">${etat || e(etatDeLAppli(marque))}</p>
 </div>
@@ -130,7 +132,7 @@ export const suiteDuMatch = (match, textes, maintenant) => statutDuMatch(match, 
 export const pasJoue = (maintenant) => ({ match }) => etatDuMatch(match, maintenant) !== 'joue';
 export const lesProchains = (matchs, maintenant) => {
   const apres = (m) => Number(Boolean(m.statut) || !m.heureConfirmee);
-  const rangees = [...matchs].sort((a, b) => jourDeParis(a.debut).localeCompare(jourDeParis(b.debut)) || apres(a) - apres(b) || a.debut - b.debut || a.slug.localeCompare(b.slug));
+  const rangees = [...matchs].sort((a, b) => jourDeParis(a.debut).localeCompare(jourDeParis(b.debut)) || apres(a) - apres(b) || dansLOrdre(a, b));
   return ['', 'commence'].map((etat) => rangees.filter((m) => etatDuMatch(m, maintenant) === etat));
 };
 

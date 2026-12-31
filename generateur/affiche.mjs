@@ -26,6 +26,7 @@ import { DOSSIER_GENERATEUR } from './contenu.mjs';
 import { DUREE_MATCH_MS, JOUR_MS } from './donnees.mjs';
 import { fil, page, REPERE_DU_PARTAGE } from './gabarits.mjs';
 import { paireDInsignes, TAILLES } from './insigne.mjs';
+import { dansLOrdre } from './ordre.mjs';
 import { feuille } from './scene.mjs';
 import { heureDeParis, heureDuJour, jourDeParis, jourEnLettres } from './heure.mjs';
 import { adresseDe, cheminDeLaVille, cheminDuBar, debutDe, filDAriane, pageWeb } from './jsonld.mjs';
@@ -78,12 +79,12 @@ export const joursDeLaSemaine = (maintenant) => {
 };
 
 // Les matchs de l’affiche : ceux de /matchs/ (en cours ou à venir, dans les sept jours), sans les reportés ni les
-// annulés, dans l’ordre des coups d’envoi (le même que /matchs/).
+// annulés, dans l’ordre des coups d’envoi (le même que /matchs/ : ordre.mjs).
 export const matchsDeLAffiche = (donnees) => {
   const jours = joursDeLaSemaine(donnees.maintenant);
   return donnees.matchs
     .filter((m) => m.debut + DUREE_MATCH_MS > donnees.maintenant && jours.includes(jourDeParis(m.debut)) && !m.statut)
-    .sort((a, b) => a.debut - b.debut);
+    .sort(dansLOrdre);
 };
 
 // « Du vendredi 23 au jeudi 29 octobre », « Du vendredi 30 octobre au jeudi 5 novembre ».
@@ -280,7 +281,7 @@ export const fabriquerLAfficheDuBar = ({ bar, donnees, contenu, cadre, avecPress
   const chemin = cheminDeLAfficheDuBar(bar);
   const jours = joursDeLaSemaine(maintenant);
   // Ses soirées à venir (ou en cours), sans les matchs reportés ou annulés.
-  const soirees = bar.soirees.filter((s) => s.match.debut + DUREE_MATCH_MS > maintenant && !s.match.statut).sort((a, b) => a.match.debut - b.match.debut);
+  const soirees = bar.soirees.filter((s) => s.match.debut + DUREE_MATCH_MS > maintenant && !s.match.statut).sort((a, b) => dansLOrdre(a.match, b.match));
   const prochaine = soirees[0] ?? null;
   const suivantes = soirees.slice(1).filter((s) => jours.includes(jourDeParis(s.match.debut))).slice(0, LIGNES_PAR_FEUILLE / 2).map((s) => s.match);
   const etapes = [

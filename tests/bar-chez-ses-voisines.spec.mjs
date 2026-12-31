@@ -99,7 +99,7 @@ test('la page d’un arrondissement : « diffusent ce match » seulement quand c
   expect(await tete()).toEqual(['PSG – OL', '2 bars du 11e diffusent ce match.']);
 });
 
-test('la page d’un arrondissement : un bar sans soirée cette semaine est nommé quand même ; sans bar, la phrase et la vérité', async () => {
+test('la page d’un arrondissement : un bar sans soirée cette semaine est nommé quand même ; sans bar, à la même place, ce qu’on demande au téléphone, la vérité, et ce que Baromatch fera', async () => {
   const brut = scenario();
   brut.matchNights = brut.matchNights.filter((n) => n.bar.id !== 'b-zinc');
   const site = await construit(brut);
@@ -107,7 +107,8 @@ test('la page d’un arrondissement : un bar sans soirée cette semaine est nomm
   expect(scene).toContain('1 bar du 11e est sur Baromatch. Le Zinc des Amis Paris 11e, 12 Rue Oberkampf Me prévenir');
   expect(scene).not.toMatch(/ – /);
   const sans = pageDe(site, '/regarder-le-match/paris/12e/').contenu;
-  expect(lire(sceneDe(sans))).toContain('l’appli Baromatch te trouve un bar qui passe ton match et t’y garde une place. Aucun bar du 12e n’est encore sur Baromatch.');
+  expect(lire(sceneDe(sans))).toContain('Appelle un bar, et demande : « Vous passez Brest – Nice à 20:45, avec le son ? » Quel bar ? Cherche « bar sportif » sur la carte de ton téléphone. Aucun bar du 12e n’est encore sur Baromatch. Bientôt, plus besoin d’appeler : Baromatch te trouve le bar et garde ta place. Me prévenir');
+  expect(lire(sceneDe(pageDe(site, ONZIEME).contenu))).not.toMatch(/Appelle un bar|bar sportif|plus besoin d’appeler/);
   expect(sans).not.toContain('chez.css');
 });
 

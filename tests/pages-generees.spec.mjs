@@ -28,7 +28,9 @@ const PAGES = [
   { chemin: '/matchs/', nom: 'semaine' },
   { chemin: '/bar/le-zinc-des-amis-paris-11/', nom: 'bar', partage: true },
   { chemin: '/regarder-le-match/paris/11e/', nom: 'arrondissement avec un bar' },
-  { chemin: '/regarder-le-match/paris/12e/', nom: 'arrondissement sans bar' },
+  // Son sous-bock compte le temps qui reste, et sa phrase change au coup d’envoi (places.js, comme « Ce soir ») : à plus de cent jours du match, ni
+  // l’un ni l’autre n’a rien à changer. Les mots du jour même, puis ceux du coup d’envoi : tests/arrondissement-sans-bar.spec.mjs.
+  { chemin: '/regarder-le-match/paris/12e/', nom: 'arrondissement sans bar', soir: MAINTENANT_DU_SCENARIO - 101 * 86_400_000 },
   { chemin: '/matchs/club/le-havre/', nom: 'club hors de la liste, avec des bars' },
   { chemin: '/regarder-le-match/', nom: 'villes' },
   { chemin: '/matchs/page-neutre/', nom: 'page neutre' },

@@ -225,7 +225,7 @@
   "/ce-soir/": {
    "type": "ce-soir",
    "cle": "ce-soir",
-   "empreinte": "bnUqyyMJbQc30-9GgbNhEQ",
+   "empreinte": "Bfe1uAGj_SRjkH-d91B5kQ",
    "change": "2027-01-01",
    "indexable": true,
    "bars": []
@@ -1056,7 +1056,7 @@
   "/en/premier-league/": {
    "type": "guide-en",
    "cle": "premier-league",
-   "empreinte": "mdvC9gDNyLFSadVnZXeTNw",
+   "empreinte": "Q2axtQflT53SwMRu5QO1eQ",
    "change": "2027-01-01",
    "indexable": true,
    "bars": []
@@ -1072,7 +1072,7 @@
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "R3D9j2HujO02s08eCJJSiA",
+   "empreinte": "R9BhNn7fl7XNS2OwPtFxLQ",
    "change": "2027-01-01",
    "indexable": true,
    "bars": []
@@ -4551,7 +4551,7 @@
   "/matchs/club/everton/": {
    "type": "club",
    "cle": "everton",
-   "empreinte": "WMi7AzceXJJuU4ukRDJ5Yw",
+   "empreinte": "Y-7mB8YGd8cPry7l_dhnPQ",
    "change": "2027-01-01",
    "indexable": false,
    "bars": [],
@@ -4873,7 +4873,7 @@
   "/matchs/club/leeds-united/": {
    "type": "club",
    "cle": "leeds-united",
-   "empreinte": "CWBrRfeZyqX8wX53XgX4Tg",
+   "empreinte": "yaUGj9hV2SOH0nyYWyIdZw",
    "change": "2027-01-01",
    "indexable": false,
    "bars": [],
@@ -5958,7 +5958,7 @@
   "/matchs/competition/premier-league/": {
    "type": "competition",
    "cle": "premier-league",
-   "empreinte": "jjK866i7QVVFvHUEo_tE9w",
+   "empreinte": "KRYg-SwQR-xJ4kUFY5_gWw",
    "change": "2027-01-01",
    "indexable": true,
    "bars": [],
@@ -5977,8 +5977,8 @@
   "/matchs/competition/premier-league/partage.jpg": {
    "type": "partage",
    "cle": "premier-league",
-   "empreinte": "QLBCSuXlRPvogphpbPQVWw",
-   "change": "2026-12-31",
+   "empreinte": "IlKmK3MRa6PbbKQtBNTheA",
+   "change": "2027-01-01",
    "indexable": false
   },
   "/matchs/competition/serie-a/": {

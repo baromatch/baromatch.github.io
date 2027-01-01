@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxyukg6t000p128b5697q4d4@baromatch.fr
+DTSTAMP:20270101T203136Z
+SEQUENCE:0
+DTSTART:20270115T194500Z
+DTEND:20270115T214500Z
+SUMMARY:Atalanta – Rome
+DESCRIPTION:Serie A · Atalanta BC – AS Roma\nCoup d’envoi vendredi 15 
+ janvier à 20:45\, heure de Paris.\nLa page du match : https://baromatch.
+ fr/matchs/atalanta-rome-2027-01-15/
+URL:https://baromatch.fr/matchs/atalanta-rome-2027-01-15/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

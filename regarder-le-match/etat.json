@@ -78,16 +78,16 @@
   "/agenda/ligue-1.ics": {
    "type": "calendrier",
    "cle": "ligue-1",
-   "empreinte": "ZhlqlpgNZDbPAyKWfs24pg",
-   "change": "2026-12-21",
+   "empreinte": "hUkyTKXmmTs4w5bQYAVP1Q",
+   "change": "2027-01-01",
    "indexable": false,
    "memoire": {}
   },
   "/agenda/lille.ics": {
    "type": "calendrier",
    "cle": "lille",
-   "empreinte": "JWRnv7igvAFY7zNhu_I8cA",
-   "change": "2026-12-26",
+   "empreinte": "94rZvlaFuX9pkMl76l8Bpw",
+   "change": "2027-01-01",
    "indexable": false,
    "memoire": {
     "court": "Lille",
@@ -141,8 +141,8 @@
   "/agenda/om.ics": {
    "type": "calendrier",
    "cle": "om",
-   "empreinte": "ifljOvq9fnmftXGqw_woEg",
-   "change": "2026-12-27",
+   "empreinte": "3xRmdHopzn32DabSKBHpMQ",
+   "change": "2027-01-01",
    "indexable": false,
    "memoire": {
     "court": "OM",
@@ -225,7 +225,7 @@
   "/ce-soir/": {
    "type": "ce-soir",
    "cle": "ce-soir",
-   "empreinte": "DZXyOGGdgcz2c-pC55hV_A",
+   "empreinte": "bnUqyyMJbQc30-9GgbNhEQ",
    "change": "2027-01-01",
    "indexable": true,
    "bars": []
@@ -706,8 +706,8 @@
    "type": "match-en",
    "cle": "leeds-united-everton-2027-01-01",
    "date": "2027-01-01T20:00:00.000Z",
-   "empreinte": "vXM4XbkH1fnKpOODiKBZfA",
-   "change": "2026-12-31",
+   "empreinte": "8juYihT8nCXeHgA10tlKag",
+   "change": "2027-01-01",
    "indexable": false,
    "bars": []
   },
@@ -1056,23 +1056,23 @@
   "/en/premier-league/": {
    "type": "guide-en",
    "cle": "premier-league",
-   "empreinte": "N6j80n_V8EXLMBZ7s5NO9A",
-   "change": "2026-12-31",
+   "empreinte": "mdvC9gDNyLFSadVnZXeTNw",
+   "change": "2027-01-01",
    "indexable": true,
    "bars": []
   },
   "/en/premier-league/pubs-in-paris/": {
    "type": "coin",
    "cle": "premier-league",
-   "empreinte": "D7YbF4K_kd0ZIbi_DakLmg",
-   "change": "2026-12-31",
+   "empreinte": "E39pCTlaTAhn3tggwRck1w",
+   "change": "2027-01-01",
    "indexable": true,
    "bars": []
   },
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "K-Fr8NUDYFuhBg7QWX98RQ",
+   "empreinte": "R3D9j2HujO02s08eCJJSiA",
    "change": "2027-01-01",
    "indexable": true,
    "bars": []
@@ -1333,7 +1333,7 @@
    "type": "match",
    "cle": "1-mainz-05-hoffenheim-2027-01-12",
    "date": "2027-01-12T19:30:00.000Z",
-   "empreinte": "-JD3gEsL7FRAl7uee9__tw",
+   "empreinte": "R7nZ1VfzpczufjJtRnFrPQ",
    "change": "2027-01-01",
    "indexable": false,
    "bars": [],
@@ -1950,7 +1950,7 @@
    "type": "match",
    "cle": "atalanta-como-1907-2027-01-06",
    "date": "2027-01-06T17:00:00.000Z",
-   "empreinte": "18CgF6K5961lDMlnXKc3rw",
+   "empreinte": "dmF8lbC1w96EdnDhu3qZGw",
    "change": "2027-01-01",
    "indexable": false,
    "bars": [],
@@ -2049,6 +2049,50 @@
      "slug": "ssc-napoli"
     }
    }
+  },
+  "/matchs/atalanta-rome-2027-01-15/": {
+   "type": "match",
+   "cle": "atalanta-rome-2027-01-15",
+   "date": "2027-01-15T19:45:00.000Z",
+   "empreinte": "ORnhxwpDBfu811G6GKLoag",
+   "change": "2027-01-01",
+   "indexable": false,
+   "bars": [],
+   "memoire": {
+    "slug": "atalanta-rome-2027-01-15",
+    "ids": [
+     "cmxyukg6t000p128b5697q4d4"
+    ],
+    "debut": "2027-01-15T19:45:00.000Z",
+    "heureConfirmee": true,
+    "competition": "Serie A",
+    "domicile": {
+     "cle": "atalanta",
+     "court": "Atalanta",
+     "nom": "Atalanta BC",
+     "slug": "atalanta-bc"
+    },
+    "exterieur": {
+     "cle": "rome",
+     "court": "Rome",
+     "nom": "AS Roma",
+     "slug": "as-roma"
+    }
+   }
+  },
+  "/matchs/atalanta-rome-2027-01-15/match.ics": {
+   "type": "evenement",
+   "cle": "atalanta-rome-2027-01-15",
+   "empreinte": "Q0lhJPJlIcP94_1P3PYrEQ",
+   "change": "2027-01-01",
+   "indexable": false
+  },
+  "/matchs/atalanta-rome-2027-01-15/partage.jpg": {
+   "type": "partage",
+   "cle": "atalanta-rome-2027-01-15",
+   "empreinte": "qb2HA5CZgb-6rCRbj6VEHw",
+   "change": "2027-01-01",
+   "indexable": false
   },
   "/matchs/athens-galatasaray-2026-12-08/": {
    "type": "match",
@@ -3204,7 +3248,7 @@
    "type": "match",
    "cle": "brest-om-2027-01-02",
    "date": "2027-01-02T16:00:00.000Z",
-   "empreinte": "e8wU2q874fdAFPRfmI7NKA",
+   "empreinte": "PXoXcsFmX_MF7qoelQ_SjQ",
    "change": "2027-01-01",
    "indexable": false,
    "bars": [],
@@ -4507,7 +4551,7 @@
   "/matchs/club/everton/": {
    "type": "club",
    "cle": "everton",
-   "empreinte": "VbvVMSLY1nWHjqcbUBvO2A",
+   "empreinte": "WMi7AzceXJJuU4ukRDJ5Yw",
    "change": "2027-01-01",
    "indexable": false,
    "bars": [],
@@ -4829,7 +4873,7 @@
   "/matchs/club/leeds-united/": {
    "type": "club",
    "cle": "leeds-united",
-   "empreinte": "-WFdbr8bgDTNRy6Dglwikg",
+   "empreinte": "CWBrRfeZyqX8wX53XgX4Tg",
    "change": "2027-01-01",
    "indexable": false,
    "bars": [],
@@ -5914,8 +5958,8 @@
   "/matchs/competition/premier-league/": {
    "type": "competition",
    "cle": "premier-league",
-   "empreinte": "msXqjyEYgslu2rccOgVVng",
-   "change": "2026-12-31",
+   "empreinte": "jjK866i7QVVFvHUEo_tE9w",
+   "change": "2027-01-01",
    "indexable": true,
    "bars": [],
    "memoire": {
@@ -5925,8 +5969,8 @@
   "/matchs/competition/premier-league/bars-a-paris/": {
    "type": "coin",
    "cle": "premier-league",
-   "empreinte": "PsWQNCKHT-5hKalBpte7Sg",
-   "change": "2026-12-31",
+   "empreinte": "u1mcgTKMoSLyKy8JMBBgWg",
+   "change": "2027-01-01",
    "indexable": false,
    "bars": []
   },
@@ -6511,7 +6555,7 @@
    "type": "match",
    "cle": "dortmund-1-mainz-05-2027-01-08",
    "date": "2027-01-08T19:30:00.000Z",
-   "empreinte": "Aazod7opFdSW4GFnEiU4gQ",
+   "empreinte": "XLUpDDN4cIVSxoYQvMdb8Q",
    "change": "2027-01-01",
    "indexable": false,
    "bars": [],
@@ -6719,7 +6763,7 @@
    "type": "match",
    "cle": "espanyol-barca-2027-01-02",
    "date": "2027-01-02T20:00:00.000Z",
-   "empreinte": "huWIdYTDoy4hygfeQ2mFSA",
+   "empreinte": "nEvRDVsUuobeWS4hBCf8Ig",
    "change": "2027-01-01",
    "indexable": false,
    "bars": [],
@@ -6771,7 +6815,7 @@
    "type": "match",
    "cle": "espanyol-betis-2027-01-10",
    "date": "2027-01-10T15:15:00.000Z",
-   "empreinte": "TKWL8-rKmGJgLDDtfpMVAQ",
+   "empreinte": "vRuxdh1kMTguOeeUMwss1w",
    "change": "2027-01-01",
    "indexable": false,
    "bars": [],
@@ -7967,7 +8011,7 @@
    "type": "match",
    "cle": "inter-juventus-2027-01-10",
    "date": "2027-01-10T19:45:00.000Z",
-   "empreinte": "W-JrQTgEcz7c1slyQUJ6gg",
+   "empreinte": "EKhKrBpwpMxwAn5nGLY8bA",
    "change": "2027-01-01",
    "indexable": false,
    "bars": [],
@@ -8519,7 +8563,7 @@
    "type": "match",
    "cle": "lazio-inter-2027-01-06",
    "date": "2027-01-06T19:45:00.000Z",
-   "empreinte": "n9AykGlUqkqZBtV2-xWe-Q",
+   "empreinte": "xPVGwk9d76IRBFunGy7Fyw",
    "change": "2027-01-01",
    "indexable": false,
    "bars": [],
@@ -8705,7 +8749,7 @@
    "type": "match",
    "cle": "lecce-parma-calcio-1913-2027-01-06",
    "date": "2027-01-06T14:00:00.000Z",
-   "empreinte": "_xVGqwTOv9jbafIkRXjMNQ",
+   "empreinte": "0yQNYJaZ3E_H1EwwH8Q51A",
    "change": "2027-01-01",
    "indexable": false,
    "bars": [],
@@ -8823,7 +8867,7 @@
    "type": "match",
    "cle": "leeds-united-everton-2027-01-01",
    "date": "2027-01-01T20:00:00.000Z",
-   "empreinte": "-dXyGlErtsiGB27XgILMTA",
+   "empreinte": "taEwumN3hEh6q9WgVOF8Yw",
    "change": "2027-01-01",
    "indexable": false,
    "bars": [],
@@ -8848,13 +8892,6 @@
      "slug": "everton-fc"
     }
    }
-  },
-  "/matchs/leeds-united-everton-2027-01-01/match.ics": {
-   "type": "evenement",
-   "cle": "leeds-united-everton-2027-01-01",
-   "empreinte": "dTZ3dv-r82Mayto9XhW1Vw",
-   "change": "2026-12-28",
-   "indexable": false
   },
   "/matchs/leeds-united-everton-2027-01-01/partage.jpg": {
    "type": "partage",
@@ -8979,7 +9016,7 @@
    "type": "match",
    "cle": "leipzig-stuttgart-2027-01-12",
    "date": "2027-01-12T17:30:00.000Z",
-   "empreinte": "D34JrAKuoBRy0ReIxxWvCg",
+   "empreinte": "EFk15nPH1IFJweo5AW9gzw",
    "change": "2027-01-01",
    "indexable": false,
    "bars": [],
@@ -9219,11 +9256,55 @@
     }
    }
   },
+  "/matchs/levante-espanyol-2027-01-15/": {
+   "type": "match",
+   "cle": "levante-espanyol-2027-01-15",
+   "date": "2027-01-15T20:00:00.000Z",
+   "empreinte": "1pmWlaCZRMKB6CKFdxH3FA",
+   "change": "2027-01-01",
+   "indexable": false,
+   "bars": [],
+   "memoire": {
+    "slug": "levante-espanyol-2027-01-15",
+    "ids": [
+     "cmybgfzqd0007j8879qwsn1pb"
+    ],
+    "debut": "2027-01-15T20:00:00.000Z",
+    "heureConfirmee": true,
+    "competition": "LaLiga",
+    "domicile": {
+     "cle": "levante",
+     "court": "Levante",
+     "nom": "Levante UD",
+     "slug": "levante-ud"
+    },
+    "exterieur": {
+     "cle": "espanyol",
+     "court": "Espanyol",
+     "nom": "RCD Espanyol de Barcelona",
+     "slug": "rcd-espanyol-de-barcelona"
+    }
+   }
+  },
+  "/matchs/levante-espanyol-2027-01-15/match.ics": {
+   "type": "evenement",
+   "cle": "levante-espanyol-2027-01-15",
+   "empreinte": "NiJoEJtgOEPBzUV9fYAt5w",
+   "change": "2027-01-01",
+   "indexable": false
+  },
+  "/matchs/levante-espanyol-2027-01-15/partage.jpg": {
+   "type": "partage",
+   "cle": "levante-espanyol-2027-01-15",
+   "empreinte": "TQBqmPSexnkL3mxudyxg6Q",
+   "change": "2027-01-01",
+   "indexable": false
+  },
   "/matchs/levante-valencia-2027-01-02/": {
    "type": "match",
    "cle": "levante-valencia-2027-01-02",
    "date": "2027-01-02T15:15:00.000Z",
-   "empreinte": "R6WBWskAy20n93FsXgTBNA",
+   "empreinte": "Ts6u1ZxMD-gREnqt7xp6qw",
    "change": "2027-01-01",
    "indexable": false,
    "bars": [],
@@ -9305,7 +9386,7 @@
    "type": "match",
    "cle": "lille-strasbourg-2027-01-03",
    "date": "2027-01-03T16:15:00.000Z",
-   "empreinte": "2LS2jt9X8AWUxzYBCv8R8w",
+   "empreinte": "N1YClYtd2smp-UPX1SOaKw",
    "change": "2027-01-01",
    "indexable": false,
    "bars": [],
@@ -9357,7 +9438,7 @@
    "type": "match",
    "cle": "lille-troyes-2027-01-09",
    "date": "2027-01-09T17:00:00.000Z",
-   "empreinte": "yQfz9CipElAdszpZUWKmOQ",
+   "empreinte": "5nLmZ8B9-PfRY7cwEOPllQ",
    "change": "2027-01-01",
    "indexable": false,
    "bars": [],
@@ -11013,6 +11094,50 @@
     }
    }
   },
+  "/matchs/om-lille-2027-01-15/": {
+   "type": "match",
+   "cle": "om-lille-2027-01-15",
+   "date": "2027-01-15T19:45:00.000Z",
+   "empreinte": "KPbHOr62DyhB8ZUKZfPNxg",
+   "change": "2027-01-01",
+   "indexable": false,
+   "bars": [],
+   "memoire": {
+    "slug": "om-lille-2027-01-15",
+    "ids": [
+     "cmxeoy1ui009aqxcbbzvvieor"
+    ],
+    "debut": "2027-01-15T19:45:00.000Z",
+    "heureConfirmee": true,
+    "competition": "Ligue 1",
+    "domicile": {
+     "cle": "om",
+     "court": "OM",
+     "nom": "Olympique de Marseille",
+     "slug": "olympique-de-marseille"
+    },
+    "exterieur": {
+     "cle": "lille",
+     "court": "Lille",
+     "nom": "LOSC Lille",
+     "slug": "losc-lille"
+    }
+   }
+  },
+  "/matchs/om-lille-2027-01-15/match.ics": {
+   "type": "evenement",
+   "cle": "om-lille-2027-01-15",
+   "empreinte": "vwuv0YLrCda5HmzWvd5KMw",
+   "change": "2027-01-01",
+   "indexable": false
+  },
+  "/matchs/om-lille-2027-01-15/partage.jpg": {
+   "type": "partage",
+   "cle": "om-lille-2027-01-15",
+   "empreinte": "egGWlzUo2nm6mwcJ0k0akQ",
+   "change": "2027-01-01",
+   "indexable": false
+  },
   "/matchs/osasuna-barca-2027-01-10/": {
    "type": "match",
    "cle": "osasuna-barca-2027-01-10",
@@ -11303,6 +11428,50 @@
     }
    }
   },
+  "/matchs/parma-calcio-1913-inter-2027-01-15/": {
+   "type": "match",
+   "cle": "parma-calcio-1913-inter-2027-01-15",
+   "date": "2027-01-15T17:30:00.000Z",
+   "empreinte": "uqGh4-kz_LKLBm8NfWeYVQ",
+   "change": "2027-01-01",
+   "indexable": false,
+   "bars": [],
+   "memoire": {
+    "slug": "parma-calcio-1913-inter-2027-01-15",
+    "ids": [
+     "cmxyukg6q000n128bz9iujrvv"
+    ],
+    "debut": "2027-01-15T17:30:00.000Z",
+    "heureConfirmee": true,
+    "competition": "Serie A",
+    "domicile": {
+     "cle": "parma-calcio-1913",
+     "court": "Parme",
+     "nom": "Parma Calcio 1913",
+     "slug": "parma-calcio-1913"
+    },
+    "exterieur": {
+     "cle": "inter",
+     "court": "Inter",
+     "nom": "FC Internazionale Milano",
+     "slug": "fc-internazionale-milano"
+    }
+   }
+  },
+  "/matchs/parma-calcio-1913-inter-2027-01-15/match.ics": {
+   "type": "evenement",
+   "cle": "parma-calcio-1913-inter-2027-01-15",
+   "empreinte": "BMODbkjVjXFhNDvvPWCN7g",
+   "change": "2027-01-01",
+   "indexable": false
+  },
+  "/matchs/parma-calcio-1913-inter-2027-01-15/partage.jpg": {
+   "type": "partage",
+   "cle": "parma-calcio-1913-inter-2027-01-15",
+   "empreinte": "Psvlb7w0Mv_F9f3deWU9mg",
+   "change": "2027-01-01",
+   "indexable": false
+  },
   "/matchs/parma-calcio-1913-naples-2027-01-03/": {
    "type": "match",
    "cle": "parma-calcio-1913-naples-2027-01-03",
@@ -11359,7 +11528,7 @@
    "type": "match",
    "cle": "parma-calcio-1913-venezia-2027-01-10",
    "date": "2027-01-10T14:00:00.000Z",
-   "empreinte": "aI1RktnRZ48XbvmMOvSTzA",
+   "empreinte": "Z2PM1MsBUAijmDIN7w1TRA",
    "change": "2027-01-01",
    "indexable": false,
    "bars": [],
@@ -11818,7 +11987,7 @@
    "type": "match",
    "cle": "real-madrid-levante-2027-01-09",
    "date": "2027-01-09T20:00:00.000Z",
-   "empreinte": "s-88pp4XYgVMfReumEOdAg",
+   "empreinte": "Oq7aUBPme1bs6J4d-U8LEg",
    "change": "2027-01-01",
    "indexable": false,
    "bars": [],
@@ -12242,7 +12411,7 @@
    "type": "match",
    "cle": "rome-hellas-verona-2027-01-12",
    "date": "2027-01-12T20:00:00.000Z",
-   "empreinte": "QIAexRdaG_UPFjxPEcG3uw",
+   "empreinte": "Nh0rDIQcO3H9uj6Um2aO0Q",
    "change": "2027-01-01",
    "indexable": false,
    "bars": [],
@@ -12316,7 +12485,7 @@
    "type": "match",
    "cle": "rome-milan-2027-01-09",
    "date": "2027-01-09T17:00:00.000Z",
-   "empreinte": "L3BvzELZCgD0tZsT_WwfDA",
+   "empreinte": "Bh4E23lBiC-pQ2U4RxQZXg",
    "change": "2027-01-01",
    "indexable": false,
    "bars": [],
@@ -12758,6 +12927,50 @@
     }
    }
   },
+  "/matchs/stuttgart-1-mainz-05-2027-01-15/": {
+   "type": "match",
+   "cle": "stuttgart-1-mainz-05-2027-01-15",
+   "date": "2027-01-15T19:30:00.000Z",
+   "empreinte": "mME2Rx0XrrRs2WGUUErZcg",
+   "change": "2027-01-01",
+   "indexable": false,
+   "bars": [],
+   "memoire": {
+    "slug": "stuttgart-1-mainz-05-2027-01-15",
+    "ids": [
+     "cmxeoy1uh0098qxcbtswoizao"
+    ],
+    "debut": "2027-01-15T19:30:00.000Z",
+    "heureConfirmee": true,
+    "competition": "Bundesliga",
+    "domicile": {
+     "cle": "stuttgart",
+     "court": "Stuttgart",
+     "nom": "VfB Stuttgart",
+     "slug": "vfb-stuttgart"
+    },
+    "exterieur": {
+     "cle": "1-mainz-05",
+     "court": "Mayence",
+     "nom": "1. FSV Mainz 05",
+     "slug": "1-fsv-mainz-05"
+    }
+   }
+  },
+  "/matchs/stuttgart-1-mainz-05-2027-01-15/match.ics": {
+   "type": "evenement",
+   "cle": "stuttgart-1-mainz-05-2027-01-15",
+   "empreinte": "PUcgyKqwq7hOTW0QikQc6g",
+   "change": "2027-01-01",
+   "indexable": false
+  },
+  "/matchs/stuttgart-1-mainz-05-2027-01-15/partage.jpg": {
+   "type": "partage",
+   "cle": "stuttgart-1-mainz-05-2027-01-15",
+   "empreinte": "TZu6TWFMDwwPhWvTU-aDGw",
+   "change": "2027-01-01",
+   "indexable": false
+  },
   "/matchs/stuttgart-1-union-berlin-2026-12-12/": {
    "type": "match",
    "cle": "stuttgart-1-union-berlin-2026-12-12",
@@ -12792,7 +13005,7 @@
    "type": "match",
    "cle": "stuttgart-augsburg-2027-01-09",
    "date": "2027-01-09T14:30:00.000Z",
-   "empreinte": "KCCDa661hFmapKrEtVozzQ",
+   "empreinte": "QKIhJMLFFZ07prVJdsshFw",
    "change": "2027-01-01",
    "indexable": false,
    "bars": [],
@@ -13110,7 +13323,7 @@
    "type": "match",
    "cle": "thaon-om-2027-01-10",
    "date": "2027-01-10T20:10:00.000Z",
-   "empreinte": "HY1AMZ-CGacPpZXRGS5Ewg",
+   "empreinte": "velQ0-jC1bZiqXwf2rUl0w",
    "change": "2027-01-01",
    "indexable": false,
    "bars": [],
@@ -13154,7 +13367,7 @@
    "type": "match",
    "cle": "torino-atalanta-2027-01-10",
    "date": "2027-01-10T17:00:00.000Z",
-   "empreinte": "nd5qZWAESIJFVF-hCX3LHg",
+   "empreinte": "Gt5Yz_C2QqDH9lFxK5JGqg",
    "change": "2027-01-01",
    "indexable": false,
    "bars": [],
@@ -13764,7 +13977,7 @@
    "type": "match",
    "cle": "venezia-rome-2027-01-05",
    "date": "2027-01-05T17:30:00.000Z",
-   "empreinte": "DsTRKk5sLLclgDqMgwcAMA",
+   "empreinte": "MHfl9qdROs9Gh-6S5l_NBg",
    "change": "2027-01-01",
    "indexable": false,
    "bars": [],
@@ -14224,7 +14437,7 @@
   "/regarder-le-match/paris/10e/": {
    "type": "arrondissement",
    "cle": "paris-10",
-   "empreinte": "BqrN0R5N1J2vZwN4WqmMLA",
+   "empreinte": "VLr5Mx_Cuc08qh6OuaGTwA",
    "change": "2027-01-01",
    "indexable": false,
    "bars": []
@@ -14239,7 +14452,7 @@
   "/regarder-le-match/paris/11e/": {
    "type": "arrondissement",
    "cle": "paris-11",
-   "empreinte": "7Q2BovF5Lk8k-6d5_nhuQg",
+   "empreinte": "r0teON1mdsuzuKMfcLmaWw",
    "change": "2027-01-01",
    "indexable": false,
    "bars": []
@@ -14254,7 +14467,7 @@
   "/regarder-le-match/paris/12e/": {
    "type": "arrondissement",
    "cle": "paris-12",
-   "empreinte": "ZkcgZdKvCsXJyGT5xRWuYQ",
+   "empreinte": "YkY0uSsS4icpiFXBPeSuaQ",
    "change": "2027-01-01",
    "indexable": false,
    "bars": []
@@ -14269,7 +14482,7 @@
   "/regarder-le-match/paris/13e/": {
    "type": "arrondissement",
    "cle": "paris-13",
-   "empreinte": "hdGt1qHgf2QlBdnVP8pZRQ",
+   "empreinte": "0kW1YVq5zpSR9e2nrCzAAA",
    "change": "2027-01-01",
    "indexable": false,
    "bars": []
@@ -14284,7 +14497,7 @@
   "/regarder-le-match/paris/14e/": {
    "type": "arrondissement",
    "cle": "paris-14",
-   "empreinte": "Jmue1MPuMAQiTmQfsNBb9Q",
+   "empreinte": "Z_hjEApyZiy2iYA6U2ofhw",
    "change": "2027-01-01",
    "indexable": false,
    "bars": []
@@ -14299,7 +14512,7 @@
   "/regarder-le-match/paris/15e/": {
    "type": "arrondissement",
    "cle": "paris-15",
-   "empreinte": "mMEzX-utJI-wn7QbIpECTg",
+   "empreinte": "zh0Pdyv9x_V2oecr39byYg",
    "change": "2027-01-01",
    "indexable": false,
    "bars": []
@@ -14314,7 +14527,7 @@
   "/regarder-le-match/paris/16e/": {
    "type": "arrondissement",
    "cle": "paris-16",
-   "empreinte": "bmuztVg667inVx-bpR-KZQ",
+   "empreinte": "aiMpJyKBv_lenn1L90rvug",
    "change": "2027-01-01",
    "indexable": false,
    "bars": []
@@ -14329,7 +14542,7 @@
   "/regarder-le-match/paris/17e/": {
    "type": "arrondissement",
    "cle": "paris-17",
-   "empreinte": "xHqTsq7lTkRqAnaPnRB7Yg",
+   "empreinte": "wLkrwNgPW2mVqfJRaAXWOw",
    "change": "2027-01-01",
    "indexable": false,
    "bars": []
@@ -14344,7 +14557,7 @@
   "/regarder-le-match/paris/18e/": {
    "type": "arrondissement",
    "cle": "paris-18",
-   "empreinte": "EW81uKQDmvg8btp8T0236g",
+   "empreinte": "Z9-6YM7o1HxOsIxxWEtUJg",
    "change": "2027-01-01",
    "indexable": false,
    "bars": []
@@ -14359,7 +14572,7 @@
   "/regarder-le-match/paris/19e/": {
    "type": "arrondissement",
    "cle": "paris-19",
-   "empreinte": "wy15MNxm74MZ_O54VKxzvA",
+   "empreinte": "UdbtmsR6ss-2PaFwMwcFuw",
    "change": "2027-01-01",
    "indexable": false,
    "bars": []
@@ -14374,7 +14587,7 @@
   "/regarder-le-match/paris/1er/": {
    "type": "arrondissement",
    "cle": "paris-1",
-   "empreinte": "YYuKUfZ8Pxq7yzdmgHMpwg",
+   "empreinte": "A6VI1CFQOM3rMPvfnx3Ldw",
    "change": "2027-01-01",
    "indexable": false,
    "bars": []
@@ -14389,7 +14602,7 @@
   "/regarder-le-match/paris/20e/": {
    "type": "arrondissement",
    "cle": "paris-20",
-   "empreinte": "93GC1Hbwb2G867AyteTHqA",
+   "empreinte": "eqJuiRnPVlTtD2BsJe5juw",
    "change": "2027-01-01",
    "indexable": false,
    "bars": []
@@ -14404,7 +14617,7 @@
   "/regarder-le-match/paris/2e/": {
    "type": "arrondissement",
    "cle": "paris-2",
-   "empreinte": "ZsaLRyVTk1vaGS5fJWkYrA",
+   "empreinte": "593n4EfrPGrdYIZV-IcTqg",
    "change": "2027-01-01",
    "indexable": false,
    "bars": []
@@ -14419,7 +14632,7 @@
   "/regarder-le-match/paris/3e/": {
    "type": "arrondissement",
    "cle": "paris-3",
-   "empreinte": "A_mZftrPMK8OSy0BlL_Skg",
+   "empreinte": "msK5ncfTgEPShDQ-DbCgMQ",
    "change": "2027-01-01",
    "indexable": false,
    "bars": []
@@ -14434,7 +14647,7 @@
   "/regarder-le-match/paris/4e/": {
    "type": "arrondissement",
    "cle": "paris-4",
-   "empreinte": "Z6bIJ-fVy7mqkbOSuV7y6A",
+   "empreinte": "tePSBl5tKZ1NWQ3RltfNIA",
    "change": "2027-01-01",
    "indexable": false,
    "bars": []
@@ -14449,7 +14662,7 @@
   "/regarder-le-match/paris/5e/": {
    "type": "arrondissement",
    "cle": "paris-5",
-   "empreinte": "PrIx-KrlMRawPztL5rQWjw",
+   "empreinte": "B7c5E_Jji9a-Yngvz5OAQw",
    "change": "2027-01-01",
    "indexable": false,
    "bars": []
@@ -14464,7 +14677,7 @@
   "/regarder-le-match/paris/6e/": {
    "type": "arrondissement",
    "cle": "paris-6",
-   "empreinte": "LrflzV5Q5AdtRa4mcWGWIA",
+   "empreinte": "28rs_A8oMlBd36Y3tzRO-A",
    "change": "2027-01-01",
    "indexable": false,
    "bars": []
@@ -14479,7 +14692,7 @@
   "/regarder-le-match/paris/7e/": {
    "type": "arrondissement",
    "cle": "paris-7",
-   "empreinte": "MGFk0tIdS-rqXFN0CmKyOQ",
+   "empreinte": "yXtbuJtMmEZMb_DwsI1CMg",
    "change": "2027-01-01",
    "indexable": false,
    "bars": []
@@ -14494,7 +14707,7 @@
   "/regarder-le-match/paris/8e/": {
    "type": "arrondissement",
    "cle": "paris-8",
-   "empreinte": "nAdGLLUNr4-YZUxhgci1oQ",
+   "empreinte": "Wt7aJIaGxIH1RPKeq5y-HQ",
    "change": "2027-01-01",
    "indexable": false,
    "bars": []
@@ -14509,7 +14722,7 @@
   "/regarder-le-match/paris/9e/": {
    "type": "arrondissement",
    "cle": "paris-9",
-   "empreinte": "XG7wrNk8xRn0Mocu6jMkxA",
+   "empreinte": "S8l5cOGJwFssMGeF9Q8ZMA",
    "change": "2027-01-01",
    "indexable": false,
    "bars": []
@@ -14802,28 +15015,6 @@
    "empreinte": "uiu1DE6YvvqbymMOu_8HIg",
    "sequence": 1,
    "modifie": "2026-12-20T21:32:23Z"
-  },
-  "cmxeoy1se005mqxcbdv589lvv@baromatch.fr": {
-   "ids": [
-    "cmxeoy1se005mqxcbdv589lvv"
-   ],
-   "slug": "leeds-united-everton-2027-01-01",
-   "debut": "2027-01-01T20:00:00.000Z",
-   "heureConfirmee": true,
-   "competition": "Premier League",
-   "domicile": {
-    "cle": "leeds-united",
-    "court": "Leeds",
-    "nom": "Leeds United FC"
-   },
-   "exterieur": {
-    "cle": "everton",
-    "court": "Everton",
-    "nom": "Everton FC"
-   },
-   "empreinte": "ntuIsDo90vlweBrXHM1Fuw",
-   "sequence": 1,
-   "modifie": "2026-12-28T17:26:17Z"
   },
   "cmxeoy1sg005oqxcbivo512qd@baromatch.fr": {
    "ids": [
@@ -16233,6 +16424,28 @@
    "sequence": 0,
    "modifie": "2026-12-31T20:14:08Z"
   },
+  "cmxeoy1uh0098qxcbtswoizao@baromatch.fr": {
+   "ids": [
+    "cmxeoy1uh0098qxcbtswoizao"
+   ],
+   "slug": "stuttgart-1-mainz-05-2027-01-15",
+   "debut": "2027-01-15T19:30:00.000Z",
+   "heureConfirmee": true,
+   "competition": "Bundesliga",
+   "domicile": {
+    "cle": "stuttgart",
+    "court": "Stuttgart",
+    "nom": "VfB Stuttgart"
+   },
+   "exterieur": {
+    "cle": "1-mainz-05",
+    "court": "Mayence",
+    "nom": "1. FSV Mainz 05"
+   },
+   "empreinte": "SxHp3SnXG9gjk7rhMZXb8Q",
+   "sequence": 0,
+   "modifie": "2027-01-01T20:31:36Z"
+  },
   "cmxeoy1ui009aqxcbbzvvieor@baromatch.fr": {
    "ids": [
     "cmxeoy1ui009aqxcbbzvvieor"
@@ -16251,9 +16464,9 @@
     "court": "Lille",
     "nom": "LOSC Lille"
    },
-   "empreinte": "Njnvv7dG_zpNU2PQMDMzSA",
-   "sequence": 0,
-   "modifie": "2026-12-08T18:16:00Z"
+   "empreinte": "pNVK9rtvq4gzhh2DCxDilA",
+   "sequence": 1,
+   "modifie": "2027-01-01T20:31:36Z"
   },
   "cmxeoy1uu009wqxcbmuh2jgkf@baromatch.fr": {
    "ids": [
@@ -17509,6 +17722,50 @@
    "sequence": 0,
    "modifie": "2026-12-28T20:34:30Z"
   },
+  "cmxyukg6q000n128bz9iujrvv@baromatch.fr": {
+   "ids": [
+    "cmxyukg6q000n128bz9iujrvv"
+   ],
+   "slug": "parma-calcio-1913-inter-2027-01-15",
+   "debut": "2027-01-15T17:30:00.000Z",
+   "heureConfirmee": true,
+   "competition": "Serie A",
+   "domicile": {
+    "cle": "parma-calcio-1913",
+    "court": "Parme",
+    "nom": "Parma Calcio 1913"
+   },
+   "exterieur": {
+    "cle": "inter",
+    "court": "Inter",
+    "nom": "FC Internazionale Milano"
+   },
+   "empreinte": "mbO0OsSJIFVO5tXr98t-MQ",
+   "sequence": 0,
+   "modifie": "2027-01-01T20:31:36Z"
+  },
+  "cmxyukg6t000p128b5697q4d4@baromatch.fr": {
+   "ids": [
+    "cmxyukg6t000p128b5697q4d4"
+   ],
+   "slug": "atalanta-rome-2027-01-15",
+   "debut": "2027-01-15T19:45:00.000Z",
+   "heureConfirmee": true,
+   "competition": "Serie A",
+   "domicile": {
+    "cle": "atalanta",
+    "court": "Atalanta",
+    "nom": "Atalanta BC"
+   },
+   "exterieur": {
+    "cle": "rome",
+    "court": "Rome",
+    "nom": "AS Roma"
+   },
+   "empreinte": "eUCpOAl_A55uipq74zk4yg",
+   "sequence": 0,
+   "modifie": "2027-01-01T20:31:36Z"
+  },
   "cmxyukg7m0017128b4hkyhpef@baromatch.fr": {
    "ids": [
     "cmxyukg7m0017128b4hkyhpef"
@@ -18388,10 +18645,32 @@
    "empreinte": "Q4NUXR-sZ0nWdvFWwIShFw",
    "sequence": 0,
    "modifie": "2026-12-31T11:06:22Z"
+  },
+  "cmybgfzqd0007j8879qwsn1pb@baromatch.fr": {
+   "ids": [
+    "cmybgfzqd0007j8879qwsn1pb"
+   ],
+   "slug": "levante-espanyol-2027-01-15",
+   "debut": "2027-01-15T20:00:00.000Z",
+   "heureConfirmee": true,
+   "competition": "LaLiga",
+   "domicile": {
+    "cle": "levante",
+    "court": "Levante",
+    "nom": "Levante UD"
+   },
+   "exterieur": {
+    "cle": "espanyol",
+    "court": "Espanyol",
+    "nom": "RCD Espanyol de Barcelona"
+   },
+   "empreinte": "zEUPZsUjTluUV9TPDvbHGg",
+   "sequence": 0,
+   "modifie": "2027-01-01T20:31:36Z"
   }
  },
  "accueil": {
-  "empreinte": "QqoY2DFxvUXjLy1bGw_K3g",
+  "empreinte": "cqnE8CFR8Y6UmrTJUBAcCw",
   "change": "2027-01-01"
  }
 }

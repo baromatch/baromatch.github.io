@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1uh0098qxcbtswoizao@baromatch.fr
+DTSTAMP:20270101T203136Z
+SEQUENCE:0
+DTSTART:20270115T193000Z
+DTEND:20270115T213000Z
+SUMMARY:Stuttgart – Mayence
+DESCRIPTION:Bundesliga · VfB Stuttgart – 1. FSV Mainz 05\nCoup d’envoi
+  vendredi 15 janvier à 20:30\, heure de Paris.\nLa page du match : https
+ ://baromatch.fr/matchs/stuttgart-1-mainz-05-2027-01-15/
+URL:https://baromatch.fr/matchs/stuttgart-1-mainz-05-2027-01-15/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

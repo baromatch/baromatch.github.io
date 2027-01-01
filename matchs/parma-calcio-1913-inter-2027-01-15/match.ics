@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxyukg6q000n128bz9iujrvv@baromatch.fr
+DTSTAMP:20270101T203136Z
+SEQUENCE:0
+DTSTART:20270115T173000Z
+DTEND:20270115T193000Z
+SUMMARY:Parme – Inter
+DESCRIPTION:Serie A · Parma Calcio 1913 – FC Internazionale Milano\nCoup
+  d’envoi vendredi 15 janvier à 18:30\, heure de Paris.\nLa page du matc
+ h : https://baromatch.fr/matchs/parma-calcio-1913-inter-2027-01-15/
+URL:https://baromatch.fr/matchs/parma-calcio-1913-inter-2027-01-15/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

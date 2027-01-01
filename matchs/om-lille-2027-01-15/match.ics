@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1ui009aqxcbbzvvieor@baromatch.fr
+DTSTAMP:20270101T203136Z
+SEQUENCE:1
+DTSTART:20270115T194500Z
+DTEND:20270115T214500Z
+SUMMARY:OM – Lille
+DESCRIPTION:Ligue 1 · Olympique de Marseille – LOSC Lille\nCoup d’envo
+ i vendredi 15 janvier à 20:45\, heure de Paris.\nLa page du match : http
+ s://baromatch.fr/matchs/om-lille-2027-01-15/
+URL:https://baromatch.fr/matchs/om-lille-2027-01-15/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

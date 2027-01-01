@@ -225,7 +225,7 @@
   "/ce-soir/": {
    "type": "ce-soir",
    "cle": "ce-soir",
-   "empreinte": "d1_77HRbd4P1-KN1MnKw9w",
+   "empreinte": "DZXyOGGdgcz2c-pC55hV_A",
    "change": "2027-01-01",
    "indexable": true,
    "bars": []
@@ -1072,7 +1072,7 @@
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "4pdQu3tz4p6KoSb3dv5aow",
+   "empreinte": "K-Fr8NUDYFuhBg7QWX98RQ",
    "change": "2027-01-01",
    "indexable": true,
    "bars": []

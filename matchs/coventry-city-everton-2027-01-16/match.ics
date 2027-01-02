@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1uj009cqxcbz8pulj69@baromatch.fr
+DTSTAMP:20270102T133655Z
+SEQUENCE:0
+DTSTART:20270116T123000Z
+DTEND:20270116T143000Z
+SUMMARY:Coventry – Everton
+DESCRIPTION:Premier League · Coventry City FC – Everton FC\nCoup d’env
+ oi samedi 16 janvier à 13:30\, heure de Paris.\nLa page du match : https
+ ://baromatch.fr/matchs/coventry-city-everton-2027-01-16/
+URL:https://baromatch.fr/matchs/coventry-city-everton-2027-01-16/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

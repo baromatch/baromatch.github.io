@@ -225,7 +225,7 @@
   "/ce-soir/": {
    "type": "ce-soir",
    "cle": "ce-soir",
-   "empreinte": "4mfVg3fjOP3dLjuPmd0KIg",
+   "empreinte": "D1nu7tpecXkxSmL6PEb_HA",
    "change": "2027-01-02",
    "indexable": true,
    "bars": []
@@ -248,7 +248,7 @@
   "/en/": {
    "type": "guide-en",
    "cle": "paris",
-   "empreinte": "67vsJHS2m8EOliETbqg7Kg",
+   "empreinte": "BSOUAPhufYyig7tOPXhREw",
    "change": "2027-01-02",
    "indexable": false,
    "bars": []
@@ -436,8 +436,8 @@
    "type": "match-en",
    "cle": "brighton-hove-albion-man-united-2027-01-02",
    "date": "2027-01-02T12:30:00.000Z",
-   "empreinte": "qqpzsCTK8NGqWdmjBlcpUA",
-   "change": "2026-12-31",
+   "empreinte": "TLSZgL7jlM7eWrbbErD__g",
+   "change": "2027-01-02",
    "indexable": false,
    "bars": []
   },
@@ -504,6 +504,15 @@
    "indexable": false,
    "bars": []
   },
+  "/en/matches/coventry-city-everton-2027-01-16/": {
+   "type": "match-en",
+   "cle": "coventry-city-everton-2027-01-16",
+   "date": "2027-01-16T12:30:00.000Z",
+   "empreinte": "66wAVtijGmw7aysPpWX7Zw",
+   "change": "2027-01-02",
+   "indexable": false,
+   "bars": []
+  },
   "/en/matches/crystal-palace-arsenal-2026-12-27/": {
    "type": "match-en",
    "cle": "crystal-palace-arsenal-2026-12-27",
@@ -562,8 +571,8 @@
    "type": "match-en",
    "cle": "everton-aston-villa-2027-01-05",
    "date": "2027-01-05T19:30:00.000Z",
-   "empreinte": "AufGysfGAA8Ea6aRy4Bn0w",
-   "change": "2026-12-31",
+   "empreinte": "2wIe3YmpVHzMt4kV47Dc5g",
+   "change": "2027-01-02",
    "indexable": false,
    "bars": []
   },
@@ -670,8 +679,8 @@
    "type": "match-en",
    "cle": "ipswich-town-coventry-city-2027-01-06",
    "date": "2027-01-06T19:30:00.000Z",
-   "empreinte": "0Q1nCfY5JxkDLJ0znUpTTA",
-   "change": "2026-12-31",
+   "empreinte": "aycOOj0eQpAILGP6_j6MjA",
+   "change": "2027-01-02",
    "indexable": false,
    "bars": []
   },
@@ -751,8 +760,8 @@
    "type": "match-en",
    "cle": "liverpool-coventry-city-2027-01-02",
    "date": "2027-01-02T15:00:00.000Z",
-   "empreinte": "y7oSRE0KgiJIakE3umOyqA",
-   "change": "2026-12-31",
+   "empreinte": "7Jaw4nDgmjD3Jx6QAO6xgA",
+   "change": "2027-01-02",
    "indexable": false,
    "bars": []
   },
@@ -1056,23 +1065,23 @@
   "/en/premier-league/": {
    "type": "guide-en",
    "cle": "premier-league",
-   "empreinte": "Q2axtQflT53SwMRu5QO1eQ",
-   "change": "2027-01-01",
+   "empreinte": "lREBIvJEOCQlIk0U1eJb8A",
+   "change": "2027-01-02",
    "indexable": true,
    "bars": []
   },
   "/en/premier-league/pubs-in-paris/": {
    "type": "coin",
    "cle": "premier-league",
-   "empreinte": "E39pCTlaTAhn3tggwRck1w",
-   "change": "2027-01-01",
+   "empreinte": "rLQk13xLvfBM0Yt55F0RRw",
+   "change": "2027-01-02",
    "indexable": true,
    "bars": []
   },
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "EKm7BNLbQdMei6QwsrruUQ",
+   "empreinte": "XoNeQyhFe35FE9tMcjf7yw",
    "change": "2027-01-02",
    "indexable": true,
    "bars": []
@@ -2210,7 +2219,7 @@
    "type": "match",
    "cle": "athletic-club-villarreal-2027-01-10",
    "date": "2027-01-10T17:30:00.000Z",
-   "empreinte": "GCp_rfcc3Ws92KeXELjreA",
+   "empreinte": "nsml8eBXh_Yzizxc_EUvRg",
    "change": "2027-01-02",
    "indexable": false,
    "bars": [],
@@ -3478,7 +3487,7 @@
    "type": "match",
    "cle": "brighton-hove-albion-man-united-2027-01-02",
    "date": "2027-01-02T12:30:00.000Z",
-   "empreinte": "NDpAxsj4_OdVryMZPX2kOg",
+   "empreinte": "jNxbjib2azsbWjI9O7ZI-g",
    "change": "2027-01-02",
    "indexable": false,
    "bars": [],
@@ -3503,13 +3512,6 @@
      "slug": "manchester-united"
     }
    }
-  },
-  "/matchs/brighton-hove-albion-man-united-2027-01-02/match.ics": {
-   "type": "evenement",
-   "cle": "brighton-hove-albion-man-united-2027-01-02",
-   "empreinte": "FBBkGXveTrN0rMHroiEP4g",
-   "change": "2026-12-28",
-   "indexable": false
   },
   "/matchs/brighton-hove-albion-man-united-2027-01-02/partage.jpg": {
    "type": "partage",
@@ -3560,7 +3562,7 @@
    "type": "match",
    "cle": "cagliari-calcio-genoa-2027-01-02",
    "date": "2027-01-02T11:30:00.000Z",
-   "empreinte": "IAKlpgMVhk2sM9jAtUQ0-g",
+   "empreinte": "rO3CVtHOR1GYh8yg-7DKbw",
    "change": "2027-01-02",
    "indexable": false,
    "bars": [],
@@ -3585,13 +3587,6 @@
      "slug": "genoa-cfc"
     }
    }
-  },
-  "/matchs/cagliari-calcio-genoa-2027-01-02/match.ics": {
-   "type": "evenement",
-   "cle": "cagliari-calcio-genoa-2027-01-02",
-   "empreinte": "XESq7rcOETUQACEWzhKCpg",
-   "change": "2026-12-22",
-   "indexable": false
   },
   "/matchs/cagliari-calcio-genoa-2027-01-02/partage.jpg": {
    "type": "partage",
@@ -4173,7 +4168,7 @@
   "/matchs/club/atletico/": {
    "type": "club",
    "cle": "atletico",
-   "empreinte": "EZNNJTEdEOludMK_xnJ2Cw",
+   "empreinte": "67JDyf8IRsj8xZE55nRB7g",
    "change": "2027-01-02",
    "indexable": false,
    "bars": [],
@@ -4341,7 +4336,7 @@
   "/matchs/club/brighton-hove-albion/": {
    "type": "club",
    "cle": "brighton-hove-albion",
-   "empreinte": "gCjOMP224fwjP-H5xvalDw",
+   "empreinte": "4qUFBbzFxnMz_eL-qncBVQ",
    "change": "2027-01-02",
    "indexable": false,
    "bars": [],
@@ -4369,7 +4364,7 @@
   "/matchs/club/cagliari-calcio/": {
    "type": "club",
    "cle": "cagliari-calcio",
-   "empreinte": "hpVMs-OrbFgmC8Gfcn2ZFg",
+   "empreinte": "OMgB4vKnswlJII6MsfaqxQ",
    "change": "2027-01-02",
    "indexable": false,
    "bars": [],
@@ -4677,7 +4672,7 @@
   "/matchs/club/genoa/": {
    "type": "club",
    "cle": "genoa",
-   "empreinte": "rdVqcL6tCuh0j4UDgVEJfg",
+   "empreinte": "lr0SQjh-EaoEBzXQoMbLnw",
    "change": "2027-01-02",
    "indexable": false,
    "bars": [],
@@ -5041,7 +5036,7 @@
   "/matchs/club/man-united/": {
    "type": "club",
    "cle": "man-united",
-   "empreinte": "bEPQwg0Zj3qOj_4qwVK7mA",
+   "empreinte": "xtQ4X5E5tsfZ9ElGTwFmlA",
    "change": "2027-01-02",
    "indexable": false,
    "bars": [],
@@ -5314,7 +5309,7 @@
   "/matchs/club/rayo-vallecano/": {
    "type": "club",
    "cle": "rayo-vallecano",
-   "empreinte": "bZUxiqrBWmOoXD3V8hUh0g",
+   "empreinte": "jYY-HN4hRlH6xtEZorWP3Q",
    "change": "2027-01-02",
    "indexable": false,
    "bars": [],
@@ -5875,8 +5870,8 @@
   "/matchs/competition/liga/": {
    "type": "competition",
    "cle": "liga",
-   "empreinte": "GqAHTc8dqBQqXegGLZBfgQ",
-   "change": "2026-12-31",
+   "empreinte": "FHeVeosq8-4Hxd_sE7qFZA",
+   "change": "2027-01-02",
    "indexable": true,
    "bars": [],
    "memoire": {
@@ -5958,8 +5953,8 @@
   "/matchs/competition/premier-league/": {
    "type": "competition",
    "cle": "premier-league",
-   "empreinte": "KRYg-SwQR-xJ4kUFY5_gWw",
-   "change": "2027-01-01",
+   "empreinte": "8c8wBStS6PlDFW67BScoYA",
+   "change": "2027-01-02",
    "indexable": true,
    "bars": [],
    "memoire": {
@@ -5969,8 +5964,8 @@
   "/matchs/competition/premier-league/bars-a-paris/": {
    "type": "coin",
    "cle": "premier-league",
-   "empreinte": "u1mcgTKMoSLyKy8JMBBgWg",
-   "change": "2027-01-01",
+   "empreinte": "l5neCndwePeO3kIp00fFVw",
+   "change": "2027-01-02",
    "indexable": false,
    "bars": []
   },
@@ -5984,8 +5979,8 @@
   "/matchs/competition/serie-a/": {
    "type": "competition",
    "cle": "serie-a",
-   "empreinte": "ktilqBzNCjtGgikizLnrpw",
-   "change": "2026-12-31",
+   "empreinte": "2ez4B2rYzE6PFKxFljFA5A",
+   "change": "2027-01-02",
    "indexable": true,
    "bars": [],
    "memoire": {
@@ -6107,7 +6102,7 @@
    "type": "match",
    "cle": "coventry-city-barrow-2027-01-10",
    "date": "2027-01-10T12:00:00.000Z",
-   "empreinte": "VubSCYQK4AksudenvyBRzg",
+   "empreinte": "yZSFh8koNX58y77J_xjgTA",
    "change": "2027-01-02",
    "indexable": false,
    "bars": [],
@@ -6222,6 +6217,50 @@
    "change": "2026-12-17",
    "indexable": false,
    "sansBar": true
+  },
+  "/matchs/coventry-city-everton-2027-01-16/": {
+   "type": "match",
+   "cle": "coventry-city-everton-2027-01-16",
+   "date": "2027-01-16T12:30:00.000Z",
+   "empreinte": "oMR4FPVYlFkGRtMw5UfnxQ",
+   "change": "2027-01-02",
+   "indexable": false,
+   "bars": [],
+   "memoire": {
+    "slug": "coventry-city-everton-2027-01-16",
+    "ids": [
+     "cmxeoy1uj009cqxcbz8pulj69"
+    ],
+    "debut": "2027-01-16T12:30:00.000Z",
+    "heureConfirmee": true,
+    "competition": "Premier League",
+    "domicile": {
+     "cle": "coventry-city",
+     "court": "Coventry",
+     "nom": "Coventry City FC",
+     "slug": "coventry-city-fc"
+    },
+    "exterieur": {
+     "cle": "everton",
+     "court": "Everton",
+     "nom": "Everton FC",
+     "slug": "everton-fc"
+    }
+   }
+  },
+  "/matchs/coventry-city-everton-2027-01-16/match.ics": {
+   "type": "evenement",
+   "cle": "coventry-city-everton-2027-01-16",
+   "empreinte": "5yWcXr5UGnSQfO0nXvAwng",
+   "change": "2027-01-02",
+   "indexable": false
+  },
+  "/matchs/coventry-city-everton-2027-01-16/partage.jpg": {
+   "type": "partage",
+   "cle": "coventry-city-everton-2027-01-16",
+   "empreinte": "NPVqQknyNSZBFTN-kTmFig",
+   "change": "2027-01-02",
+   "indexable": false
   },
   "/matchs/crystal-palace-arsenal-2026-12-27/": {
    "type": "match",
@@ -6407,7 +6446,7 @@
    "type": "match",
    "cle": "deportivo-alaves-real-sociedad-2027-01-10",
    "date": "2027-01-10T13:00:00.000Z",
-   "empreinte": "StADstJcrRYhJhKCkjhW7w",
+   "empreinte": "EouhFgyr_ZbgSUp2YmxCIg",
    "change": "2027-01-02",
    "indexable": false,
    "bars": [],
@@ -6933,7 +6972,7 @@
    "type": "match",
    "cle": "everton-aston-villa-2027-01-05",
    "date": "2027-01-05T19:30:00.000Z",
-   "empreinte": "S_RVrsunfAVZm5OshlUYbw",
+   "empreinte": "1JWyo8NDbyuO_sZR9o7hMw",
    "change": "2027-01-02",
    "indexable": false,
    "bars": [],
@@ -7015,7 +7054,7 @@
    "type": "match",
    "cle": "everton-man-city-2027-01-12",
    "date": "2027-01-12T20:00:00.000Z",
-   "empreinte": "X8TkLMPkcJd73Uecl5ESeA",
+   "empreinte": "v_P4sJGDT-7sb_Y3_M2xmQ",
    "change": "2027-01-02",
    "indexable": false,
    "bars": [],
@@ -8295,7 +8334,7 @@
    "type": "match",
    "cle": "ipswich-town-coventry-city-2027-01-06",
    "date": "2027-01-06T19:30:00.000Z",
-   "empreinte": "djSf4grD4nAuAKEm0jKtkg",
+   "empreinte": "QTImMtJtamD18t86CFGVjw",
    "change": "2027-01-02",
    "indexable": false,
    "bars": [],
@@ -11846,7 +11885,7 @@
    "type": "match",
    "cle": "rayo-vallecano-atletico-2027-01-02",
    "date": "2027-01-02T13:00:00.000Z",
-   "empreinte": "cWNptuR-BviBakrYcXdWaA",
+   "empreinte": "SFcHWqFqMb1jnGrv5DgqOw",
    "change": "2027-01-02",
    "indexable": false,
    "bars": [],
@@ -11871,13 +11910,6 @@
      "slug": "atletico-de-madrid"
     }
    }
-  },
-  "/matchs/rayo-vallecano-atletico-2027-01-02/match.ics": {
-   "type": "evenement",
-   "cle": "rayo-vallecano-atletico-2027-01-02",
-   "empreinte": "sp3hBciNeVznrrVcTER64Q",
-   "change": "2026-12-19",
-   "indexable": false
   },
   "/matchs/rayo-vallecano-atletico-2027-01-02/partage.jpg": {
    "type": "partage",
@@ -13792,7 +13824,7 @@
    "type": "match",
    "cle": "valencia-deportivo-alaves-2027-01-07",
    "date": "2027-01-07T20:00:00.000Z",
-   "empreinte": "shSZNkJYsnR732bND_gVNw",
+   "empreinte": "F3TasVpx9driWDFFJIkMSg",
    "change": "2027-01-02",
    "indexable": false,
    "bars": [],
@@ -14070,6 +14102,50 @@
     }
    }
   },
+  "/matchs/villarreal-deportivo-alaves-2027-01-16/": {
+   "type": "match",
+   "cle": "villarreal-deportivo-alaves-2027-01-16",
+   "date": "2027-01-16T13:00:00.000Z",
+   "empreinte": "ynD4u0qr_5FmQ1Iv_6GFwQ",
+   "change": "2027-01-02",
+   "indexable": false,
+   "bars": [],
+   "memoire": {
+    "slug": "villarreal-deportivo-alaves-2027-01-16",
+    "ids": [
+     "cmybgfzqi0009j8876a4l4f05"
+    ],
+    "debut": "2027-01-16T13:00:00.000Z",
+    "heureConfirmee": true,
+    "competition": "LaLiga",
+    "domicile": {
+     "cle": "villarreal",
+     "court": "Villarreal",
+     "nom": "Villarreal CF",
+     "slug": "villarreal-cf"
+    },
+    "exterieur": {
+     "cle": "deportivo-alaves",
+     "court": "Alavés",
+     "nom": "Deportivo Alavés",
+     "slug": "deportivo-alaves"
+    }
+   }
+  },
+  "/matchs/villarreal-deportivo-alaves-2027-01-16/match.ics": {
+   "type": "evenement",
+   "cle": "villarreal-deportivo-alaves-2027-01-16",
+   "empreinte": "qvhgt_JtyRehdM30KQ3SMg",
+   "change": "2027-01-02",
+   "indexable": false
+  },
+  "/matchs/villarreal-deportivo-alaves-2027-01-16/partage.jpg": {
+   "type": "partage",
+   "cle": "villarreal-deportivo-alaves-2027-01-16",
+   "empreinte": "3YYAW0JezWY0lDPus4TSWw",
+   "change": "2027-01-02",
+   "indexable": false
+  },
   "/matchs/villarreal-rayo-vallecano-2026-12-12/": {
    "type": "match",
    "cle": "villarreal-rayo-vallecano-2026-12-12",
@@ -14134,7 +14210,7 @@
    "type": "match",
    "cle": "villarreal-seville-2027-01-03",
    "date": "2027-01-03T13:00:00.000Z",
-   "empreinte": "NIwLfJHBtVNHrebOBB95jw",
+   "empreinte": "IbBJlYw9B-rS-yCUimDJBQ",
    "change": "2027-01-02",
    "indexable": false,
    "bars": [],
@@ -14290,7 +14366,7 @@
    "type": "match",
    "cle": "wolverhampton-wanderers-everton-2027-01-08",
    "date": "2027-01-08T19:30:00.000Z",
-   "empreinte": "MHS8Kcn6NKGacUg1OnwVfQ",
+   "empreinte": "pTJ23nVyYGz_qThjoGCJmA",
    "change": "2027-01-02",
    "indexable": false,
    "bars": [],
@@ -15008,50 +15084,6 @@
    "empreinte": "uiu1DE6YvvqbymMOu_8HIg",
    "sequence": 1,
    "modifie": "2026-12-20T21:32:23Z"
-  },
-  "cmxeoy1sg005oqxcbivo512qd@baromatch.fr": {
-   "ids": [
-    "cmxeoy1sg005oqxcbivo512qd"
-   ],
-   "slug": "brighton-hove-albion-man-united-2027-01-02",
-   "debut": "2027-01-02T12:30:00.000Z",
-   "heureConfirmee": true,
-   "competition": "Premier League",
-   "domicile": {
-    "cle": "brighton-hove-albion",
-    "court": "Brighton",
-    "nom": "Brighton & Hove Albion"
-   },
-   "exterieur": {
-    "cle": "man-united",
-    "court": "Man United",
-    "nom": "Manchester United"
-   },
-   "empreinte": "jNN4vEuN5uwXzK_OlEaGJA",
-   "sequence": 1,
-   "modifie": "2026-12-28T17:26:17Z"
-  },
-  "cmxeoy1sh005qqxcbhedfuzzz@baromatch.fr": {
-   "ids": [
-    "cmxeoy1sh005qqxcbhedfuzzz"
-   ],
-   "slug": "rayo-vallecano-atletico-2027-01-02",
-   "debut": "2027-01-02T13:00:00.000Z",
-   "heureConfirmee": true,
-   "competition": "LaLiga",
-   "domicile": {
-    "cle": "rayo-vallecano",
-    "court": "Rayo Vallecano",
-    "nom": "Rayo Vallecano"
-   },
-   "exterieur": {
-    "cle": "atletico",
-    "court": "Atlético",
-    "nom": "Atlético de Madrid"
-   },
-   "empreinte": "AKoyy0mtBkoRawU2q0YxSw",
-   "sequence": 0,
-   "modifie": "2026-12-19T16:59:02Z"
   },
   "cmxeoy1si005sqxcbtq2v4fao@baromatch.fr": {
    "ids": [
@@ -16461,6 +16493,28 @@
    "sequence": 1,
    "modifie": "2027-01-01T20:31:36Z"
   },
+  "cmxeoy1uj009cqxcbz8pulj69@baromatch.fr": {
+   "ids": [
+    "cmxeoy1uj009cqxcbz8pulj69"
+   ],
+   "slug": "coventry-city-everton-2027-01-16",
+   "debut": "2027-01-16T12:30:00.000Z",
+   "heureConfirmee": true,
+   "competition": "Premier League",
+   "domicile": {
+    "cle": "coventry-city",
+    "court": "Coventry",
+    "nom": "Coventry City FC"
+   },
+   "exterieur": {
+    "cle": "everton",
+    "court": "Everton",
+    "nom": "Everton FC"
+   },
+   "empreinte": "lESekQAc-A9jr-lG8ZOn_w",
+   "sequence": 0,
+   "modifie": "2027-01-02T13:36:55Z"
+  },
   "cmxeoy1uu009wqxcbmuh2jgkf@baromatch.fr": {
    "ids": [
     "cmxeoy1uu009wqxcbmuh2jgkf"
@@ -17230,28 +17284,6 @@
    "empreinte": "ogsj3cpqiXoDk8RhHBsWig",
    "sequence": 0,
    "modifie": "2026-12-08T18:16:00Z"
-  },
-  "cmxeoy21q00fsqxcbw2kyrk2a@baromatch.fr": {
-   "ids": [
-    "cmxeoy21q00fsqxcbw2kyrk2a"
-   ],
-   "slug": "cagliari-calcio-genoa-2027-01-02",
-   "debut": "2027-01-02T11:30:00.000Z",
-   "heureConfirmee": true,
-   "competition": "Serie A",
-   "domicile": {
-    "cle": "cagliari-calcio",
-    "court": "Cagliari",
-    "nom": "Cagliari Calcio"
-   },
-   "exterieur": {
-    "cle": "genoa",
-    "court": "Genoa",
-    "nom": "Genoa CFC"
-   },
-   "empreinte": "JycfcMz4UalwKTVoU5NsKg",
-   "sequence": 1,
-   "modifie": "2026-12-21T23:11:17Z"
   },
   "cmxeoy21r00fuqxcbtf0gw1id@baromatch.fr": {
    "ids": [
@@ -18660,10 +18692,32 @@
    "empreinte": "zEUPZsUjTluUV9TPDvbHGg",
    "sequence": 0,
    "modifie": "2027-01-01T20:31:36Z"
+  },
+  "cmybgfzqi0009j8876a4l4f05@baromatch.fr": {
+   "ids": [
+    "cmybgfzqi0009j8876a4l4f05"
+   ],
+   "slug": "villarreal-deportivo-alaves-2027-01-16",
+   "debut": "2027-01-16T13:00:00.000Z",
+   "heureConfirmee": true,
+   "competition": "LaLiga",
+   "domicile": {
+    "cle": "villarreal",
+    "court": "Villarreal",
+    "nom": "Villarreal CF"
+   },
+   "exterieur": {
+    "cle": "deportivo-alaves",
+    "court": "Alavés",
+    "nom": "Deportivo Alavés"
+   },
+   "empreinte": "xQ30Rm2V_AmiAcqdQfODQA",
+   "sequence": 0,
+   "modifie": "2027-01-02T13:36:55Z"
   }
  },
  "accueil": {
-  "empreinte": "rzQCKfL4wKRa5cyQL6g6Iw",
+  "empreinte": "ZSQ64O1Ac0rG1KIH-x2f0g",
   "change": "2027-01-02"
  }
 }

@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmybgfzqi0009j8876a4l4f05@baromatch.fr
+DTSTAMP:20270102T133655Z
+SEQUENCE:0
+DTSTART:20270116T130000Z
+DTEND:20270116T150000Z
+SUMMARY:Villarreal – Alavés
+DESCRIPTION:LaLiga · Villarreal CF – Deportivo Alavés\nCoup d’envoi s
+ amedi 16 janvier à 14:00\, heure de Paris.\nLa page du match : https://b
+ aromatch.fr/matchs/villarreal-deportivo-alaves-2027-01-16/
+URL:https://baromatch.fr/matchs/villarreal-deportivo-alaves-2027-01-16/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR
